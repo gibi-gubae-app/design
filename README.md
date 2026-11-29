@@ -34,6 +34,24 @@ The report sections follow the official weekly report form (Excel):
 program and attendance, continuous courses, courses in other languages, weekly training,
 Abinet and Ge'ez, hymn study, meeting agenda and decisions, problems and solutions, plus optional extra activities.
 
+## Administration website (unit leader)
+
+Responsive website for the head of a ማስተባበሪያ (desktop, tablet and phone), in `admin/`.
+Same colours and components as the mobile app. Open `admin/index.html`.
+
+| # | Page | File |
+|---|---|---|
+| A1 | Dashboard: this week, reports waiting for a decision, missing reports, trend | `admin/index.html` |
+| A2 | Review a weekly report: approve, or return with comments per section; undo approval | `admin/review.html?id=…` |
+| A3 | All reports: list with filters, matrix (Gibi Gubae × week), quarterly | `admin/reports.html` |
+| A4 | Review a quarterly report: original vs sent, reason for each change | `admin/review-quarter.html` |
+| A5 | Summaries: month / quarter / year (approved reports only) | `admin/summaries.html` |
+| A6 | Gibi Gubaes and Astebabari accounts | `admin/people.html` |
+| A7 | Messages to Astebabari | `admin/messages.html` |
+| A8–A9 | Notifications, profile and settings | `admin/notifications.html`, `admin/settings.html` |
+
+Totals for a ማስተባበሪያ are the sum of its Gibi Gubaes' reports (e.g. ወ 361 + ሴ 381 = 742).
+
 ## Main rules
 
 - **Accounts:** the office (ጽ/ቤት) or the coordination head creates the account and sends the email and a

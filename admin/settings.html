@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>መገለጫ እና ቅንብሮች · ማስተባበሪያ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="admin.css">
+<style>
+.row{display:flex;align-items:center;gap:14px;padding:14px 18px}
+.row + .row{border-top:1px solid var(--divider)}
+.row .ic{width:36px;height:36px;border-radius:12px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.row b{display:block;font-size:14px;font-weight:600}.row small{display:block;font-size:12.5px;color:var(--text-2)}
+.seg{display:inline-grid;grid-auto-flow:column;gap:3px;padding:3px;border-radius:11px;background:#EEF1F5}
+.seg button{height:32px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--text-2);cursor:pointer;font-size:13px}
+.seg button.on{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(14,22,38,.12)}
+.switch{width:44px;height:26px;border-radius:99px;background:#D3D9E2;border:0;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.switch.on{background:var(--primary)}.switch.on::after{transform:translateX(18px)}
+</style>
+</head>
+<body data-page="settings" data-title="መገለጫ እና ቅንብሮች">
+<div class="main"><div class="content"><div class="glow"></div>
+  <div class="layer flex flex-col gap-5" style="max-width:760px">
+    <section class="glass flex items-center gap-4" style="padding:18px 20px">
+      <span class="avatar" style="width:60px;height:60px"><span class="ms" style="font-size:34px">person</span></span>
+      <div class="min-w-0"><h2 class="m-0 text-[18px] font-bold">መ/ር ተስፋዬ አበበ</h2>
+        <p class="m-0 mt-0.5 t2 text-[13px]">የሳሊተምህረት ማስተባበሪያ ኃላፊ · tesfaye.a@example.com</p>
+        <p class="m-0 mt-1 t2 text-[12px] flex items-center gap-1"><span class="ms" style="font-size:15px">lock</span>ስም፣ ማስተባበሪያ እና ሚና የሚቀየሩት በጽ/ቤቱ ነው።</p></div>
+    </section>
+    <section class="card overflow-hidden">
+      <div class="row"><span class="ic"><span class="ms">translate</span></span><div class="flex-1"><b>ቋንቋ</b><small>የድረ-ገጹ ቋንቋ</small></div>
+        <div class="seg" data-seg><button class="on">አማርኛ</button><button>English</button></div></div>
+      <div class="row"><span class="ic"><span class="ms">mail</span></span><div class="flex-1"><b>ዕለታዊ ማጠቃለያ በኢሜይል</b><small>ውሳኔ የሚጠብቁ እና ያልገቡ ሪፖርቶች · በየቀኑ 2:00 ጠዋት</small></div><button class="switch on" aria-label="ዕለታዊ ማጠቃለያ"></button></div>
+      <div class="row"><span class="ic"><span class="ms">notifications</span></span><div class="flex-1"><b>አዲስ ሪፖርት ሲደርስ</b><small>በድረ-ገጹ ማሳወቂያ</small></div><button class="switch on" aria-label="አዲስ ሪፖርት"></button></div>
+      <div class="row"><span class="ic"><span class="ms">alarm</span></span><div class="flex-1"><b>ሰኞ ማታ ያልገቡ ሪፖርቶች</b><small>ለአስተባባሪው እና ለእርስዎ ማሳወቂያ</small></div><button class="switch on" aria-label="ያልገቡ"></button></div>
+      <div class="row"><span class="ic"><span class="ms">lock_reset</span></span><div class="flex-1"><b>የይለፍ ቃል ቀይር</b></div><button class="btn btn-line btn-sm" onclick="toast('የይለፍ ቃል መቀየሪያ ሊንክ ተልኳል')">ቀይር</button></div>
+    </section>
+    <p class="m-0 t2 text-[12.5px]">የሪፖርት መጨረሻ ቀን (ሰኞ ማታ) እና የማስታወሻ ሰዓቶች የሚወሰኑት በጽ/ቤቱ ነው።</p>
+  </div></div></div>
+<script src="shell.js"></script>
+<script>
+document.querySelectorAll('.switch').forEach(s => s.onclick = () => s.classList.toggle('on'));
+document.querySelectorAll('[data-seg]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (b) g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+</script>
+</body>
+</html>

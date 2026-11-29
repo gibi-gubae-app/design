@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ሪፖርቶች · ማስተባበሪያ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="admin.css">
+<style>
+.tabs{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;border-radius:14px;background:#EEF1F5;border:1px solid var(--border)}
+.tabs button{height:36px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--text-2);font-weight:500;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(14,22,38,.12)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip b{font-weight:600}
+.late{font-size:11.5px;color:var(--err);font-weight:600;display:block}
+/* matrix: Gibi Gubae × week */
+.mx{width:100%;border-collapse:separate;border-spacing:0;min-width:820px}
+.mx th{font-size:12px;font-weight:600;color:var(--muted);padding:12px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--border)}
+.mx th:first-child{text-align:left;padding-left:18px}
+.mx td{padding:8px;text-align:center;border-bottom:1px solid var(--divider)}
+.mx td:first-child{text-align:left;padding-left:18px}
+.mx tr:last-child td{border-bottom:0}
+.cell{display:inline-flex;align-items:center;justify-content:center;width:40px;height:32px;border-radius:9px;text-decoration:none}
+.cell .ms{font-size:18px}
+.cell.ok{background:var(--ok-bg);color:var(--ok)} .cell.info{background:var(--info-bg);color:var(--info)}
+.cell.warn{background:var(--warn-bg);color:var(--warn)} .cell.err{background:var(--err-bg);color:var(--err)}
+.cell.draft{background:#F1F3F7;color:var(--text-2)} .cell.none{background:#fff;color:#B7C2D3;box-shadow:inset 0 0 0 1px var(--border)}
+.cell.late{position:relative}.cell.late::after{content:'';position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--err);box-shadow:0 0 0 1.5px #fff}
+.cell:hover{filter:brightness(.96)}
+.mx .rate{font-weight:600}
+.q-card{padding:16px 18px}
+</style>
+</head>
+<body data-page="reports" data-title="ሪፖርቶች">
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer flex flex-col gap-4">
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="tabs" id="tabs"><button class="on" data-t="week">ሳምንታዊ</button><button data-t="quarter">የሩብ ዓመት</button></div>
+        <button class="btn btn-line" onclick="toast('ፋይሉ እየተዘጋጀ ነው…')"><span class="ms">download</span>አውጣ (PDF / Excel)</button>
+      </div>
+
+      <!-- weekly -->
+      <div id="t-week" class="flex flex-col gap-4">
+        <div class="bar">
+          <div class="tabs" id="view"><button class="on" data-v="list"><span class="ms" style="font-size:18px;vertical-align:-4px">view_list</span> ዝርዝር</button>
+            <button data-v="matrix"><span class="ms" style="font-size:18px;vertical-align:-4px">grid_view</span> ሰንጠረዥ</button></div>
+          <label class="select"><span class="ms">calendar_month</span><select id="wk" style="border:0;background:transparent;outline:none"></select></label>
+          <label class="select"><span class="ms">school</span><select id="ggSel" style="border:0;background:transparent;outline:none;max-width:200px"></select></label>
+        </div>
+        <div class="chips" id="chips"></div>
+
+        <section class="card overflow-hidden" id="listView">
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ሳምንት</th><th>ግቢ ጉባኤ እና አስተባባሪ</th><th>ሁኔታ</th><th>ተሳትፎ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+          <p class="m-0 p-5 text-center t2 hidden" id="empty">በዚህ ማጣሪያ ምንም ሪፖርት የለም።</p>
+        </section>
+
+        <section class="card overflow-hidden hidden" id="matrixView">
+          <div class="tbl-wrap"><table class="mx"><thead id="mxHead"></thead><tbody id="mxBody"></tbody></table></div>
+          <div class="legend px-[18px] py-3" style="border-top:1px solid var(--divider)" id="mxLegend"></div>
+        </section>
+      </div>
+
+      <!-- quarterly -->
+      <div id="t-quarter" class="hidden flex-col gap-4">
+        <section class="glass q-card flex flex-wrap items-center gap-4">
+          <span class="k-ic" style="width:42px;height:42px;border-radius:14px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center"><span class="ms">date_range</span></span>
+          <div class="flex-1 min-w-[220px]"><b class="text-[15px] block">1ኛ ሩብ ዓመት · 2019 (መስከረም – ኅዳር)</b>
+            <span class="t2 text-[13px]">ታኅሣሥ 1 ለእያንዳንዱ አስተባባሪ በራስ-ሰር ይዘጋጃል፤ አስተባባሪዎች አስተካክለው ይልካሉ፤ እርስዎ ያጸድቃሉ።</span></div>
+          <a class="btn btn-soft" href="review-quarter.html"><span class="ms">visibility</span>ማሳያ፡ ከተላከ በኋላ</a>
+        </section>
+        <section class="card overflow-hidden">
+          <div class="card-h"><h3>4ኛ ሩብ ዓመት · 2018 (ሰኔ – ጳጉሜ)</h3><span class="pill ok" style="margin-left:auto">10/10 ጸድቋል</span></div>
+          <div class="tbl-wrap mt-2"><table class="tbl"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th>ሁኔታ</th><th>ለውጦች (ከዋናው)</th><th>ተሳትፎ</th><th></th></tr></thead><tbody id="qRows"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="shell.js"></script>
+<script src="data.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+// ---- tabs ----
+document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('t-week').classList.toggle('hidden', b.dataset.t !== 'week');
+  const tq = document.getElementById('t-quarter'); tq.classList.toggle('hidden', b.dataset.t !== 'quarter'); tq.classList.toggle('flex', b.dataset.t === 'quarter'); };
+
+// ---- all weekly reports as rows ----
+const ALL = [];
+UNIT.weeks.forEach(([wk, wl], wi) => UNIT.gg.forEach(([gid, g, who, , , att, sts]) => {
+  const s = UNIT.st(sts[wi]); ALL.push({ wk, wl, wi, gid, g, who, s, att: wi === 1 ? att : [att[0] + (wi * 3) % 7, att[1] + (wi * 5) % 9] });
+}));
+const FILTERS = [
+  ['all', 'ሁሉም', () => true],
+  ['wait', 'ውሳኔ የሚጠብቁ', r => ['s', 'v', 'rs'].includes(r.s.k)],
+  ['r', 'ተመልሷል', r => r.s.k === 'r'],
+  ['m', 'ያልገቡ', r => r.s.k === 'm'],
+  ['late', 'የዘገዩ', r => r.s.k === 'l' || r.s.k === 'm'],
+  ['a', 'ጸድቋል', r => r.s.k === 'a' || r.s.k === 'l'],
+  ['d', 'በረቂቅ ላይ', r => r.s.k === 'd' || r.s.k === 'n'],
+];
+let f = q.get('f') === 'review' ? 'wait' : q.get('f') === 'late' ? 'm' : 'all', wk = 'all', gsel = 'all';
+document.getElementById('wk').innerHTML = '<option value="all">ሁሉም ሳምንታት</option>' + UNIT.weeks.map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+document.getElementById('ggSel').innerHTML = '<option value="all">ሁሉም ግቢ ጉባኤያት (10)</option>' + UNIT.gg.map(g => `<option value="${g[0]}">${g[1]}</option>`).join('');
+document.getElementById('wk').onchange = e => { wk = e.target.value; render(); };
+document.getElementById('ggSel').onchange = e => { gsel = e.target.value; render(); };
+
+function render() {
+  const base = ALL.filter(r => (wk === 'all' || r.wk === wk) && (gsel === 'all' || r.gid === gsel));
+  document.getElementById('chips').innerHTML = FILTERS.map(([k, l, fn]) => `<button class="chip ${k === f ? 'on' : ''}" data-f="${k}">${l} <b>${base.filter(fn).length}</b></button>`).join('');
+  const list = base.filter(FILTERS.find(x => x[0] === f)[2]);
+  document.getElementById('empty').classList.toggle('hidden', list.length > 0);
+  document.getElementById('rows').innerHTML = list.map(r => {
+    const wait = ['s', 'v', 'rs'].includes(r.s.k), noReport = ['d', 'n', 'm'].includes(r.s.k);
+    const total = r.att[0] + r.att[1];
+    return `<tr><td class="whitespace-nowrap">${r.wl}</td>
+      <td><span class="who"><span class="av"><span class="ms">school</span></span><span class="min-w-0"><b>${r.g}</b><small>${r.who}</small></span></span></td>
+      <td><span class="pill ${r.s.c}"><span class="ms">${r.s.ic}</span>${r.s.k === 'd' ? `በረቂቅ ላይ · ${r.s.p}/8` : r.s.l}</span></td>
+      <td>${noReport || !total ? '<span class="muted">—</span>' : `<b style="font-weight:600">${total}</b> <span class="t2 text-[12px]">ወ ${r.att[0]} · ሴ ${r.att[1]}</span>`}</td>
+      <td class="text-right whitespace-nowrap">${wait ? `<a class="btn btn-primary btn-sm" href="review.html?id=${UNIT.reviewId(r.gid, r.wk)}">ገምግም</a>`
+        : r.s.k === 'm' || r.s.k === 'n' ? `<button class="btn btn-line btn-sm" onclick="toast('ማስታወሻ ለ${r.who} ተልኳል')"><span class="ms">notifications</span>አስታውስ</button>`
+        : r.s.k === 'd' ? '<span class="t2 text-[12.5px]">በአስተባባሪው እየተሞላ</span>'
+        : `<a class="btn btn-line btn-sm" href="review.html?id=${r.s.k === 'a' || r.s.k === 'l' ? 'ruth' : 'yonas'}">ይመልከቱ</a>`}</td></tr>`;
+  }).join('');
+  document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { f = c.dataset.f; render(); });
+}
+render();
+
+// ---- matrix: who reports on time, week after week ----
+document.getElementById('mxHead').innerHTML = `<tr><th>ግቢ ጉባኤ</th>${UNIT.weeks.slice().reverse().map(([, l]) => `<th>${l.replace(' – ', '–')}</th>`).join('')}<th>በሰዓቱ</th></tr>`;
+document.getElementById('mxBody').innerHTML = UNIT.gg.map(([gid, g, who, , ot, , sts]) => `<tr>
+  <td><span class="who"><span class="min-w-0"><b>${g}</b><small>${who}</small></span></span></td>
+  ${sts.slice().reverse().map((code, i) => { const s = UNIT.st(code), wi = sts.length - 1 - i, wkKey = UNIT.weeks[wi][0];
+    const href = ['s', 'v', 'rs'].includes(s.k) ? `review.html?id=${UNIT.reviewId(gid, wkKey)}` : s.k === 'a' || s.k === 'l' ? 'review.html?id=ruth' : '#';
+    return `<td><a class="cell ${s.c} ${s.k === 'l' ? 'late' : ''}" href="${href}" title="${UNIT.weeks[wi][1]}: ${s.l}${s.k === 'd' ? ' ' + s.p + '/8' : ''}"><span class="ms">${s.ic}</span></a></td>`; }).join('')}
+  <td class="rate" style="color:${ot < 70 ? 'var(--err)' : 'var(--text)'}">${ot}%</td></tr>`).join('');
+document.getElementById('mxLegend').innerHTML = [['ok', 'verified', 'ጸድቋል'], ['ok late', 'schedule', 'ጸድቋል · ዘግይቶ የገባ'], ['info', 'send', 'ውሳኔ የሚጠብቅ'], ['warn', 'undo', 'ተመልሷል'], ['err', 'error', 'አልገባም'], ['draft', 'edit_note', 'በረቂቅ ላይ'], ['none', 'radio_button_unchecked', 'አልጀመረም']]
+  .map(([c, ic, l]) => `<span><span class="cell ${c}" style="width:24px;height:20px;border-radius:6px"><span class="ms" style="font-size:13px">${ic}</span></span>${l}</span>`).join('');
+document.getElementById('view').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#view button').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById('listView').classList.toggle('hidden', b.dataset.v !== 'list');
+  document.getElementById('matrixView').classList.toggle('hidden', b.dataset.v !== 'matrix');
+  document.getElementById('chips').style.display = b.dataset.v === 'list' ? '' : 'none'; };
+if (q.get('view') === 'matrix') document.querySelector('#view [data-v="matrix"]').click();
+
+// ---- quarterly (last quarter, all approved) ----
+document.getElementById('qRows').innerHTML = UNIT.gg.map(([gid, g, who], i) => `<tr>
+  <td><span class="who"><span class="av"><span class="ms">school</span></span><span class="min-w-0"><b>${g}</b><small>${who}</small></span></span></td>
+  <td><span class="pill ok"><span class="ms">verified</span>ጸድቋል</span></td>
+  <td class="t2">${[0, 2, 1, 0, 3, 1, 0, 0, 2, 1][i] ? `${[0, 2, 1, 0, 3, 1, 0, 0, 2, 1][i]} ቁጥሮች ተስተካክለዋል` : 'ከዋናው ጋር አንድ ነው'}</td>
+  <td><b style="font-weight:600">${[600, 540, 610, 480, 390, 455, 210, 330, 420, 760][i]}</b></td>
+  <td class="text-right"><a class="btn btn-line btn-sm" href="review-quarter.html?state=approved">ይመልከቱ</a></td></tr>`).join('');
+if (q.get('tab') === 'quarter') document.querySelector('#tabs [data-t="quarter"]').click();
+</script>
+</body>
+</html>

@@ -16,6 +16,12 @@ h1{margin:0 0 4px;font-size:22px} .lead{margin:0 0 28px;color:var(--text-2);font
 .tokens{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 28px}
 .sw{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:6px 12px 6px 6px;font-size:12px;border:1px solid var(--border)}
 .sw i{width:26px;height:26px;border-radius:8px;display:block}
+h2.part{margin:56px 0 4px;font-size:20px}
+.browser{width:720px;height:470px;border-radius:14px;background:#fff;box-shadow:0 20px 50px rgba(14,22,38,.2);overflow:hidden;display:flex;flex-direction:column}
+.browser .bar{height:30px;background:#EEF1F5;display:flex;align-items:center;gap:6px;padding:0 12px;flex-shrink:0}
+.browser .bar i{width:10px;height:10px;border-radius:50%;background:#D3D9E2}
+.browser .view{flex:1;overflow:hidden;position:relative}
+.browser iframe{position:absolute;left:0;top:0;width:1440px;height:880px;border:0;transform:scale(.5);transform-origin:0 0}
 </style>
 </head>
 <body>
@@ -30,6 +36,9 @@ h1{margin:0 0 4px;font-size:22px} .lead{margin:0 0 28px;color:var(--text-2);font
   <span class="sw"><i style="background:#FFF4E0"></i>Returned</span><span class="sw"><i style="background:#EEF1F5"></i>Draft</span>
 </div>
 <div class="grid" id="grid"></div>
+<h2 class="part">የማስተባበሪያ ኃላፊ · Administration website</h2>
+<p class="lead">Responsive website for the unit leader (desktop, tablet and phone). Open a page in a new tab to use it full size.</p>
+<div class="grid" id="adminGrid"></div>
 <script>
 const screens = [
   ['onboarding.html', '0a · እንኳን በደህና መጡ', 'Onboarding 1 – welcome'],
@@ -80,6 +89,26 @@ const screens = [
 ];
 document.getElementById('grid').innerHTML = screens.map(([src, am, en]) =>
   `<div class="screen"><div class="phone"><iframe src="${src}" loading="lazy"></iframe></div>
+   <div class="cap"><a href="${src}" target="_blank">${am}</a><small>${en}</small></div></div>`).join('');
+
+// ---- administration website (unit leader) ----
+const admin = [
+  ['admin/index.html', 'A1 · ዳሽቦርድ', 'Unit leader – dashboard: this week, waiting for decision, missing reports'],
+  ['admin/review.html', 'A2 · ሪፖርት መገምገሚያ', 'Review a report – approve, or return with comments per section'],
+  ['admin/review.html?id=dawit-r', 'A2b · እንደገና የተላከ', 'Resubmitted report – changes marked, old value shown'],
+  ['admin/review.html?id=ruth', 'A2c · የጸደቀ', 'Approved report – locked; “undo approval” with a reason'],
+  ['admin/reports.html', 'A3 · ሪፖርቶች', 'All reports – filters by status, week and Gibi Gubae'],
+  ['admin/reports.html?view=matrix', 'A3b · ሰንጠረዥ', 'Matrix – every Gibi Gubae × last 6 weeks, on-time rate'],
+  ['admin/reports.html?tab=quarter', 'A3c · የሩብ ዓመት', 'Quarterly reports from the Astebabari'],
+  ['admin/review-quarter.html', 'A4 · የሩብ ዓመት መገምገሚያ', 'Quarterly review – original vs sent, reason for each change'],
+  ['admin/summaries.html', 'A5 · ማጠቃለያዎች', 'Month / quarter / year totals, comparison, top problems'],
+  ['admin/people.html', 'A6 · አስተባባሪዎች', 'Accounts – add (temporary password), reset, replace, deactivate'],
+  ['admin/messages.html', 'A7 · መልእክቶች', 'Send an announcement; see who read it'],
+  ['admin/notifications.html', 'A8 · ማሳወቂያዎች', 'New, resubmitted, missing and long-waiting reports'],
+  ['admin/settings.html', 'A9 · ቅንብሮች', 'Language, email digest, notifications, password'],
+];
+document.getElementById('adminGrid').innerHTML = admin.map(([src, am, en]) =>
+  `<div class="screen"><div class="browser"><div class="bar"><i></i><i></i><i></i></div><div class="view"><iframe src="${src}" loading="lazy"></iframe></div></div>
    <div class="cap"><a href="${src}" target="_blank">${am}</a><small>${en}</small></div></div>`).join('');
 </script>
 </body>

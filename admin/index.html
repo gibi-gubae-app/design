@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ዳሽቦርድ · ማስተባበሪያ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="admin.css">
+<style>
+.hero{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:center}
+.hero h2{margin:0;font-size:18px}
+.deadline{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid #fff}
+.deadline .big{font-size:26px;font-weight:700;color:var(--primary);line-height:1}
+.q-item{display:flex;align-items:center;gap:14px;padding:13px 18px}
+.q-item + .q-item{border-top:1px solid var(--divider)}
+.q-item .age{font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:4px}
+.q-item .age.old{color:var(--warn);font-weight:600}
+.miss{background:#FFF8F7}
+/* attendance bars: one series, navy; weeks not fully approved are lighter */
+.chart{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;align-items:end;height:170px;padding:8px 4px 0;border-bottom:1px solid var(--border)}
+.chart .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;position:relative}
+.chart .col i{display:block;width:100%;max-width:30px;border-radius:4px 4px 0 0;background:var(--primary)}
+.chart .col.pending i{background:#9DB3D6}
+.chart .col span{font-size:11px;color:var(--text-2);font-weight:600}
+.chart .col:hover i{filter:brightness(1.15)}
+.chart-x{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;padding:6px 4px 0;font-size:11px;color:var(--muted);text-align:center}
+.st-cell{display:flex;flex-direction:column;gap:5px;min-width:130px}
+.st-cell .track{height:5px;width:110px}
+@media (max-width: 900px){ .hero{grid-template-columns:1fr} }
+</style>
+</head>
+<body data-page="dashboard" data-title="ዳሽቦርድ">
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer flex flex-col gap-5">
+
+      <!-- greeting -->
+      <div class="flex flex-wrap items-end justify-between gap-3 pt-1">
+        <div><h2 class="m-0 text-[22px] font-bold">ሰላም፡ መ/ር ተስፋዬ</h2>
+          <p class="m-0 mt-1 t2 text-[13.5px]">ዓርብ፣ ኅዳር 18, 2019 · የሪፖርት ማስገቢያ ዛሬ ተከፍቷል</p></div>
+        <div class="flex gap-2">
+          <button class="btn btn-line" type="button" onclick="openDialog('exportDlg')"><span class="ms">download</span><span class="hide-sm">ሪፖርት አውጣ</span></button>
+          <a class="btn btn-soft" href="messages.html"><span class="ms">campaign</span>መልእክት ላክ</a>
+        </div>
+      </div>
+
+      <!-- this week -->
+      <section class="glass hero">
+        <div>
+          <span class="t2 text-[12.5px] font-semibold">የዚህ ሳምንት ሪፖርት · ኅዳር 12 – 18 (ኅዳር 3ኛ ሳምንት)</span>
+          <h2 class="mt-1"><span style="color:var(--primary)">2</span> ከ10 ግቢ ጉባኤያት ልከዋል</h2>
+          <div class="stack mt-3" id="weekBar" role="img" aria-label="ተልኳል 2፣ በረቂቅ ላይ 6፣ ያልጀመሩ 2"></div>
+          <div class="legend mt-2.5">
+            <span><i style="background:var(--primary)"></i>ተልኳል · 2</span>
+            <span><i style="background:#9DB3D6"></i>በረቂቅ ላይ · 6</span>
+            <span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px #C3CAD4"></i>ያልጀመሩ · 2</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div class="deadline"><span class="ms" style="color:var(--primary);font-size:26px">schedule</span>
+            <div class="flex-1"><div class="t2 text-[12.5px]">የመጨረሻ ቀን</div><b class="text-[14.5px]">ሰኞ፣ ኅዳር 21 · ማታ</b></div>
+            <div class="text-right"><div class="big">3</div><div class="t2 text-[12px]">ቀን ቀርቷል</div></div></div>
+          <button class="btn btn-primary w-full" type="button" onclick="toast('ማስታወሻ ለ2 አስተባባሪዎች ተልኳል')"><span class="ms">notifications_active</span>ላልጀመሩ 2 ማስታወሻ ላክ</button>
+        </div>
+      </section>
+
+      <!-- headline numbers -->
+      <div class="kpis">
+        <a class="card kpi" href="reports.html?f=review"><div class="k-top"><span class="k-ic"><span class="ms">rate_review</span></span>ውሳኔ የሚጠብቁ</div>
+          <b>7</b><span class="k-sub" style="color:var(--warn)">የቆየው ከ17 ቀን በፊት ተልኳል</span></a>
+        <a class="card kpi" href="reports.html?f=late"><div class="k-top"><span class="k-ic" style="background:var(--err-bg);color:var(--err)"><span class="ms">error</span></span>ያልገቡ ሪፖርቶች</div>
+          <b>1</b><span class="k-sub">ዩኒቲ ዩኒቨርሲቲ · ኅዳር 5–11</span></a>
+        <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">verified</span></span>ያለፈው ሳምንት ጸድቋል</div>
+          <b>5<small> / 10</small></b><span class="k-sub">ኅዳር 5 – 11</span></div>
+        <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">groups</span></span>ያለፈው ሳምንት ተሳትፎ</div>
+          <b>742</b><span class="k-sub">ወ 361 · ሴ 381 · በ24 መርሐ ግብሮች</span></div>
+      </div>
+
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <!-- what needs the leader -->
+        <section class="card overflow-hidden">
+          <div class="card-h"><span class="ms" style="color:var(--primary)">pending_actions</span><h3>የእርስዎን ውሳኔ የሚጠብቁ</h3>
+            <a class="more" href="reports.html?f=review">ሁሉንም (7)<span class="ms" style="font-size:18px">chevron_right</span></a></div>
+          <p class="m-0 px-[18px] pt-1 pb-2 t2 text-[12.5px]">የቆየው መጀመሪያ · 5 ከ7 ይታያሉ</p>
+          <div id="queue"></div>
+        </section>
+
+        <div class="flex flex-col gap-5">
+          <!-- attendance trend -->
+          <section class="card" style="padding:16px 18px">
+            <div class="flex items-center gap-2"><h3 class="m-0 text-[15px] font-semibold">የማስተባበሪያው ተሳትፎ</h3><span class="t2 text-[12px] ml-auto">ያለፉት 8 ሳምንታት</span></div>
+            <div class="chart mt-3" id="chart" role="img"></div>
+            <div class="chart-x" id="chartX"></div>
+            <div class="legend mt-3"><span><i style="background:var(--primary)"></i>ጸድቋል</span><span><i style="background:#9DB3D6"></i>ሙሉ በሙሉ ያልጸደቀ</span></div>
+          </section>
+          <!-- quarterly -->
+          <a href="summaries.html" class="card no-underline flex items-center gap-3" style="padding:14px 16px">
+            <span class="k-ic" style="width:38px;height:38px;border-radius:12px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center"><span class="ms">date_range</span></span>
+            <div class="min-w-0 flex-1"><b class="block text-[14px]">1ኛ ሩብ ዓመት · 2019</b><span class="t2 text-[12.5px]">ታኅሣሥ 1 በራስ-ሰር ይዘጋጃል · 11/13 ሳምንታት</span></div>
+            <span class="ms muted">chevron_right</span></a>
+        </div>
+      </div>
+
+      <!-- all Gibi Gubaes this week -->
+      <section class="card overflow-hidden">
+        <div class="card-h"><span class="ms" style="color:var(--primary)">table_rows</span><h3>ግቢ ጉባኤያት</h3>
+          <div class="ml-auto flex gap-2" id="tFilter">
+            <button class="chip on" data-f="all">ሁሉም <b>10</b></button>
+            <button class="chip" data-f="sent">ተልኳል <b>2</b></button>
+            <button class="chip hide-sm" data-f="draft">በረቂቅ <b>6</b></button>
+            <button class="chip" data-f="none">ያልጀመሩ <b>2</b></button>
+          </div></div>
+        <div class="tbl-wrap mt-3">
+          <table class="tbl"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th>ኅዳር 12 – 18 (ይህ ሳምንት)</th><th>ኅዳር 5 – 11</th><th>በሰዓቱ (ዘንድሮ)</th><th></th></tr></thead>
+            <tbody id="rows"></tbody></table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- export -->
+<div class="scrim" onclick="closeDialog()"></div>
+<div class="dialog" id="exportDlg" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-between"><h3>ሪፖርት አውጣ</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+  <p class="m-0 mt-1 t2 text-[13px]">የጸደቁ ሪፖርቶች ብቻ በይፋዊ ድምሩ ውስጥ ይካተታሉ።</p>
+  <div class="flex flex-col gap-4 mt-4">
+    <div><span class="label">ጊዜ</span><div class="flex flex-wrap gap-2"><button class="chip on">ሳምንት</button><button class="chip">ወር</button><button class="chip">ሩብ ዓመት</button><button class="chip">ዓመት</button></div></div>
+    <div><span class="label">የትኛው</span><select class="input"><option>ኅዳር 5 – 11, 2019</option><option>ጥቅምት 28 – ኅዳር 4, 2019</option></select></div>
+    <div><span class="label">ግቢ ጉባኤ</span><select class="input"><option>ሁሉም (10)</option><option>አዲስ አበባ ዩኒቨርሲቲ</option></select></div>
+    <div><span class="label">ቅርጸት</span><div class="grid grid-cols-2 gap-2">
+      <button class="btn btn-line chipfmt" style="border-color:var(--primary);color:var(--primary)"><span class="ms">picture_as_pdf</span>PDF</button>
+      <button class="btn btn-line chipfmt"><span class="ms">table_view</span>Excel</button></div></div>
+  </div>
+  <button class="btn btn-primary w-full mt-5" onclick="closeDialog();toast('ፋይሉ እየተዘጋጀ ነው…')"><span class="ms">download</span>አውርድ</button>
+</div>
+
+<script src="shell.js"></script>
+<script>
+// ---- this week bar ----
+document.getElementById('weekBar').innerHTML = [[2, 'var(--primary)'], [6, '#9DB3D6'], [2, '#E3E8EF']]
+  .map(([n, c]) => `<i style="flex:${n};background:${c}"></i>`).join('');
+
+// ---- queue: waiting for the leader, oldest first ----
+const Q = [
+  ['dawit-r', 'አዲስ አበባ ዩኒቨርሲቲ', 'ዳዊት ተክሌ', 'ጥቅምት 21 – 27', ['info', 'እንደገና ተልኳል'], 'ከ17 ቀን በፊት', 1],
+  ['dawit', 'አዲስ አበባ ዩኒቨርሲቲ', 'ዳዊት ተክሌ', 'ጥቅምት 28 – ኅዳር 4', ['info', 'በግምገማ ላይ'], 'ከ12 ቀን በፊት', 1],
+  ['ermias', 'ሪፍት ቫሊ ዩኒቨርሲቲ', 'ኤርሚያስ ደምሴ', 'ኅዳር 5 – 11', ['info', 'ተልኳል'], 'ከ5 ቀን በፊት', 0],
+  ['yonas', 'አ.አ.ዩ ጤና ሳይንስ ኮሌጅ', 'ዮናስ ታደሰ', 'ኅዳር 5 – 11', ['info', 'ተልኳል'], 'ከ4 ቀን በፊት', 0],
+  ['natnael', 'አ.አ. ሳይንስና ቴክኖሎጂ ዩኒቨርሲቲ', 'ናትናኤል ኃይሉ', 'ኅዳር 5 – 11', ['info', 'እንደገና ተልኳል'], 'ትናንት', 0],
+  ['ruth12', 'ቅድስት ማርያም ዩኒቨርሲቲ', 'ሩት መኮንን', 'ኅዳር 12 – 18', ['info', 'ተልኳል'], 'ዛሬ', 0],
+  ['samri', 'አ.አ.ዩ ቴክኖሎጂ ኢንስቲትዩት', 'ሳምራዊት ገብሬ', 'ኅዳር 12 – 18', ['info', 'ተልኳል'], 'ዛሬ', 0],
+];
+document.getElementById('queue').innerHTML = Q.slice(0, 5).map(([id, g, who, wk, [c, st], age, old]) => `
+  <div class="q-item"><span class="who"><span class="av"><span class="ms">description</span></span>
+      <span class="min-w-0"><b class="truncate">${g}</b><small>${who} · ${wk}</small></span></span>
+    <span class="ml-auto flex items-center gap-3 shrink-0"><span class="flex flex-col items-end gap-1"><span class="pill ${c}">${st}</span>
+      <span class="age ${old ? 'old' : ''}">${old ? '<span class="ms" style="font-size:14px">hourglass_bottom</span>' : ''}${age}</span></span>
+      <a class="btn btn-soft btn-sm" href="review.html?id=${id}">ገምግም</a></span></div>`).join('') + `
+  <div class="q-item miss"><span class="who"><span class="av" style="background:var(--err-bg);color:var(--err)"><span class="ms">error</span></span>
+      <span class="min-w-0"><b class="truncate">ዩኒቲ ዩኒቨርሲቲ</b><small>ሚካኤል አበራ · ኅዳር 5 – 11</small></span></span>
+    <span class="ml-auto flex items-center gap-3 shrink-0"><span class="flex flex-col items-end gap-1"><span class="pill err">አልገባም</span><span class="age" style="color:var(--err)">4 ቀን ዘግይቷል</span></span>
+      <span class="flex gap-1.5"><a class="btn btn-line btn-sm" href="tel:+251900000000" aria-label="ደውል"><span class="ms">call</span></a>
+      <button class="btn btn-line btn-sm" type="button" onclick="toast('ማስታወሻ ለሚካኤል አበራ ተልኳል')">አስታውስ</button></span></span></div>`;
+
+// ---- attendance chart (8 weeks; last two not fully approved yet) ----
+const W = [['መስ 16', 520], ['መስ 23', 610], ['መስ 30', 655], ['ጥቅ 7', 690], ['ጥቅ 14', 702], ['ጥቅ 21', 735], ['ጥቅ 28', 760, 1], ['ኅዳ 5', 742, 1]];
+const max = Math.max(...W.map(w => w[1]));
+const chart = document.getElementById('chart');
+chart.setAttribute('aria-label', 'ተሳትፎ በሳምንት፡ ' + W.map(w => `${w[0]} ${w[1]}`).join('፣ '));
+chart.innerHTML = W.map(([l, n, p], i) => `<div class="col ${p ? 'pending' : ''}" title="${l}: ${n} ተሳትፎ${p ? ' (ሙሉ በሙሉ ያልጸደቀ)' : ''}">
+  ${i === W.length - 1 || i === 0 ? `<span>${n}</span>` : ''}<i style="height:${n / max * 82}%"></i></div>`).join('');
+document.getElementById('chartX').innerHTML = W.map(w => `<span>${w[0]}</span>`).join('');
+
+// ---- all Gibi Gubaes ----
+// [gibi gubae, astebabari, this week: [kind, text, progress 0-8], last week [pill, text], on-time %]
+const G = [
+  ['አዲስ አበባ ዩኒቨርሲቲ', 'ዳዊት ተክሌ', ['draft', 'በረቂቅ ላይ', 5], ['warn', 'ተመልሷል'], 86],
+  ['አ.አ.ዩ ቴክኖሎጂ ኢንስቲትዩት', 'ሳምራዊት ገብሬ', ['sent', 'ተልኳል · ዛሬ 2:10 ከቀኑ', 8], ['ok', 'ጸድቋል'], 100],
+  ['አ.አ.ዩ ጤና ሳይንስ ኮሌጅ', 'ዮናስ ታደሰ', ['draft', 'በረቂቅ ላይ', 3], ['info', 'ተልኳል'], 93],
+  ['ኮተቤ ትምህርት ዩኒቨርሲቲ', 'ቤተልሔም አለሙ', ['draft', 'በረቂቅ ላይ', 6], ['ok', 'ጸድቋል'], 100],
+  ['አ.አ. ሳይንስና ቴክኖሎጂ ዩኒቨርሲቲ', 'ናትናኤል ኃይሉ', ['draft', 'በረቂቅ ላይ', 2], ['info', 'እንደገና ተልኳል'], 79],
+  ['ቅድስት ማርያም ዩኒቨርሲቲ', 'ሩት መኮንን', ['sent', 'ተልኳል · ዛሬ 11:30 ጠዋት', 8], ['ok', 'ጸድቋል'], 100],
+  ['ዩኒቲ ዩኒቨርሲቲ', 'ሚካኤል አበራ', ['none', 'አልጀመረም', 0], ['err', 'አልገባም'], 57],
+  ['አድማስ ዩኒቨርሲቲ', 'ሕይወት ወልዴ', ['draft', 'በረቂቅ ላይ', 7], ['ok', 'ጸድቋል'], 93],
+  ['ሪፍት ቫሊ ዩኒቨርሲቲ', 'ኤርሚያስ ደምሴ', ['draft', 'በረቂቅ ላይ', 1], ['info', 'ተልኳል'], 86],
+  ['ኢትዮጵያ ሲቪል ሰርቪስ ዩኒቨርሲቲ', 'ማርታ ሰለሞን', ['none', 'አልጀመረም', 0], ['ok', 'ጸድቋል'], 100],
+];
+const rows = document.getElementById('rows');
+rows.innerHTML = G.map(([g, who, [k, txt, p], [lc, lt], ot]) => `<tr data-k="${k}">
+  <td><span class="who"><span class="av"><span class="ms">school</span></span><span class="min-w-0"><b>${g}</b><small>${who}</small></span></span></td>
+  <td><span class="st-cell">${k === 'sent' ? `<span class="pill info" style="align-self:flex-start"><span class="ms">send</span>${txt}</span>`
+      : k === 'none' ? `<span class="pill none" style="align-self:flex-start">${txt}</span>`
+      : `<span class="t2 text-[12.5px]">${txt} · ${p}/8 ክፍሎች</span><span class="track"><i style="width:${p / 8 * 100}%"></i></span>`}</span></td>
+  <td><span class="pill ${lc}">${lt}</span></td>
+  <td><span class="${ot < 70 ? '' : 't2'}" style="${ot < 70 ? 'color:var(--err);font-weight:600' : ''}">${ot}%</span></td>
+  <td class="text-right"><span class="inline-flex gap-1.5">
+    ${k === 'none' ? `<button class="btn btn-line btn-sm" type="button" onclick="toast('ማስታወሻ ለ${who} ተልኳል')"><span class="ms">notifications</span>አስታውስ</button>` : ''}
+    <a class="btn btn-line btn-sm" href="people.html" aria-label="ዝርዝር"><span class="ms">more_horiz</span></a></span></td></tr>`).join('');
+document.getElementById('tFilter').onclick = e => { const c = e.target.closest('.chip'); if (!c) return;
+  document.querySelectorAll('#tFilter .chip').forEach(x => x.classList.toggle('on', x === c));
+  rows.querySelectorAll('tr').forEach(r => r.style.display = c.dataset.f === 'all' || r.dataset.k === c.dataset.f ? '' : 'none'); };
+document.querySelectorAll('.chipfmt').forEach(b => b.onclick = () => document.querySelectorAll('.chipfmt').forEach(x => { x.style.borderColor = x === b ? 'var(--primary)' : ''; x.style.color = x === b ? 'var(--primary)' : ''; }));
+</script>
+</body>
+</html>

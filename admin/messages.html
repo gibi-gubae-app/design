@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>መልእክቶች · ማስተባበሪያ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="admin.css">
+<style>
+.msg{padding:16px 18px;display:flex;gap:14px}
+.msg + .msg{border-top:1px solid var(--divider)}
+.msg .ic{width:38px;height:38px;border-radius:12px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.msg h4{margin:0;font-size:14.5px}
+.msg p{margin:4px 0 0;font-size:13px;color:var(--text-2);line-height:1.6}
+.reads{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--text-2)}
+.reads .track{width:120px;height:6px}
+.tpl{padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:#fff;cursor:pointer;text-align:left;font-size:13px}
+.tpl:hover{border-color:#9DB3D6}
+.tpl b{display:block;font-weight:600;font-size:13px}
+.tpl span{color:var(--text-2);font-size:12px}
+.phone-prev{border-radius:18px;background:#F6F8FB;border:1px solid var(--border);padding:12px}
+.phone-prev .n{background:#fff;border-radius:14px;padding:12px;box-shadow:0 4px 14px rgba(29,58,107,.08);display:flex;gap:10px}
+</style>
+</head>
+<body data-page="messages" data-title="መልእክቶች">
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start">
+
+      <!-- compose -->
+      <section class="card" style="padding:18px">
+        <h3 class="m-0 text-[16px] font-semibold flex items-center gap-2"><span class="ms" style="color:var(--primary)">campaign</span>አዲስ መልእክት</h3>
+        <div class="flex flex-col gap-3.5 mt-4">
+          <div><span class="label">ለማን</span>
+            <div class="flex flex-wrap gap-2" id="to"><button class="chip on" data-to="all">ሁሉም አስተባባሪዎች (10)</button><button class="chip" data-to="late">ያልላኩ (8)</button><button class="chip" data-to="pick">ልምረጥ…</button></div></div>
+          <div><span class="label">ፈጣን ቅጾች</span>
+            <div class="grid sm:grid-cols-2 gap-2">
+              <button class="tpl" data-t="የሪፖርት ማስታወሻ|የዚህ ሳምንት ሪፖርት የመጨረሻ ቀን ሰኞ ማታ ነው። እባካችሁ በጊዜ ላኩ።"><b>የሪፖርት ማስታወሻ</b><span>የመጨረሻ ቀን ሰኞ ማታ…</span></button>
+              <button class="tpl" data-t="የአስተባባሪዎች ስብሰባ|በመጪው ሐሙስ 11:00 ከቀኑ በቅዱስ ሩፋኤል ቤ/ክ አዳራሽ የአስተባባሪዎች ስብሰባ ይኖራል።"><b>ስብሰባ ጥሪ</b><span>ቀን፣ ሰዓት እና ቦታ…</span></button>
+            </div></div>
+          <label><span class="label">ርዕስ</span><input class="input" id="subj" placeholder="ለምሳሌ፡ የአስተባባሪዎች ስልጠና"></label>
+          <label><span class="label">መልእክት</span><textarea class="input" id="body" rows="5" placeholder="መልእክትዎን ይጻፉ…"></textarea></label>
+          <label class="flex items-center gap-2 text-[13px] t2 cursor-pointer"><input type="checkbox" checked>በኢሜይልም ላክ</label>
+        </div>
+        <div class="mt-4"><span class="label">በስልካቸው እንዲህ ይታያል</span>
+          <div class="phone-prev"><div class="n"><span class="ms" style="color:var(--primary)">campaign</span>
+            <div class="min-w-0"><b class="text-[13.5px] block" id="pvT">ከማስተባበሪያው መልእክት</b><span class="t2 text-[12.5px] leading-relaxed block" id="pvB">መልእክትዎ እዚህ ይታያል…</span></div></div></div></div>
+        <button class="btn btn-primary w-full mt-4" id="send" disabled onclick="toast('መልእክቱ ለ10 አስተባባሪዎች ተልኳል')"><span class="ms">send</span>ላክ</button>
+      </section>
+
+      <!-- history -->
+      <section class="card overflow-hidden">
+        <div class="card-h"><span class="ms" style="color:var(--primary)">history</span><h3>የተላኩ መልእክቶች</h3></div>
+        <div class="mt-2" id="list"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="shell.js"></script>
+<script>
+const H = [
+  ['event', 'የአስተባባሪዎች ስልጠና', 'በመጪው ሐሙስ ኅዳር 24 ለሁሉም አስተባባሪዎች የአንድ ሰዓት ስልጠና ይዘጋጃል። ቦታ፡ ቅዱስ ሩፋኤል ቤ/ክ አዳራሽ፣ ሰዓት፡ 11:00 ከቀኑ።', 'ዛሬ · 3:10 ጠዋት', 'ሁሉም (10)', 6, 10],
+  ['notifications_active', 'የሪፖርት ማስታወሻ', 'የኅዳር 5 – 11 ሪፖርት የመጨረሻ ቀን ዛሬ ማታ ነው።', 'ሰኞ፣ ኅዳር 14', 'ያልላኩ (4)', 4, 4],
+  ['menu_book', 'አዲስ የኮርስ መርሐ ግብር', 'ከታኅሣሥ ጀምሮ የመሠረተ ሃይማኖት ኮርስ ለ3ኛ ባች ይሰጣል፤ ዝርዝሩ ከጽ/ቤቱ ይላካል።', 'ኅዳር 2', 'ሁሉም (10)', 10, 10],
+];
+document.getElementById('list').innerHTML = H.map(([ic, t, b, when, to, r, n]) => `<div class="msg"><span class="ic"><span class="ms">${ic}</span></span>
+  <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h4>${t}</h4><span class="t2 text-[12px] ml-auto">${when}</span></div><p>${b}</p>
+  <div class="reads"><span class="ms" style="font-size:15px">group</span>${to}<span class="track"><i style="width:${r / n * 100}%"></i></span>${r}/${n} አንብበዋል</div></div></div>`).join('');
+const subj = document.getElementById('subj'), body = document.getElementById('body'), send = document.getElementById('send');
+const upd = () => { document.getElementById('pvT').textContent = subj.value || 'ከማስተባበሪያው መልእክት'; document.getElementById('pvB').textContent = body.value || 'መልእክትዎ እዚህ ይታያል…'; send.disabled = !(subj.value.trim() && body.value.trim()); };
+subj.oninput = body.oninput = upd;
+document.querySelectorAll('.tpl').forEach(t => t.onclick = () => { const [a, b] = t.dataset.t.split('|'); subj.value = a; body.value = b; upd(); });
+document.getElementById('to').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; document.querySelectorAll('#to .chip').forEach(x => x.classList.toggle('on', x === c)); };
+</script>
+</body>
+</html>

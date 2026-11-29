@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ማሳወቂያዎች · ማስተባበሪያ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="admin.css">
+<style>
+.n{display:flex;gap:14px;padding:14px 18px;text-decoration:none;position:relative}
+.n + .n{border-top:1px solid var(--divider)}
+.n.unread{background:#FAFCFF}
+.n.unread::after{content:'';position:absolute;right:18px;top:20px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.n .ic{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary-tint);color:var(--primary)}
+.n .ic.err{background:var(--err-bg);color:var(--err)}.n .ic.warn{background:var(--warn-bg);color:#B26A00}
+.n b{display:block;font-size:14px;padding-right:20px}.n p{margin:3px 0 0;font-size:13px;color:var(--text-2);line-height:1.55}
+.n small{font-size:12px;color:var(--muted)}
+.grp{font-size:12px;font-weight:600;color:var(--muted);padding:14px 18px 4px}
+</style>
+</head>
+<body data-page="" data-title="ማሳወቂያዎች">
+<div class="main"><div class="content"><div class="glow"></div>
+  <div class="layer" style="max-width:760px">
+    <section class="card overflow-hidden" id="list"></section>
+  </div></div></div>
+<script src="shell.js"></script>
+<script>
+const N = [
+  ['ዛሬ', 'send', '', 'አዲስ ሪፖርት ደርሷል', 'ሳምራዊት ገብሬ የአ.አ.ዩ ቴክኖሎጂ ኢንስቲትዩትን የኅዳር 12 – 18 ሪፖርት ልካለች።', '2:10 ከቀኑ', 1, 'review.html?id=samri'],
+  ['ዛሬ', 'send', '', 'አዲስ ሪፖርት ደርሷል', 'ሩት መኮንን የቅድስት ማርያም ዩኒቨርሲቲን የኅዳር 12 – 18 ሪፖርት ልካለች።', '11:30 ጠዋት', 1, 'review.html?id=ruth12'],
+  ['ትናንት', 'published_with_changes', '', 'የተስተካከለ ሪፖርት ደርሷል', 'ናትናኤል ኃይሉ የኅዳር 5 – 11 ሪፖርትን አስተካክሎ እንደገና ልኳል።', 'ሐሙስ · 7:45 ማታ', 1, 'review.html?id=natnael'],
+  ['ቀደም ብሎ', 'error', 'err', 'ሪፖርት አልገባም', 'ዩኒቲ ዩኒቨርሲቲ (ሚካኤል አበራ) የኅዳር 5 – 11 ሪፖርት እስከ ሰኞ ማታ አልላከም።', 'ማክሰኞ፣ ኅዳር 15', 0, 'reports.html?f=late'],
+  ['ቀደም ብሎ', 'hourglass_bottom', 'warn', 'ውሳኔ የሚጠብቅ ሪፖርት ቆይቷል', 'የአዲስ አበባ ዩኒቨርሲቲ የጥቅምት 21 – 27 ሪፖርት ከ14 ቀን በላይ ውሳኔ ይጠብቃል።', 'ማክሰኞ፣ ኅዳር 15', 0, 'review.html?id=dawit-r'],
+];
+let html = '', g = '';
+N.forEach(([grp, ic, c, t, p, when, un, href]) => { if (grp !== g) { html += `<div class="grp">${grp}</div>`; g = grp; }
+  html += `<a class="n ${un ? 'unread' : ''}" href="${href}"><span class="ic ${c}"><span class="ms">${ic}</span></span><div class="min-w-0"><b>${t}</b><p>${p}</p><small>${when}</small></div></a>`; });
+document.getElementById('list').innerHTML = html;
+</script>
+</body>
+</html>
