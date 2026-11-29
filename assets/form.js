@@ -225,9 +225,10 @@ const F = (() => {
   const rowHtml = (phs, vals = []) => `<div class="mini-row" style="grid-template-columns:${phs.map(() => 'minmax(0,1fr)').join(' ')} 36px">${phs.map((p, i) => `<span class="input"><input placeholder="${p}" value="${vals[i] ?? ''}"></span>`).join('')}<button type="button" class="rm" aria-label="አስወግድ"><span class="ms" style="font-size:19px">close</span></button></div>`;
   const list = (title, hint, phs, items = [], addLabel = 'ጨምር') => `<div class="field f-list" data-ph='${JSON.stringify(phs)}'>
     <div class="subhead"><span>${title}</span><small>${hint}</small></div>
+    ${phs.length > 1 ? `<div class="mini-row" style="grid-template-columns:${phs.map(() => 'minmax(0,1fr)').join(' ')} 36px;margin-bottom:-6px">${phs.map(p => `<span class="mini-lb">${p}</span>`).join('')}<span></span></div>` : ''}
     <div class="rows flex flex-col gap-2">${items.map(v => rowHtml(phs, v)).join('')}</div>
     <button type="button" class="link-add" data-add-row><span class="ms" style="font-size:19px">add_circle</span>${addLabel}</button></div>`;
-  const mezmurList = (items = []) => list('መዝሙሮች', 'ከአንድ በላይ ይቻላል', ['የመዝሙሩ ርዕስ', 'ዘማሪ'], items, 'መዝሙር ጨምር');
+  const mezmurList = (items = []) => list('መዝሙሮች', 'ከአንድ በላይ ይቻላል', ['የመዝሙሩ ርዕስ', 'ያቀረበው ዘማሪ'], items, 'መዝሙር ጨምር');
 
   // optional fields tucked behind "+ ተጨማሪ"
   const more = (inner, label = 'ተጨማሪ መረጃ', open = false) => `<div class="more ${open ? 'open' : ''}">

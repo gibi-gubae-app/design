@@ -10,7 +10,7 @@
 <!-- Open with ?state=complete to see the all-filled version -->
 <body>
 <header class="appbar"><div class="row">
-  <a href="home.html" class="icon-btn -ml-2 text-inherit" aria-label="ተመለስ"><span class="ms">arrow_back</span></a>
+  <a href="home.html" class="icon-btn -ml-2 text-inherit" aria-label="ተመለስ" onclick="if (/state=(returned|edit)/.test(location.search) && document.referrer.includes('report-detail')) { history.back(); return false; }"><span class="ms">arrow_back</span></a>
   <h1 id="title">የሳምንቱ ሪፖርት</h1>
   <span class="pill saved"></span>
 </div></header>

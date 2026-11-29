@@ -156,7 +156,9 @@ const YEAR = { programs: 92, att: 3980, m: 1950, f: 2030, courses: 40, trainings
   regular: 50, unity: 30, other: 12, absent: 9, langs: 8, trainees: 790, abinet: 20, songs: 70, decisions: 101 };
 const LIVE = { programs: 20, att: 868, m: 430, f: 438, courses: 9, trainings: 5, mezmur: 8, meetings: 8,
   regular: 11, unity: 7, other: 2, absent: 2, langs: 2, trainees: 182, abinet: 18, songs: 18, decisions: 22 };
-const BASE = year ? YEAR : live ? LIVE : ORIG;
+const Q4 = { programs: 14, att: 600, m: 290, f: 310, courses: 4, trainings: 5, mezmur: 6, meetings: 7,
+  regular: 6, unity: 5, other: 3, absent: 1, langs: 1, trainees: 160, abinet: 12, songs: 14, decisions: 15 };
+const BASE = year ? YEAR : live ? LIVE : approved ? Q4 : ORIG;
 
 // problems collected from the weekly reports (how many weeks mentioned them)
 const PROBLEMS = [['የአዳራሽ እጥረት', 3], ['ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም', 2], ['የፈተና ወቅት ተሳትፎ ቀንሷል', 2], ['ተተኪ መምህር ማግኘት አስቸጋሪ ነው', 1]];
@@ -166,7 +168,7 @@ const KEY = 'gg-q1-mine';
 const DEFAULT_MINE = { trainings: 7, notes: { training: 'አንድ ስልጠና (ኅዳር 24) በሳምንታዊ ሪፖርቱ ውስጥ አልገባም ነበር፤ ተጨምሯል።' },
   wins: 'የአዲስ ገቢ ተማሪዎች አቀባበል በ6 መርሐ ግብሮች ተከናውኗል፤ የመዝሙር ክፍል ተጠናክሯል።', plan: '' };
 const mine = year && approved ? { trainings: 22, notes: { training: 'አንድ የክረምት ስልጠና በሳምንታዊ ሪፖርት አልገባም ነበር፤ ተጨምሯል።' }, wins: 'በዓመቱ 4 አዳዲስ የአብነት ተማሪዎች ተጨመሩ፤ የአንድነት ጉባኤዎች በሁሉም ሩብ ዓመት ተካሂደዋል።', plan: 'በ2019 ዓ.ም በሌሎች ቋንቋዎች የሚሰጡ ኮርሶችን ወደ 3 ማሳደግ።' }
-  : approved ? { ...DEFAULT_MINE, plan: 'በ1ኛው ሩብ ዓመት የአብነት ትምህርት ወደ ሳምንት 4 ቀን ማሳደግ።' }
+  : approved ? { trainings: 6, notes: { training: 'አንድ የክረምት ስልጠና (ነሐሴ 10) በሳምንታዊ ሪፖርት አልገባም ነበር፤ ተጨምሯል።' }, wins: 'የክረምት ኮርስ ለ40 ተማሪዎች ተሰጥቷል።', plan: 'በ1ኛው ሩብ ዓመት አዲስ ገቢ ተማሪዎችን መቀበል።' }
   : JSON.parse(localStorage.getItem(KEY) || 'null') || structuredClone(DEFAULT_MINE);
 const save = () => { if (!approved) localStorage.setItem(KEY, JSON.stringify(mine)); };
 let view = (q.get('v') === 'orig' || live) ? 'orig' : 'mine';
@@ -176,12 +178,12 @@ const fmt = n => Number(n).toLocaleString('en-US');
 
 // ---- header ----
 const T = year
-  ? { eyebrow: 'ዓመታዊ ሪፖርት', h2: live ? '2019 ዓ.ም (እስካሁን)' : '2018 ዓ.ም', range: live ? 'መስከረም 1, 2019 – ዛሬ · ከ1ኛ ሩብ ዓመት (በሂደት ላይ)' : 'መስከረም 1 – ነሐሴ 30, 2018 · ከ4 የሩብ ዓመት ሪፖርቶች',
+  ? { eyebrow: 'ዓመታዊ ሪፖርት', h2: live ? '2019 ዓ.ም (እስካሁን)' : '2018 ዓ.ም', range: live ? 'መስከረም 1, 2019 – ዛሬ · ከ1ኛ ሩብ ዓመት (በሂደት ላይ)' : 'መስከረም 1, 2018 – ጳጉሜ 5, 2018 · ከ4 የሩብ ዓመት ሪፖርቶች',
       cov: ['የሩብ ዓመት ሪፖርቶች', live ? '0/4' : '4/4'], weeks: live ? 'todo,todo,todo,todo' : 'ok,ok,ok,ok', title: 'ዓመታዊ ሪፖርት' }
   : { eyebrow: 'የሩብ ዓመት ሪፖርት', h2: approved ? '4ኛ ሩብ ዓመት · 2018 ዓ.ም' : '1ኛ ሩብ ዓመት · 2019 ዓ.ም',
-      range: approved ? 'ሰኔ 1 – ነሐሴ 30, 2018 · ከ13 ሳምንታዊ ሪፖርቶች' : 'መስከረም 1 – ኅዳር 30, 2019 · ከ13 ሳምንታዊ ሪፖርቶች',
-      cov: ['የተካተቱ ሳምንታዊ ሪፖርቶች', live ? '11/13' : '12/13'],
-      weeks: live ? 'ok,ok,ok,ok,ok,ok,miss,ok,ok,ok,ok,todo,todo' : 'ok,ok,ok,ok,ok,ok,miss,ok,ok,ok,ok,ok,ok', title: 'የሩብ ዓመት ሪፖርት' };
+      range: approved ? 'ሰኔ 1 – ጳጉሜ 5, 2018 · ከ14 ሳምንታዊ ሪፖርቶች' : 'መስከረም 1 – ኅዳር 30, 2019 · ከ13 ሳምንታዊ ሪፖርቶች',
+      cov: ['የተካተቱ ሳምንታዊ ሪፖርቶች', live ? '11/13' : approved ? '14/14' : '12/13'],
+      weeks: live ? 'ok,ok,ok,ok,ok,ok,miss,ok,ok,ok,ok,todo,todo' : approved ? 'ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok' : 'ok,ok,ok,ok,ok,ok,miss,ok,ok,ok,ok,ok,ok', title: 'የሩብ ዓመት ሪፖርት' };
 document.getElementById('title').textContent = T.title;
 document.getElementById('eyebrow').innerHTML = `<span class="ms">${year ? 'event_repeat' : 'date_range'}</span>${T.eyebrow}`;
 document.getElementById('h2').textContent = T.h2;
@@ -291,6 +293,7 @@ function renderSecs() {
                  ownBlock('plan', 'flag', year ? 'የቀጣይ ዓመት እቅድ' : 'የቀጣይ ሩብ ዓመት እቅድ', 'ለቀጣይ ጊዜ የታቀዱ ተግባራት… (አማራጭ)'));
 
   document.querySelectorAll('.qnum').forEach(i => i.oninput = () => {
+    markDirty();
     const k = i.dataset.k, n = Math.max(0, +i.value || 0);
     if (n === BASE[k]) delete mine[k]; else mine[k] = n;
     save(); renderKpis(); renderVer();
@@ -303,10 +306,10 @@ function renderSecs() {
   document.querySelectorAll('[data-addnote]').forEach(btn => btn.onclick = () => {
     btn.outerHTML = `<textarea class="input note-ta" data-note="${btn.dataset.addnote}" placeholder="ማብራሪያ ይጨምሩ… (አማራጭ)"></textarea>`;
     const t = document.querySelector(`[data-note="${btn.dataset.addnote}"]`); t.focus();
-    t.oninput = () => { (mine.notes = mine.notes || {})[t.dataset.note] = t.value; save(); renderVer(); };
+    t.oninput = () => { markDirty(); (mine.notes = mine.notes || {})[t.dataset.note] = t.value; save(); renderVer(); };
   });
-  document.querySelectorAll('[data-note]').forEach(t => t.oninput = () => { (mine.notes = mine.notes || {})[t.dataset.note] = t.value; save(); renderVer(); });
-  document.querySelectorAll('[data-own]').forEach(t => t.oninput = () => { mine[t.dataset.own] = t.value; save(); renderVer(); });
+  document.querySelectorAll('[data-note]').forEach(t => t.oninput = () => { markDirty(); (mine.notes = mine.notes || {})[t.dataset.note] = t.value; save(); renderVer(); });
+  document.querySelectorAll('[data-own]').forEach(t => t.oninput = () => { markDirty(); mine[t.dataset.own] = t.value; save(); renderVer(); });
 }
 
 function renderBar() {
@@ -315,9 +318,15 @@ function renderBar() {
   bar.innerHTML = view === 'mine'
     ? `<button class="btn btn-primary" type="button" onclick="location.href='submitted.html?state=quarter'"><span class="ms" style="font-size:20px">send</span>${(returned || sent || review) ? 'እንደገና ላክ' : 'የእኔን እትም ላክ'}</button>`
     : `<button class="btn btn-primary" type="button" id="toMine"><span class="ms" style="font-size:20px">edit</span>በእኔ እትም አስተካክል</button>`;
+  // a sent / under-review report: "send again" only after something was changed
+  if ((sent || review) && view === 'mine') { const b = bar.querySelector('button'); b.disabled = !dirty; b.id = 'resend';
+    bar.insertAdjacentHTML('afterbegin', `<p class="m-0 mb-3 text-[12.5px] text-center" style="color:var(--text-2)" id="resendHint">${dirty ? 'ለውጥ አለ፤ እንደገና ይላኩ' : 'ማስተካከያ ሲያደርጉ እንደገና መላክ ይችላሉ'}</p>`); }
   const t = document.getElementById('toMine'); if (t) t.onclick = () => { view = 'mine'; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
 }
 
+let dirty = false;
+const markDirty = () => { if (dirty) return; dirty = true; const b = document.getElementById('resend'); if (b) b.disabled = false;
+  const h = document.getElementById('resendHint'); if (h) h.textContent = 'ለውጥ አለ፤ እንደገና ይላኩ'; };
 function render() { renderVer(); renderKpis(); renderBars(); renderSecs(); renderBar(); }
 render();
 

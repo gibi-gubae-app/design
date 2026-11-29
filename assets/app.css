@@ -263,3 +263,6 @@ textarea.input{height:auto;min-height:72px;padding:10px 12px;resize:none;line-he
 
 /* Hosting badge (Netlify free plan): keep it visible, but above our bottom bar and buttons */
 #nl-badge-frame{bottom:92px!important}
+
+/* bottom nav: the notch shows page colour, not the content scrolling behind it */
+.navwrap::before{content:'';position:absolute;left:0;right:0;top:-6px;height:40px;background:linear-gradient(to bottom,rgba(246,248,251,0),var(--bg) 6px)}

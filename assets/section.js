@@ -43,7 +43,7 @@
 
   const label = document.body.dataset.none;
   if (!label) return;
-  const key = (returned ? 'gg-none-r-' : editing ? 'gg-none-e-' : 'gg-none-') + page;   // separate per report week
+  const key = (returned ? 'gg-none-r-' : editing ? 'gg-none-e' + (q.get('e') === '2' ? '2-' : '-') : 'gg-none-') + page;   // separate per report week
   const stored = localStorage.getItem(key);
   let on = stored === null ? q.get('none') === '1' : stored === '1';
   const note = document.querySelector('.section-note');

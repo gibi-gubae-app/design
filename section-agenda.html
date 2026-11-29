@@ -31,8 +31,8 @@ const EMPTY = new URLSearchParams(location.search).has('empty');
 document.getElementById('list').innerHTML = `
   <section class="card p-3.5 flex flex-col gap-3">
     <div class="subhead"><span class="flex items-center gap-1.5"><span class="ms" style="font-size:19px;color:var(--primary)">event</span>የስብሰባው መረጃ</span></div>
-    ${F.date('ቀን', EMPTY ? '' : 'ኅዳር 15, 2019')}
     ${EMPTY ? F.attendance() : F.attendance(4, 1)}
+    ${F.date('ቀን', EMPTY ? '' : 'ኅዳር 15, 2019')}
     ${F.times(EMPTY ? [['የተጀመረበት'], ['ያለቀበት']] : [['የተጀመረበት', '11:00 ከቀኑ'], ['ያለቀበት', '12:30 ማታ']])}
     ${F.text('ቦታ', EMPTY ? '' : 'ቅዱስ ሩፋኤል ቤ/ክ', 'የስብሰባው ቦታ', '', 'location_on')}
     <div class="field">${'<span class="label">አስተባባሪው</span>'}

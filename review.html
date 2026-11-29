@@ -63,8 +63,7 @@
 
     <section class="card overflow-hidden" id="rv"></section>
 
-    <div id="offline" class="hidden rounded-[14px] px-3.5 py-3 flex items-start gap-2.5 text-[13px] leading-relaxed" style="background:#F1F3F7;color:var(--text-2)">
-      <span class="ms" style="font-size:19px">wifi_off</span><span><b style="color:var(--text)">ለመላክ ኢንተርኔት ያስፈልጋል።</b> ሪፖርቱ በስልክዎ ተቀምጧል፤ ኢንተርኔት ሲገኝ ይላኩ።</span></div>
+    
 
     <div class="confirm" id="confirm" role="checkbox" aria-checked="false">
       <span class="box"><span class="ms">check</span></span>
@@ -74,6 +73,8 @@
 </main>
 
 <div class="actionbar">
+  <div id="offline" class="hidden rounded-[14px] px-3 py-2.5 mb-3 flex items-start gap-2.5 text-[13px] leading-relaxed" style="background:#F1F3F7;color:var(--text-2)">
+      <span class="ms" style="font-size:19px">wifi_off</span><span><b style="color:var(--text)">ለመላክ ኢንተርኔት ያስፈልጋል።</b> ሪፖርቱ በስልክዎ ተቀምጧል፤ ኢንተርኔት ሲገኝ ይላኩ።</span></div>
   <button class="btn btn-primary" id="send" disabled><span class="ms" style="font-size:20px">send</span><span id="sendT">ሪፖርቱን ላክ</span></button>
 </div>
 
@@ -114,7 +115,9 @@ if (returned) {
   document.getElementById('sendT').textContent = 'እንደገና ላክ';
   document.querySelector('.appbar a').href = 'weekly-report.html?state=returned';
 }
-if (editing) {
+if (editing) {   // demo dates must fall inside the old week
+  R[6][3] = `ስብሰባ ${wk2 ? 'ጥቅምት 24' : 'ኅዳር 1'} · 5 ተሳታፊ · 3 አጀንዳዎች ከውሳኔ ጋር`;
+  document.getElementById('rv').querySelectorAll('.rv p')[6].innerHTML = R[6][3];
   document.getElementById('week').textContent = wk2 ? 'ጥቅምት 21 – 27, 2019 ዓ.ም · ጥቅምት 4ኛ ሳምንት' : 'ጥቅምት 28 – ኅዳር 4, 2019 ዓ.ም · ኅዳር 1ኛ ሳምንት';
   document.getElementById('sendT').textContent = 'እንደገና ላክ';
   document.querySelector('.appbar a').href = 'weekly-report.html?state=edit' + (wk2 ? '&wk=2' : '');
