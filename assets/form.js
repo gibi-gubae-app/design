@@ -203,6 +203,11 @@ const F = (() => {
   // a small box of time rows: [['የታቀደው ሰዓት', '8:00 ጠዋት'], …]
   const times = rows => `<div class="att f-times" style="gap:0;padding:4px 12px">${rows.map(([l, v]) => `<div class="t-row"><span>${l}</span>
     <button type="button" class="t-val ${v ? '' : 'empty'}" data-v="${v || ''}"><b>${v || 'ይምረጡ'}</b><span class="ms">schedule</span></button></div>`).join('')}</div>`;
+  const covered = (from = '', to = '') => `<div class="field f-covered">${lab('በእለቱ የተሸፈነው ክፍል', '(ከየት እስከ የት)')}
+    <div class="grid grid-cols-2 gap-2">
+      <label class="field" style="gap:4px"><span class="mini-lb">የተጀመረበት</span><span class="input"><input class="c-from" placeholder="ምዕ. 3፣ ገጽ 12" value="${from}"></span></label>
+      <label class="field" style="gap:4px"><span class="mini-lb">የቆመበት</span><span class="input"><input class="c-to" placeholder="ምዕ. 3፣ ገጽ 20" value="${to}"></span></label>
+    </div></div>`;
   const hours = (label, value = '') => `<label class="field">${lab(label)}<span class="input"><span class="ms">hourglass_top</span><input type="number" inputmode="decimal" min="0" value="${value}" placeholder="2"><span class="text-[13px]" style="color:var(--muted)">ሰዓት</span></span></label>`;
 
   const num = (cls, value = 0) => `<span class="numfield"><button type="button" data-step="-1"><span class="ms">remove</span></button>
@@ -320,6 +325,6 @@ const F = (() => {
   const absent = card => { const b = card.querySelector('[data-present] .on'); return b && b.dataset.v === '0'; };
   const total = card => card.querySelector('.a-t') ? card.querySelector('.a-t').textContent : '0';
 
-  return { RETURNED, MODE, date, times, choice, chipsMulti, chipsOf, batch, multi, year, assignedTeacher, teacher, text, area, hours, attendance, problems, list, mezmurList, more,
+  return { RETURNED, MODE, date, times, covered, choice, chipsMulti, chipsOf, batch, multi, year, assignedTeacher, teacher, text, area, hours, attendance, problems, list, mezmurList, more,
            repeater, monthPicker, val, picked, multiOf, teacherOf, absent, total, MONTHS };
 })();

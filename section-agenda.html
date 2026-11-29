@@ -33,7 +33,7 @@ document.getElementById('list').innerHTML = `
     <div class="subhead"><span class="flex items-center gap-1.5"><span class="ms" style="font-size:19px;color:var(--primary)">event</span>የስብሰባው መረጃ</span></div>
     ${EMPTY ? F.attendance() : F.attendance(4, 1)}
     ${F.date('ቀን', EMPTY ? '' : 'ኅዳር 15, 2019')}
-    ${F.times(EMPTY ? [['የተጀመረበት'], ['ያለቀበት']] : [['የተጀመረበት', '11:00 ከቀኑ'], ['ያለቀበት', '12:30 ማታ']])}
+    ${F.times(EMPTY ? [['የተጀመረበት ሰዓት'], ['ያለቀበት ሰዓት']] : [['የተጀመረበት ሰዓት', '11:00 ከቀኑ'], ['ያለቀበት ሰዓት', '12:30 ማታ']])}
     ${F.text('ቦታ', EMPTY ? '' : 'ቅዱስ ሩፋኤል ቤ/ክ', 'የስብሰባው ቦታ', '', 'location_on')}
     <div class="field">${'<span class="label">አስተባባሪው</span>'}
       <div class="seg"><button type="button" data-v="1" class="on" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))"><span class="ms">how_to_reg</span>ተገኝተዋል</button><button type="button" data-v="0" onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===this))"><span class="ms">person_off</span>አልተገኙም</button></div></div>

@@ -37,10 +37,11 @@ F.repeater({
     ${F.date('ቀን', d.date ?? 'ኅዳር 15, 2019')}
     ${F.batch(d.batch ?? ['1ኛ ባች'])}
     ${F.assignedTeacher(d.tName ?? '', d.present ?? true, d.coverType, d.coverName ?? '', d.reason ?? '')}
-    ${F.hours('የወሰደው ሰዓት', d.hours ?? '')}
+    ${F.times([['የታቀደው ሰዓት', d.plan], ['የተጀመረበት ሰዓት', d.start], ['ያለቀበት ሰዓት', d.stop]])}
+    ${F.covered(d.cFrom ?? '', d.cTo ?? '')}
     ${F.more(F.problems(), 'ችግር እና መፍትሄ')}`,
   summary: c => `${F.picked(c, '.f-lang')} · ${F.val(c, '.topic') || 'ስም አልተጻፈም'} · ${F.chipsOf(c, '.f-batch').join('፣ ')} · ${F.total(c)} ተሳታፊ` + (F.absent(c) ? ' · መምህሩ አልተገኙም' : ''),
-  items: [{ lang: 'አፋን ኦሮሞ', topic: 'Barnoota Amantaa', tType: 'ማ/ቅ መምህር', tName: 'መምህር ገመቹ', hours: 2, m: 11, f: 13 }],
+  items: [{ lang: 'አፋን ኦሮሞ', topic: 'Barnoota Amantaa', tType: 'ማ/ቅ መምህር', tName: 'መምህር ገመቹ', plan: '11:00 ከቀኑ', start: '11:00 ከቀኑ', stop: '12:30 ማታ', cFrom: 'Boqonnaa 1', cTo: 'Boqonnaa 2', m: 11, f: 13 }],
 });
 </script>
 <script src="assets/section.js"></script>

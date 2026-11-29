@@ -35,12 +35,12 @@ F.repeater({
     ${F.date('ቀን', d.date ?? 'ኅዳር 15, 2019')}
     ${F.batch(d.batch ?? ['1ኛ ባች'])}
     ${F.assignedTeacher(d.tName ?? '', d.present ?? true, d.coverType, d.coverName ?? '', d.reason ?? '')}
-    ${F.times([['የታቀደው ሰዓት', d.plan], ['የተጀመረበት', d.start], ['ያለቀበት', d.stop]])}
+    ${F.times([['የታቀደው ሰዓት', d.plan], ['የተጀመረበት ሰዓት', d.start], ['ያለቀበት ሰዓት', d.stop]])}
     ${F.text('ክፍለ ጊዜ', d.session ?? '', '3 ከ 12', '', 'format_list_numbered', '(ከስንት ስንተኛው)')}
-    ${F.area('በእለቱ የተሸፈነው ክፍል', d.covered ?? '', 'የተሸፈነውን የትምህርት ክፍል ይጻፉ…')}
+    ${F.covered(d.cFrom ?? '', d.cTo ?? '')}
     ${F.more(F.area('ምርመራ / አስተያየት', d.note ?? '', 'ተጨማሪ አስተያየት…') + F.problems(), 'አስተያየት እና ችግር')}`,
   summary: c => `${F.val(c, '.topic') || 'ስም አልተጻፈም'} · ${F.chipsOf(c, '.f-batch').join('፣ ')} · ${F.total(c)} ተሳታፊ` + (F.absent(c) ? ' · መምህሩ አልተገኙም' : ''),
-  items: [{ topic: 'መሠረተ ሃይማኖት', tType: 'ማ/ቅ መምህር', tName: 'መምህር ዮሐንስ', plan: '11:00 ከቀኑ', start: '11:10 ከቀኑ', stop: '1:00 ማታ', covered: 'ምዕራፍ 2፡ ስለ እግዚአብሔር ባሕርይ', session: '3 ከ 12', batch: ['1ኛ ባች', '2ኛ ባች'], m: 15, f: 17 }],
+  items: [{ topic: 'መሠረተ ሃይማኖት', tType: 'ማ/ቅ መምህር', tName: 'መምህር ዮሐንስ', plan: '11:00 ከቀኑ', start: '11:10 ከቀኑ', stop: '1:00 ማታ', cFrom: 'ምዕ. 2፣ ገጽ 5', cTo: 'ምዕ. 2፣ ገጽ 14', session: '3 ከ 12', batch: ['1ኛ ባች', '2ኛ ባች'], m: 15, f: 17 }],
 });
 </script>
 <script src="assets/section.js"></script>

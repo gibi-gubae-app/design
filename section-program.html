@@ -37,13 +37,13 @@ F.repeater({
     ${F.batch(d.batch ?? ['2ኛ ባች'], true)}
     ${F.text('የትምህርት ርዕስ', d.topic ?? '', 'የትምህርቱ ርዕስ', 'topic')}
     ${F.assignedTeacher(d.tName ?? '', d.present ?? true, d.coverType, d.coverName ?? '', d.reason ?? '')}
-    ${F.times([['የታቀደው ሰዓት', d.plan], ['የተጀመረበት', d.start], ['ያለቀበት', d.stop]])}
-    ${F.area('በእለቱ የተሸፈነው ክፍል', d.covered ?? '', 'የተሸፈነውን የትምህርት ክፍል ይጻፉ…')}
+    ${F.times([['የታቀደው ሰዓት', d.plan], ['የተጀመረበት ሰዓት', d.start], ['ያለቀበት ሰዓት', d.stop]])}
+    ${F.covered(d.cFrom ?? '', d.cTo ?? '')}
     ${F.more(F.mezmurList(d.mezmur ?? []) + F.area('ምርመራ / አስተያየት', d.note ?? '', 'ተጨማሪ አስተያየት…') + F.problems(), 'መዝሙር፣ አስተያየት እና ችግር', !!(d.mezmur && d.mezmur.length))}`,
   summary: c => `${F.picked(c, '.f-kind')} · ${F.val(c, '.topic') || 'ርዕስ አልተጻፈም'} · ${F.chipsOf(c, '.f-batch').join('፣ ')} · ${F.total(c)} ተሳታፊ` + (F.absent(c) ? ' · መምህሩ አልተገኙም' : ''),
   items: [
     { kind: 'መደበኛ', topic: 'ምሥጢረ ሥላሴ', tName: 'መምህር ኃይለ ማርያም', plan: '2:00 ጠዋት', start: '2:15 ጠዋት', stop: '4:00 ጠዋት',
-      covered: 'ምዕራፍ 3፡ የሥላሴ አንድነት እና ሦስትነት', mezmur: [['ሥላሴ ቅዱሳን', 'ዲያቆን ሳሙኤል']], m: 24, f: 22 },
+      cFrom: 'ምዕ. 3፣ ገጽ 12', cTo: 'ምዕ. 3፣ ገጽ 20', mezmur: [['ሥላሴ ቅዱሳን', 'ዲያቆን ሳሙኤል']], m: 24, f: 22 },
     { kind: 'የአንድነት', date: 'ኅዳር 16, 2019', batch: ['1ኛ ባች', '2ኛ ባች'], topic: 'የቅዱስ ያሬድ ዜማ', tName: 'መምህር ቴዎድሮስ', present: false,
       coverType: 'ሰንበት ት/ቤት', coverName: 'ዲያቆን ሳሙኤል', reason: 'ለአገልግሎት ከከተማ ውጪ ሄደዋል', plan: '10:00 ከቀኑ', start: '10:00 ከቀኑ', stop: '12:00 ከቀኑ', m: 18, f: 22 },
   ],
