@@ -58,6 +58,18 @@
   </div>
 </main>
 <script>
+if (new URLSearchParams(location.search).get('state') === 'updated') {
+  document.getElementById('h').textContent = 'የተስተካከለው ሪፖርት ተልኳል!';
+  document.getElementById('p').textContent = 'የጥቅምት 28 – ኅዳር 4 ሪፖርትዎ ከማስተካከያው ጋር ለኃላፊው ደርሷል። ኃላፊው አዲሱን እትም ይገመግማሉ።';
+  document.getElementById('pill').textContent = 'እንደገና ተልኳል';
+  document.getElementById('view').href = 'report-detail.html?state=review';
+}
+if (new URLSearchParams(location.search).get('state') === 'quarter') {
+  document.getElementById('h').textContent = 'የሩብ ዓመት ሪፖርቱ ተልኳል!';
+  document.getElementById('p').textContent = 'የ1ኛ ሩብ ዓመት (መስከረም – ኅዳር) ሪፖርትዎ ለኃላፊው ደርሷል። ዋናው (ራስ-ሰር) እትምም አብሮ ተቀምጧል።';
+  document.getElementById('when').textContent = 'ሐሙስ፣ ታኅሣሥ 6 · 4:10 ከቀኑ';
+  document.getElementById('view').href = 'period-report.html?state=sent';
+}
 if (new URLSearchParams(location.search).get('state') === 'resent') {
   document.getElementById('h').textContent = 'ሪፖርቱ እንደገና ተልኳል!';
   document.getElementById('p').textContent = 'የተስተካከለው የኅዳር 5 – 11 ሪፖርትዎ ለኃላፊው ደርሷል። ስለ ፈጣን ማስተካከያዎ እናመሰግናለን።';

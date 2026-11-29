@@ -27,6 +27,8 @@ An internet connection is needed (fonts and styles load online).
 | 15 | Notifications | `notifications.html` |
 | 16 | Profile (read-only, set by admin) | `profile.html` |
 | 17 | Report detail (approved, under review, returned) | `report-detail.html?state=…` |
+| 18 | Quarterly report (summary so far, auto-made, approved) | `period-report.html?state=live\|ready\|approved` |
+| 19 | Yearly report | `period-report.html?type=year&state=…` |
 
 The report sections follow the official weekly report form (Excel):
 program and attendance, continuous courses, courses in other languages, weekly training,
@@ -38,6 +40,12 @@ Abinet and Ge'ez, hymn study, meeting agenda and decisions, problems and solutio
   temporary password (valid 7 days). On first login the user sets their own password.
 - **Offline:** the report can be filled in without internet (saved on the phone). Sending needs internet.
 - **Workflow:** Draft → Sent → Under review → Approved, or Returned → Resent. Deadline: Monday night.
+- **Editing rule (weekly and quarterly):** until a report is **approved**, the Astebabari can edit it and send it again.
+  Once **approved** it is final. To correct it, they ask their leader in person to undo the approval, then edit and resend.
+- **Quarterly and yearly reports:** on the first day after each quarter (ታኅሣሥ 1, መጋቢት 1, ሰኔ 1, መስከረም 1)
+  the app adds up that quarter's weekly reports into a summary. The **original (auto) version is locked and always kept**.
+  The Astebabari edits a copy ("my version"): fix numbers (the original value stays visible), add notes,
+  achievements and next quarter's plan, then sends it. The yearly report is made the same way from the 4 sent quarterly reports.
 - **Empty sections:** if an activity did not happen that week, the user switches on "በዚህ ሳምንት አልነበረም".
 
 ## Design system

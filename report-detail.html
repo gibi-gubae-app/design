@@ -57,7 +57,7 @@
 </main>
 
 <div class="actionbar hidden" id="bar">
-  <a href="weekly-report.html?state=returned" class="btn btn-primary no-underline"><span class="ms" style="font-size:20px">edit</span>አስተካክል እና እንደገና ላክ</a>
+  <a href="weekly-report.html?state=returned" id="editBtn" class="btn btn-primary no-underline"><span class="ms" style="font-size:20px">edit</span>አስተካክል እና እንደገና ላክ</a>
 </div>
 
 <script>
@@ -78,10 +78,15 @@ document.getElementById('pill').outerHTML = `<span class="pill ${D.pill[0]}">${D
 document.getElementById('tl').innerHTML = D.tl.map(([c, ic, b, sm]) => `<div class="tl-i ${c}"><span class="tl-d"><span class="ms">${ic}</span></span><div><b>${b}</b>${sm ? `<small>${sm}</small>` : ''}</div></div>`).join('');
 const returned = st === 'returned';
 document.getElementById('comment').classList.toggle('hidden', !returned);
-document.getElementById('bar').classList.toggle('hidden', !returned);
+// rule: anything not approved yet can be edited and sent again; approved is final
+const approvedSt = st === 'approved';
+document.getElementById('bar').classList.toggle('hidden', approvedSt);
+if (!returned) document.getElementById('editBtn').href = 'weekly-report.html?state=edit';
 document.getElementById('note').innerHTML = returned
   ? '<span class="ms" style="font-size:16px">info</span>የተጠቆመውን ክፍል አስተካክለው እንደገና ይላኩ።'
-  : '<span class="ms" style="font-size:16px">lock</span>የተላከ ሪፖርት ነው፤ ማስተካከል የሚቻለው ኃላፊው ሲመልሱት ብቻ ነው።';
+  : approvedSt
+  ? '<span class="ms" style="font-size:16px">lock</span><span>የጸደቀ ሪፖርት ነው፤ መቀየር አይቻልም። ማስተካከል ካስፈለገ ኃላፊዎን በአካል ያነጋግሩ፤ ጽድቁን ሲያነሱ ማስተካከል እና እንደገና መላክ ይችላሉ።</span>'
+  : '<span class="ms" style="font-size:16px">edit_note</span>ገና አልጸደቀም፤ ማስተካከል እና እንደገና መላክ ይችላሉ።';
 
 const R = [
   ['calendar_month', 'መርሐ ግብር እና ተሳትፎ', 'መደበኛ፡ ምሥጢረ ሥላሴ · 46 ተሳታፊ<br>የአንድነት፡ የቅዱስ ያሬድ ዜማ · 40 ተሳታፊ'],

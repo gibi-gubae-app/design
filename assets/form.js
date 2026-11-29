@@ -8,10 +8,17 @@ const F = (() => {
   // Ethiopian year 2019 starts on a Friday (መስከረም 1 = 11 Sep 2026). Weekday index 0 = Monday.
   const YEAR = 2019, FIRST_WD = 4;
   // reporting week: ኅዳር 12–18, or ኅዳር 5–11 while fixing the returned report (set by weekly-report.html)
-  const RETURNED = new URLSearchParams(location.search).get('r') === '1';   // section opened from the returned report
-  const WEEK = RETURNED ? { m: 3, from: 5, to: 11 } : { m: 3, from: 12, to: 18 };
+  // Which report week is open: this week (ኅዳር 12–18), the returned report (r=1, ኅዳር 5–11)
+  // or a sent, not yet approved report being edited (e=1, ጥቅምት 28 – ኅዳር 4). Days are counted as (month-1)*30 + day.
+  const PQ = new URLSearchParams(location.search);
+  const MODE = PQ.get('r') === '1' ? 'returned' : PQ.get('e') === '1' ? 'edit' : 'current';
+  const RETURNED = MODE === 'returned';
+  const dayIdx = (m, d) => (m - 1) * 30 + d, fromIdx = i => ({ m: Math.floor((i - 1) / 30) + 1, d: (i - 1) % 30 + 1 });
+  const CUR = dayIdx(3, 12), START = { current: CUR, returned: dayIdx(3, 5), edit: dayIdx(2, 28) }[MODE];
+  const WS = fromIdx(START), WE = fromIdx(START + 6);
+  const WEEK = { m: WS.m, label: WS.m === WE.m ? `${MONTHS[WS.m - 1]} ${WS.d}–${WE.d}` : `${MONTHS[WS.m - 1]} ${WS.d} – ${MONTHS[WE.m - 1]} ${WE.d}` };
   const wdOf = (m, d) => (FIRST_WD + (m - 1) * 30 + (d - 1)) % 7;
-  const inWeek = (m, d) => m === WEEK.m && d >= WEEK.from && d <= WEEK.to;
+  const inWeek = (m, d) => dayIdx(m, d) >= START && dayIdx(m, d) < START + 7;
 
   const BATCHES = [1, 2, 3, 4, 5, 6, 7].map(n => `${n}ኛ ባች`);
   // several batches can learn together → choose one or more
@@ -62,7 +69,7 @@ const F = (() => {
       }
       openPop(anchor, `<div class="cal-head"><button type="button" class="icon-btn sm" data-nav="-1"><span class="ms">chevron_left</span></button>
         <b>${MONTHS[m - 1]} ${YEAR}</b><button type="button" class="icon-btn sm" data-nav="1"><span class="ms">chevron_right</span></button></div>
-        <div class="cal-grid">${cells}</div><p class="pop-note">የሪፖርቱ ሳምንት (ኅዳር ${WEEK.from}–${WEEK.to}) ብቻ</p>`);
+        <div class="cal-grid">${cells}</div><p class="pop-note">የሪፖርቱ ሳምንት (${WEEK.label}) ብቻ</p>`);
       pop.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => { m = Math.min(13, Math.max(1, m + +b.dataset.nav)); render(); });
       pop.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
         input.value = `${MONTHS[m - 1]} ${b.dataset.d}, ${YEAR}`; input.dispatchEvent(new Event('input', { bubbles: true })); closePop();
@@ -77,7 +84,7 @@ const F = (() => {
     let y = YEAR;
     const render = () => {
       const btns = MONTHS.map((name, i) => {
-        const key = `${name} ${y}`, future = y > YEAR || (y === YEAR && i + 1 > WEEK.m);
+        const key = `${name} ${y}`, future = y > YEAR || (y === YEAR && i + 1 > fromIdx(CUR).m);
         return `<button type="button" data-k="${key}" class="${hasData.includes(key) ? 'has' : ''} ${current === key ? 'sel' : ''}" ${future ? 'disabled' : ''}>${name}</button>`;
       }).join('');
       openPop(anchor, `<div class="cal-head"><button type="button" class="icon-btn sm" data-nav="-1"><span class="ms">chevron_left</span></button>
@@ -141,7 +148,9 @@ const F = (() => {
   const lab = (label, hint) => `<span class="label">${label}${hint ? ` <span style="color:var(--muted)">${hint}</span>` : ''}</span>`;
 
   // demo dates are written for the current week; move them one week back for the returned report
-  const shift = v => RETURNED ? v.replace(/^ኅዳር (\d+)/, (m, d) => `ኅዳር ${+d >= 12 && +d <= 18 ? d - 7 : d}`) : v;
+  const shift = v => MODE === 'current' ? v : v.replace(/^ኅዳር (\d+)/, (x, d) => {
+    if (+d < 12 || +d > 18) return x;
+    const t = fromIdx(dayIdx(3, +d) - CUR + START); return `${MONTHS[t.m - 1]} ${t.d}`; });
   const date = (label, value = '') => (value = shift(value), `<div class="field f-date">${lab(label)}
     <span class="input date-btn" role="button"><input value="${value}" placeholder="ቀን ይምረጡ" readonly><span class="cal" aria-hidden="true"><span class="ms">calendar_month</span></span></span></div>`);
 
@@ -310,6 +319,6 @@ const F = (() => {
   const absent = card => { const b = card.querySelector('[data-present] .on'); return b && b.dataset.v === '0'; };
   const total = card => card.querySelector('.a-t') ? card.querySelector('.a-t').textContent : '0';
 
-  return { RETURNED, date, times, choice, chipsMulti, chipsOf, batch, multi, year, assignedTeacher, teacher, text, area, hours, attendance, problems, list, mezmurList, more,
+  return { RETURNED, MODE, date, times, choice, chipsMulti, chipsOf, batch, multi, year, assignedTeacher, teacher, text, area, hours, attendance, problems, list, mezmurList, more,
            repeater, monthPicker, val, picked, multiOf, teacherOf, absent, total, MONTHS };
 })();

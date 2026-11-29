@@ -7,12 +7,14 @@
   const offline = q.get('offline') === '1' || !navigator.onLine;
   window.GG_OFFLINE = offline;
   const returned = q.get('r') === '1' || q.get('state') === 'returned';
+  const editing = q.get('e') === '1' || q.get('state') === 'edit';   // sent, not yet approved
   const page = location.pathname.split('/').pop();
 
   // sections opened from the returned report go back to it, not to the current week
-  if (returned && page.startsWith('section-')) {
-    document.querySelectorAll('a[href="weekly-report.html"]').forEach(a => a.href = 'weekly-report.html?state=returned');
-    document.querySelectorAll('[onclick*="weekly-report.html"]').forEach(b => b.setAttribute('onclick', "location.href='weekly-report.html?state=returned'"));
+  const back = returned ? 'weekly-report.html?state=returned' : editing ? 'weekly-report.html?state=edit' : '';
+  if (back && page.startsWith('section-')) {
+    document.querySelectorAll('a[href="weekly-report.html"]').forEach(a => a.href = back);
+    document.querySelectorAll('[onclick*="weekly-report.html"]').forEach(b => b.setAttribute('onclick', `location.href='${back}'`));
   }
 
   // text boxes grow with what is typed
@@ -41,7 +43,7 @@
 
   const label = document.body.dataset.none;
   if (!label) return;
-  const key = (returned ? 'gg-none-r-' : 'gg-none-') + page;   // separate per report week
+  const key = (returned ? 'gg-none-r-' : editing ? 'gg-none-e-' : 'gg-none-') + page;   // separate per report week
   const stored = localStorage.getItem(key);
   let on = stored === null ? q.get('none') === '1' : stored === '1';
   const note = document.querySelector('.section-note');

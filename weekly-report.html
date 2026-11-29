@@ -30,6 +30,12 @@
       </div>
     </section>
 
+    <!-- sent, not approved yet: can still be changed -->
+    <section id="editNote" class="hidden rounded-[16px] p-4 flex items-start gap-2.5 text-[13px] leading-relaxed" style="background:var(--primary-tint);color:var(--primary)">
+      <span class="ms" style="font-size:20px">edit_note</span>
+      <span>ይህ ሪፖርት ተልኳል ግን ገና አልጸደቀም፤ አስተካክለው እንደገና መላክ ይችላሉ። ከጸደቀ በኋላ ግን መቀየር አይቻልም።</span>
+    </section>
+
     <!-- returned report: the leader's comment -->
     <section id="comment" class="hidden rounded-[16px] p-4" style="background:#FFF8EC;border:1px solid var(--warn-line);color:#8A5200">
       <div class="flex items-center gap-2 font-semibold text-[14px]"><span class="ms" style="font-size:20px">chat</span>የኃላፊ አስተያየት · መ/ር ተስፋዬ አበበ</div>
@@ -48,8 +54,8 @@
 
 <script>
 const st = new URLSearchParams(location.search).get('state');
-const complete = st === 'complete', returned = st === 'returned';
-const NK = returned ? 'gg-none-r-' : 'gg-none-';
+const complete = st === 'complete', returned = st === 'returned', editing = st === 'edit';
+const NK = returned ? 'gg-none-r-' : editing ? 'gg-none-e-' : 'gg-none-';
 // [icon, title, summary, state (1 filled · 0 empty · 'none' nothing this week), page, optional]
 const S = [
   ['calendar_month','መርሐ ግብር እና ተሳትፎ','2 መርሐ ግብሮች · 86 ተሳታፊ',1,'section-program.html'],
@@ -65,14 +71,19 @@ const S = [
 // the "nothing this week" switch on a section page wins over the demo data
 S.forEach(x => { const v = localStorage.getItem(NK + x[4]); if (v === '1') x[3] = 'none'; else if (v === '0' && x[3] === 'none') x[3] = 1; });
 
-document.getElementById('title').textContent = returned ? 'ሪፖርቱን አስተካክል' : 'የሳምንቱ ሪፖርት';
-document.getElementById('week').innerHTML = returned ? 'ኅዳር 5 – 11, 2019 ዓ.ም · ኅዳር 2ኛ ሳምንት' : 'ኅዳር 12 – 18, 2019 ዓ.ም · ኅዳር 3ኛ ሳምንት';
+document.getElementById('title').textContent = (returned || editing) ? 'ሪፖርቱን አስተካክል' : 'የሳምንቱ ሪፖርት';
+document.getElementById('week').innerHTML = returned ? 'ኅዳር 5 – 11, 2019 ዓ.ም · ኅዳር 2ኛ ሳምንት'
+  : editing ? 'ጥቅምት 28 – ኅዳር 4, 2019 ዓ.ም · ኅዳር 1ኛ ሳምንት' : 'ኅዳር 12 – 18, 2019 ዓ.ም · ኅዳር 3ኛ ሳምንት';
+if (editing) {
+  const p = document.getElementById('status'); p.className = 'pill info'; p.textContent = 'በግምገማ ላይ';
+  document.getElementById('editNote').classList.remove('hidden');
+}
 if (returned) {
   const p = document.getElementById('status'); p.className = 'pill warn'; p.textContent = 'ተመልሷል';
   document.getElementById('comment').classList.remove('hidden');
 }
 const rows = S.map(([ic,t,sub,state,href,optional], i) => {
-  if (complete || returned) state = state === 'none' ? 'none' : 1;
+  if (complete || returned || editing) state = state === 'none' ? 'none' : 1;
   const flag = returned && i === 0;                                   // the part the leader asked to fix
   const none = state === 'none', done = state === 1 || none;
   const subText = flag ? 'ለማስተካከል ተጠቁሟል' : none ? 'በዚህ ሳምንት አልነበረም' : done ? sub : (optional ? 'አማራጭ' : 'አልተሞላም');
@@ -82,21 +93,21 @@ const rows = S.map(([ic,t,sub,state,href,optional], i) => {
     : done ? `<span class="done-mark"${none ? ' style="background:#EEF1F5;color:#8A94A3"' : ''}><span class="ms">${none ? 'remove' : 'check'}</span></span>`
     : '<span class="ms text-[#8A94A3]" style="font-size:22px">chevron_right</span>';
   // demo: open empty sections as blank forms, and 'none' sections with the switch on
-  const params = [returned && 'r=1', state === 'none' && !localStorage.getItem(NK + href) && 'none=1', state === 0 && !optional && 'empty=1'].filter(Boolean);
+  const params = [returned && 'r=1', editing && 'e=1', state === 'none' && !localStorage.getItem(NK + href) && 'none=1', state === 0 && !optional && 'empty=1'].filter(Boolean);
   const link = href + (params.length ? '?' + params.join('&') : '');
   return `<a href="${link}" class="flex items-center justify-between gap-3 px-4 min-h-[72px] no-underline text-inherit"${flag ? ' style="background:#FFFBF3"' : ''}>
     <span class="flex items-center gap-3.5 min-w-0"><span class="w-10 h-10 rounded-full flex items-center justify-center shrink-0" style="background:${flag ? 'var(--warn-bg)' : 'var(--primary-tint)'};color:${flag ? '#B26A00' : 'var(--primary)'}"><span class="ms" style="font-size:20px">${ic}</span></span>
     <span class="flex flex-col min-w-0"><span class="font-semibold text-[15px] truncate">${t}</span><span class="text-[13px] truncate" style="color:${subCol}">${subText}</span></span></span>${right}</a>`;
 });
 document.getElementById('sections').innerHTML = rows.join('<div class="divider mx-4"></div>');
-const n = (complete || returned) ? 8 : S.slice(0,8).filter(s => s[3] === 1 || s[3] === 'none').length, pct = Math.round(n/8*100);
+const n = (complete || returned || editing) ? 8 : S.slice(0,8).filter(s => s[3] === 1 || s[3] === 'none').length, pct = Math.round(n/8*100);
 document.getElementById('count').textContent = n + '/8';
 document.getElementById('pct').textContent = pct + '%';
 document.getElementById('bar').style.width = pct + '%';
 const submit = document.getElementById('submit');
 submit.disabled = n < 8;
-if (returned) submit.innerHTML = 'ገምግም እና እንደገና ላክ <span class="ms" style="font-size:20px">send</span>';
-submit.onclick = () => location.href = returned ? 'review.html?state=returned' : 'review.html';
+if (returned || editing) submit.innerHTML = 'ገምግም እና እንደገና ላክ <span class="ms" style="font-size:20px">send</span>';
+submit.onclick = () => location.href = returned ? 'review.html?state=returned' : editing ? 'review.html?state=edit' : 'review.html';
 document.getElementById('hint').innerHTML = n < 8
   ? '<span style="color:var(--text-2)">ሁሉንም አስፈላጊ ክፍሎች ይሙሉ፤ ያልነበረ ክፍል «አልነበረም» ይበሉ</span>'
   : '<span class="inline-flex items-center gap-1 font-medium" style="color:var(--primary)"><span class="ms fill" style="font-size:16px;color:var(--gold)">check_circle</span>ሁሉም አስፈላጊ ክፍሎች ተሞልተዋል</span>';

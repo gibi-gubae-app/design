@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>የሩብ ዓመት ሪፖርት · Quarterly report</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/prefs.js"></script>
+<style>
+.eyebrow{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text-2)}
+.eyebrow .ms{font-size:16px;color:var(--primary)}
+/* weeks strip: one small bar per weekly report included */
+.weeks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:8px}
+.weeks i{height:8px;border-radius:3px;background:var(--primary)}
+.weeks i.miss{background:#fff;box-shadow:inset 0 0 0 1.5px #E9A39B}
+.weeks i.todo{background:#DDE4EE}
+/* version switch */
+.ver{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#EEF1F5;border:1px solid var(--border)}
+.ver button{height:42px;border:0;border-radius:10px;background:transparent;color:var(--text-2);font-size:13.5px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.ver button .ms{font-size:18px}
+.ver button.on{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(14,22,38,.12)}
+.ver .cnt{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--primary);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+/* KPI tiles */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:10px 10px 9px;min-width:0}
+.kpi b{display:block;font-size:20px;color:var(--primary);line-height:1.15}
+.kpi span{display:block;font-size:11.5px;color:var(--text-2);margin-top:2px;line-height:1.3}
+.kpi.wide{grid-column:span 3;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kpi.wide small{font-size:12px;color:var(--text-2)}
+/* monthly bars: one series, one hue, values written at the end */
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2)}
+.bar .tr{height:10px;border-radius:0 4px 4px 0;background:transparent}
+.bar .tr i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--primary)}
+.bar b{font-weight:600;color:var(--text);text-align:right}
+/* section summaries */
+.sec{padding:14px}
+.sec-h{display:flex;align-items:center;gap:10px}
+.sec-h .ic{width:34px;height:34px;border-radius:50%;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sec-h .ic .ms{font-size:18px}
+.sec-h h4{margin:0;font-size:14.5px;font-weight:600}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;font-size:13.5px;color:var(--text-2);border-top:1px solid #EEF1F5}
+.kv:first-of-type{border-top:0}
+.kv .v{display:flex;flex-direction:column;align-items:flex-end}
+.kv .v b{color:var(--text);font-weight:600}
+.qnum{width:76px;height:34px;border:1px solid var(--border);border-radius:9px;text-align:right;padding:0 8px;font:inherit;font-weight:600;color:var(--text);background:#fff}
+.qnum.chg{border-color:#7FA2D6;background:#F3F7FD;color:var(--primary)}
+.orig{font-size:11px;color:var(--muted);margin-top:1px}
+.orig s{color:var(--muted)}
+.note-ta{width:100%;min-height:60px;margin-top:8px}
+.auto-list{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.auto-list li{font-size:13px;line-height:1.5;color:var(--text);display:flex;gap:6px}
+.auto-list li .ms{font-size:16px;color:var(--muted);margin-top:2px}
+.auto-list li small{color:var(--muted)}
+.badge-auto{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--text-2);background:#F1F3F7;border-radius:99px;padding:2px 8px;margin-left:auto}
+.badge-auto .ms{font-size:13px}
+.badge-mine{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--primary);background:var(--primary-tint);border-radius:99px;padding:2px 8px;margin-left:auto}
+.badge-mine .ms{font-size:13px}
+.mine-only{display:none}.is-mine .mine-only{display:block}
+.orig-only{display:block}.is-mine .orig-only{display:none}
+</style>
+</head>
+<body>
+<header class="appbar"><div class="row">
+  <a href="reports.html?tab=quarter" class="icon-btn -ml-2 text-inherit" aria-label="ተመለስ" id="back"><span class="ms">arrow_back</span></a>
+  <h1 id="title">የሩብ ዓመት ሪፖርት</h1>
+  <span class="pill saved" id="saved"></span>
+</div></header>
+
+<main class="relative overflow-hidden px-4 pt-[64px] pb-36">
+  <div class="glow" style="height:360px"></div>
+  <div class="layer flex flex-col gap-3.5" id="page">
+
+    <!-- what this report is -->
+    <section class="glass" style="padding:16px">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <span class="eyebrow" id="eyebrow"></span>
+          <h2 class="m-0 mt-1 text-[17px] font-semibold" id="h2"></h2>
+          <p class="m-0 mt-0.5 text-[12.5px] text-[#5B6675]" id="range"></p>
+        </div>
+        <span id="pill"></span>
+      </div>
+      <div class="mt-3 pt-3 border-t border-white">
+        <div class="flex justify-between text-[12.5px]"><span class="text-[#5B6675]" id="covLabel"></span><b class="text-[#1D3A6B]" id="covNum"></b></div>
+        <div class="weeks" id="weeks"></div>
+      </div>
+      <div class="mt-3 rounded-[12px] bg-white/70 border border-white px-3 py-2.5 flex items-center gap-2.5 text-[12.5px]" id="when"></div>
+    </section>
+
+    <!-- original vs my version -->
+    <div id="verBox">
+      <div class="ver" role="tablist">
+        <button type="button" data-v="orig" role="tab"><span class="ms">lock</span>ዋናው (ራስ-ሰር)</button>
+        <button type="button" data-v="mine" role="tab"><span class="ms">edit</span>የእኔ እትም <span class="cnt" id="cnt"></span></button>
+      </div>
+      <p class="section-note mt-2.5" id="verNote"></p>
+    </div>
+
+    <!-- headline numbers -->
+    <section>
+      <h3 class="title m-0 mb-2 px-1 text-[12.5px] font-semibold text-[#5B6675]">ዋና ዋና ቁጥሮች</h3>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <!-- attendance per month -->
+    <section class="card" style="padding:14px">
+      <div class="flex items-center justify-between"><h4 class="m-0 text-[14px] font-semibold" id="barsTitle">የመርሐ ግብር ተሳትፎ በወር</h4><span class="text-[11.5px] text-[#8A94A3]">ሰው</span></div>
+      <div class="bars mt-3" id="bars" role="img"></div>
+    </section>
+
+    <!-- per-section summaries -->
+    <div id="secs" class="flex flex-col gap-3"></div>
+
+    <p class="m-0 text-center text-[12px] text-[#8A94A3]" id="demoLink"></p>
+  </div>
+</main>
+
+<div class="actionbar" id="bar"></div>
+
+<!-- reset my version -->
+<div class="dlg-bg" id="dlg" style="position:fixed;inset:0;z-index:100;background:rgba(14,22,38,.35);display:none;align-items:center;justify-content:center;padding:24px">
+  <div style="width:100%;max-width:320px;background:#fff;border-radius:22px;padding:20px;box-shadow:0 20px 50px rgba(14,22,38,.25)">
+    <h3 class="m-0 text-[17px] font-semibold text-center">ለውጦችዎን ይሰርዙ?</h3>
+    <p class="m-0 mt-1.5 text-[13px] text-center text-[#5B6675] leading-relaxed">የእርስዎ እትም ወደ ዋናው ይመለሳል። ዋናው ሪፖርት አይነካም።</p>
+    <div class="grid grid-cols-2 gap-2.5 mt-4">
+      <button type="button" class="btn" style="height:46px;background:#F1F3F7;color:var(--text)" id="dlgNo">ተመለስ</button>
+      <button type="button" class="btn" style="height:46px;background:var(--err);color:#fff" id="dlgYes">ሰርዝ</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/section.js"></script>
+<script>
+/* Demo states:
+   ?state=ready (default)  quarter just closed: auto report made on ታኅሣሥ 1, user can edit "my version"
+   ?state=live             quarter still running: summary so far, not editable yet
+   ?state=sent             sent, leader has not opened it yet: the user can take it back and edit
+   ?state=review           leader is reviewing: locked
+   ?state=returned         leader sent it back with a comment: edit and send again
+   ?state=approved         approved: final, both versions can be read, nothing can be changed
+   &type=year              the yearly report (made from the 4 quarterly reports) */
+const q = new URLSearchParams(location.search);
+const st = q.get('state') || 'ready', year = q.get('type') === 'year';
+const ready = st === 'ready', live = st === 'live', approved = st === 'approved';
+const sent = st === 'sent', review = st === 'review', returned = st === 'returned';
+const canEdit = !live && !approved;          // anything not approved yet can be edited and sent again
+const locked = approved;
+
+// ---- the auto-generated (original) numbers: sums of the weekly reports ----
+const ORIG = {
+  programs: 24, att: 1046, m: 520, f: 526, courses: 11, trainings: 6, mezmur: 9, meetings: 10,
+  regular: 13, unity: 8, other: 3, absent: 3, langs: 2, trainees: 214, abinet: 18, songs: 21, decisions: 27,
+};
+const YEAR = { programs: 92, att: 3980, m: 1950, f: 2030, courses: 40, trainings: 21, mezmur: 33, meetings: 38,
+  regular: 50, unity: 30, other: 12, absent: 9, langs: 8, trainees: 790, abinet: 20, songs: 70, decisions: 101 };
+const LIVE = { programs: 20, att: 868, m: 430, f: 438, courses: 9, trainings: 5, mezmur: 8, meetings: 8,
+  regular: 11, unity: 7, other: 2, absent: 2, langs: 2, trainees: 182, abinet: 18, songs: 18, decisions: 22 };
+const BASE = year ? YEAR : live ? LIVE : ORIG;
+
+// problems collected from the weekly reports (how many weeks mentioned them)
+const PROBLEMS = [['የአዳራሽ እጥረት', 3], ['ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም', 2], ['የፈተና ወቅት ተሳትፎ ቀንሷል', 2], ['ተተኪ መምህር ማግኘት አስቸጋሪ ነው', 1]];
+
+// ---- "my version": the user's changes on top of the original (demo starts with 2 changes) ----
+const KEY = 'gg-q1-mine';
+const DEFAULT_MINE = { trainings: 7, notes: { training: 'አንድ ስልጠና (ኅዳር 24) በሳምንታዊ ሪፖርቱ ውስጥ አልገባም ነበር፤ ተጨምሯል።' },
+  wins: 'የአዲስ ገቢ ተማሪዎች አቀባበል በ6 መርሐ ግብሮች ተከናውኗል፤ የመዝሙር ክፍል ተጠናክሯል።', plan: '' };
+const mine = year && approved ? { trainings: 22, notes: { training: 'አንድ የክረምት ስልጠና በሳምንታዊ ሪፖርት አልገባም ነበር፤ ተጨምሯል።' }, wins: 'በዓመቱ 4 አዳዲስ የአብነት ተማሪዎች ተጨመሩ፤ የአንድነት ጉባኤዎች በሁሉም ሩብ ዓመት ተካሂደዋል።', plan: 'በ2019 ዓ.ም በሌሎች ቋንቋዎች የሚሰጡ ኮርሶችን ወደ 3 ማሳደግ።' }
+  : approved ? { ...DEFAULT_MINE, plan: 'በ1ኛው ሩብ ዓመት የአብነት ትምህርት ወደ ሳምንት 4 ቀን ማሳደግ።' }
+  : JSON.parse(localStorage.getItem(KEY) || 'null') || structuredClone(DEFAULT_MINE);
+const save = () => { if (!approved) localStorage.setItem(KEY, JSON.stringify(mine)); };
+let view = (q.get('v') === 'orig' || live) ? 'orig' : 'mine';
+const val = k => (view === 'mine' && mine[k] !== undefined) ? mine[k] : BASE[k];
+const changedKeys = () => Object.keys(BASE).filter(k => mine[k] !== undefined && mine[k] !== BASE[k]);
+const fmt = n => Number(n).toLocaleString('en-US');
+
+// ---- header ----
+const T = year
+  ? { eyebrow: 'ዓመታዊ ሪፖርት', h2: live ? '2019 ዓ.ም (እስካሁን)' : '2018 ዓ.ም', range: live ? 'መስከረም 1, 2019 – ዛሬ · ከ1ኛ ሩብ ዓመት (በሂደት ላይ)' : 'መስከረም 1 – ነሐሴ 30, 2018 · ከ4 የሩብ ዓመት ሪፖርቶች',
+      cov: ['የሩብ ዓመት ሪፖርቶች', live ? '0/4' : '4/4'], weeks: live ? 'todo,todo,todo,todo' : 'ok,ok,ok,ok', title: 'ዓመታዊ ሪፖርት' }
+  : { eyebrow: 'የሩብ ዓመት ሪፖርት', h2: approved ? '4ኛ ሩብ ዓመት · 2018 ዓ.ም' : '1ኛ ሩብ ዓመት · 2019 ዓ.ም',
+      range: approved ? 'ሰኔ 1 – ነሐሴ 30, 2018 · ከ13 ሳምንታዊ ሪፖርቶች' : 'መስከረም 1 – ኅዳር 30, 2019 · ከ13 ሳምንታዊ ሪፖርቶች',
+      cov: ['የተካተቱ ሳምንታዊ ሪፖርቶች', live ? '11/13' : '12/13'],
+      weeks: live ? 'ok,ok,ok,ok,ok,ok,miss,ok,ok,ok,ok,todo,todo' : 'ok,ok,ok,ok,ok,ok,miss,ok,ok,ok,ok,ok,ok', title: 'የሩብ ዓመት ሪፖርት' };
+document.getElementById('title').textContent = T.title;
+document.getElementById('eyebrow').innerHTML = `<span class="ms">${year ? 'event_repeat' : 'date_range'}</span>${T.eyebrow}`;
+document.getElementById('h2').textContent = T.h2;
+document.getElementById('range').textContent = T.range;
+document.getElementById('covLabel').textContent = T.cov[0];
+document.getElementById('covNum').textContent = T.cov[1];
+document.getElementById('weeks').innerHTML = T.weeks.split(',').map(w => `<i class="${w === 'ok' ? '' : w}" title="${w === 'miss' ? 'ሪፖርት አልገባም' : ''}"></i>`).join('');
+document.getElementById('back').href = year ? 'reports.html?tab=year' : 'reports.html?tab=quarter';
+const PILL = live ? ['info', 'በሂደት ላይ'] : approved ? ['ok', 'ጸድቋል'] : sent ? ['info', 'ተልኳል'] : review ? ['info', 'በግምገማ ላይ'] : returned ? ['warn', 'ተመልሷል'] : ['draft', 'ረቂቅ'];
+document.getElementById('pill').outerHTML = `<span class="pill ${PILL[0]}">${PILL[1]}</span>`;
+if (!canEdit) document.getElementById('saved').remove();
+document.getElementById('when').innerHTML = live
+  ? `<span class="ms" style="font-size:18px;color:var(--primary)">schedule</span><span>${year ? 'መስከረም 1, 2020' : 'ታኅሣሥ 1'} በራስ-ሰር ይዘጋጃል፤ ከዚያ ማስተካከል እና መላክ ይችላሉ።</span>`
+  : approved
+  ? `<span class="ms" style="font-size:18px;color:var(--ok)">verified</span><span>${year ? 'መስከረም 12, 2019' : 'መስከረም 10, 2019'} ጸድቋል · መ/ር ተስፋዬ አበበ<br><b class="font-semibold">የጸደቀ ሪፖርት ነው፤ መቀየር አይቻልም።</b> ማስተካከል ካስፈለገ ኃላፊዎን በአካል ያነጋግሩ፤ ጽድቁን ሲያነሱ ማስተካከል ይቻላል።</span>`
+  : sent
+  ? `<span class="ms" style="font-size:18px;color:var(--primary)">send</span><span>ሐሙስ፣ ታኅሣሥ 6 ተልኳል · ገና አልጸደቀም፤ ማስተካከል እና እንደገና መላክ ይችላሉ።</span>`
+  : review
+  ? `<span class="ms" style="font-size:18px;color:var(--primary)">visibility</span><span>ኃላፊው እየገመገሙት ነው · ገና አልጸደቀም፤ ማስተካከል እና እንደገና መላክ ይችላሉ።</span>`
+  : returned
+  ? `<span class="ms" style="font-size:18px;color:#B26A00">undo</span><span style="color:#8A5200"><b class="font-semibold">የኃላፊ አስተያየት፡</b> የስልጠና ቁጥሩ ከሳምንታዊ ሪፖርቶች ጋር ለምን እንደሚለያይ ያብራሩ። · እስከ ታኅሣሥ 20 እንደገና ይላኩ</span>`
+  : `<span class="ms" style="font-size:18px;color:var(--primary)">auto_awesome</span><span>ታኅሣሥ 1 በራስ-ሰር ተዘጋጅቷል · <b class="font-semibold">እስከ ታኅሣሥ 15 ይላኩ</b></span>`;
+document.querySelector('.weeks').parentElement.querySelector('#covLabel').insertAdjacentHTML('beforeend',
+  !year && !approved ? ' <span style="color:var(--err)">· 1 ሳምንት አልገባም</span>' : '');
+
+// ---- version switch ----
+const verBox = document.getElementById('verBox');
+if (live) verBox.remove();
+function renderVer() {
+  if (live) return;
+  document.querySelectorAll('.ver button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  const n = changedKeys().length + Object.values(mine.notes || {}).filter(Boolean).length + (mine.wins ? 1 : 0) + (mine.plan ? 1 : 0);
+  const cnt = document.getElementById('cnt'); cnt.textContent = n; cnt.style.display = n ? '' : 'none';
+  document.getElementById('verNote').innerHTML = view === 'orig'
+    ? '<span class="ms" style="font-size:16px">lock</span>ከሳምንታዊ ሪፖርቶች በራስ-ሰር የተዘጋጀ። አይቀየርም፤ ሁልጊዜ እዚህ ይገኛል።'
+    : locked
+    ? '<span class="ms" style="font-size:16px">lock</span>ለኃላፊው የተላከው እና የጸደቀው ይህ እትም ነው።'
+    : '<span class="ms" style="font-size:16px">edit_note</span><span>ቁጥሮችን ማስተካከል እና ማብራሪያ መጨመር ይችላሉ፤ የተቀየረው በሰማያዊ ይታያል። <button type="button" id="reset" style="background:none;border:0;padding:0;color:var(--primary);font-weight:600;cursor:pointer">ለውጦችን ሰርዝ</button></span>';
+  const r = document.getElementById('reset'); if (r) r.onclick = () => document.getElementById('dlg').style.display = 'flex';
+  document.getElementById('page').classList.toggle('is-mine', view === 'mine');
+}
+document.querySelectorAll('.ver button').forEach(b => b.onclick = () => { view = b.dataset.v; render(); });
+
+// ---- numbers: plain in the original, editable inputs in my version ----
+const editable = () => view === 'mine' && canEdit;
+const numHtml = k => {
+  const v = val(k), chg = view === 'mine' && mine[k] !== undefined && mine[k] !== BASE[k];
+  const orig = chg ? `<span class="orig">ዋናው፡ <s>${fmt(BASE[k])}</s></span>` : '';
+  return editable()
+    ? `<span class="v"><input class="qnum ${chg ? 'chg' : ''}" type="number" inputmode="numeric" min="0" data-k="${k}" value="${v}">${orig}</span>`
+    : `<span class="v"><b ${chg ? 'style="color:var(--primary)"' : ''}>${fmt(v)}</b>${orig}</span>`;
+};
+const row = (label, k) => `<div class="kv"><span>${label}</span>${numHtml(k)}</div>`;
+
+function renderKpis() {
+  const att = (+val('m')) + (+val('f'));
+  document.getElementById('kpis').innerHTML = `
+    <div class="kpi wide"><div><b>${fmt(att)}</b><span>ጠቅላላ የመርሐ ግብር ተሳትፎ</span></div><small>ወ ${fmt(val('m'))} · ሴ ${fmt(val('f'))}</small></div>
+    <div class="kpi"><b>${val('programs')}</b><span>መርሐ ግብሮች</span></div>
+    <div class="kpi"><b>${val('courses')}</b><span>ኮርሶች</span></div>
+    <div class="kpi"><b>${val('trainings')}</b><span>ስልጠናዎች</span></div>
+    <div class="kpi"><b>${val('mezmur')}</b><span>የመዝሙር ጥናቶች</span></div>
+    <div class="kpi"><b>${val('meetings')}</b><span>ስብሰባዎች</span></div>
+    <div class="kpi"><b>${val('abinet')}</b><span>የአብነት ተማሪዎች</span></div>`;
+}
+
+function renderBars() {
+  const data = year
+    ? (live ? [['1ኛ ሩብ', 868], ['2ኛ ሩብ', 0], ['3ኛ ሩብ', 0], ['4ኛ ሩብ', 0]] : [['1ኛ ሩብ', 1046], ['2ኛ ሩብ', 1120], ['3ኛ ሩብ', 1214], ['4ኛ ሩብ', 600]])
+    : live ? [['መስከረም', 212], ['ጥቅምት', 398], ['ኅዳር', 258]] : approved ? [['ሰኔ', 240], ['ሐምሌ', 150], ['ነሐሴ', 210]] : [['መስከረም', 212], ['ጥቅምት', 398], ['ኅዳር', 436]];
+  document.getElementById('barsTitle').textContent = year ? 'የመርሐ ግብር ተሳትፎ በሩብ ዓመት' : 'የመርሐ ግብር ተሳትፎ በወር';
+  const max = Math.max(...data.map(d => d[1]));
+  const bars = document.getElementById('bars');
+  bars.setAttribute('aria-label', data.map(([l, n]) => `${l} ${n}`).join('፣ '));
+  bars.innerHTML = data.map(([l, n]) => `<div class="bar" title="${l}: ${fmt(n)} ሰው"><span>${l}</span>
+    <span class="tr">${n ? `<i style="width:${Math.max(2, n / max * 100)}%"></i>` : ''}</span><b>${n ? fmt(n) : '–'}</b></div>`).join('');
+}
+
+const SECS = [
+  ['calendar_month', 'መርሐ ግብር እና ተሳትፎ', 'program', [['መደበኛ', 'regular'], ['የአንድነት', 'unity'], ['ሌሎች', 'other'], ['ወንድ ተሳታፊ', 'm'], ['ሴት ተሳታፊ', 'f'], ['መምህሩ ያልተገኙበት', 'absent']]],
+  ['menu_book', 'ኮርሶች', 'courses', [['ተከታታይ ኮርሶች', 'courses'], ['በሌሎች ቋንቋዎች', 'langs']]],
+  ['school', 'ስልጠና', 'training', [['ስልጠናዎች', 'trainings'], ['ሠልጣኞች', 'trainees']]],
+  ['history_edu', 'አብነት እና ግዕዝ', 'abinet', [['ተማሪዎች (በአማካይ)', 'abinet']]],
+  ['music_note', 'የመዝሙር ጥናት', 'mezmur', [['ጥናቶች', 'mezmur'], ['የተጠኑ መዝሙራት', 'songs']]],
+  ['event_note', 'ስብሰባ እና ውሳኔዎች', 'meetings', [['ስብሰባዎች', 'meetings'], ['ውሳኔዎች', 'decisions']]],
+];
+function renderSecs() {
+  const notes = mine.notes || {};
+  const noteHtml = id => view !== 'mine' ? '' : editable()
+    ? (notes[id] ? `<textarea class="input note-ta" data-note="${id}" placeholder="ማብራሪያ ይጨምሩ… (አማራጭ)">${notes[id]}</textarea>`
+                 : `<button type="button" class="link-add mt-2" data-addnote="${id}"><span class="ms" style="font-size:18px">add</span>ማብራሪያ ጨምር</button>`)
+    : notes[id] ? `<p class="m-0 mt-2 text-[13px] leading-relaxed" style="color:var(--primary)">${notes[id]}</p>` : '';
+  const ownBlock = (id, icon, title, ph) => {
+    const v = mine[id] || '';
+    if (view !== 'mine') return '';
+    if (!editable() && !v) return '';
+    return `<section class="card sec"><div class="sec-h"><span class="ic"><span class="ms">${icon}</span></span><h4>${title}</h4><span class="badge-mine"><span class="ms">edit</span>የእርስዎ</span></div>
+      ${editable() ? `<textarea class="input note-ta" data-own="${id}" placeholder="${ph}">${v}</textarea>` : `<p class="m-0 mt-2 text-[13.5px] leading-relaxed">${v}</p>`}</section>`;
+  };
+  document.getElementById('secs').innerHTML = `<h3 class="m-0 mt-1 px-1 text-[12.5px] font-semibold text-[#5B6675]">በክፍል</h3>` +
+    SECS.map(([ic, t, id, rows]) => `<section class="card sec"><div class="sec-h"><span class="ic"><span class="ms">${ic}</span></span><h4>${t}</h4>
+      <span class="badge-auto"><span class="ms">auto_awesome</span>ራስ-ሰር</span></div>
+      <div class="mt-2">${rows.map(([l, k]) => row(l, k)).join('')}</div>${noteHtml(id)}</section>`).join('') +
+    `<section class="card sec"><div class="sec-h"><span class="ic"><span class="ms">help</span></span><h4>ያጋጠሙ ችግሮች</h4><span class="badge-auto"><span class="ms">auto_awesome</span>ከሳምንታዊ</span></div>
+      <ul class="auto-list">${PROBLEMS.map(([p, n]) => `<li><span class="ms">chevron_right</span><span>${p} <small>· ${n} ሳምንት</small></span></li>`).join('')}</ul>${noteHtml('problems')}</section>` +
+    (live ? '' : ownBlock('wins', 'emoji_events', 'ዋና ዋና ስኬቶች', 'በዚህ ሩብ ዓመት የተገኙ ዋና ስኬቶች… (አማራጭ)') +
+                 ownBlock('plan', 'flag', year ? 'የቀጣይ ዓመት እቅድ' : 'የቀጣይ ሩብ ዓመት እቅድ', 'ለቀጣይ ጊዜ የታቀዱ ተግባራት… (አማራጭ)'));
+
+  document.querySelectorAll('.qnum').forEach(i => i.oninput = () => {
+    const k = i.dataset.k, n = Math.max(0, +i.value || 0);
+    if (n === BASE[k]) delete mine[k]; else mine[k] = n;
+    save(); renderKpis(); renderVer();
+    const chg = mine[k] !== undefined;
+    i.classList.toggle('chg', chg);
+    const wrap = i.parentElement, o = wrap.querySelector('.orig');
+    if (chg && !o) wrap.insertAdjacentHTML('beforeend', `<span class="orig">ዋናው፡ <s>${fmt(BASE[k])}</s></span>`);
+    if (!chg && o) o.remove();
+  });
+  document.querySelectorAll('[data-addnote]').forEach(btn => btn.onclick = () => {
+    btn.outerHTML = `<textarea class="input note-ta" data-note="${btn.dataset.addnote}" placeholder="ማብራሪያ ይጨምሩ… (አማራጭ)"></textarea>`;
+    const t = document.querySelector(`[data-note="${btn.dataset.addnote}"]`); t.focus();
+    t.oninput = () => { (mine.notes = mine.notes || {})[t.dataset.note] = t.value; save(); renderVer(); };
+  });
+  document.querySelectorAll('[data-note]').forEach(t => t.oninput = () => { (mine.notes = mine.notes || {})[t.dataset.note] = t.value; save(); renderVer(); });
+  document.querySelectorAll('[data-own]').forEach(t => t.oninput = () => { mine[t.dataset.own] = t.value; save(); renderVer(); });
+}
+
+function renderBar() {
+  const bar = document.getElementById('bar');
+  bar.style.display = (live || approved) ? 'none' : '';
+  bar.innerHTML = view === 'mine'
+    ? `<button class="btn btn-primary" type="button" onclick="location.href='submitted.html?state=quarter'"><span class="ms" style="font-size:20px">send</span>${(returned || sent || review) ? 'እንደገና ላክ' : 'የእኔን እትም ላክ'}</button>`
+    : `<button class="btn btn-primary" type="button" id="toMine"><span class="ms" style="font-size:20px">edit</span>በእኔ እትም አስተካክል</button>`;
+  const t = document.getElementById('toMine'); if (t) t.onclick = () => { view = 'mine'; render(); scrollTo({ top: 0, behavior: 'smooth' }); };
+}
+
+function render() { renderVer(); renderKpis(); renderBars(); renderSecs(); renderBar(); }
+render();
+
+// reset dialog
+const dlg = document.getElementById('dlg');
+document.getElementById('dlgNo').onclick = () => dlg.style.display = 'none';
+document.getElementById('dlgYes').onclick = () => { Object.keys(mine).forEach(k => delete mine[k]); mine.notes = {}; save(); dlg.style.display = 'none'; render(); };
+
+// prototype helper: from the live quarter, peek at how the finished report will look
+if (live && !year) document.getElementById('demoLink').innerHTML =
+  '<a href="period-report.html" style="color:var(--primary);font-weight:600;text-decoration:none">ማሳያ፡ ታኅሣሥ 1 ከተዘጋጀ በኋላ እንዴት እንደሚታይ ይመልከቱ →</a>';
+</script>
+</body>
+</html>
