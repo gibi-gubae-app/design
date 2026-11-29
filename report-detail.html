@@ -81,7 +81,7 @@ document.getElementById('comment').classList.toggle('hidden', !returned);
 // rule: anything not approved yet can be edited and sent again; approved is final
 const approvedSt = st === 'approved';
 document.getElementById('bar').classList.toggle('hidden', approvedSt);
-if (!returned) document.getElementById('editBtn').href = 'weekly-report.html?state=edit';
+if (!returned) document.getElementById('editBtn').href = 'weekly-report.html?state=edit' + (st === 'resent' ? '&wk=2' : '');
 document.getElementById('note').innerHTML = returned
   ? '<span class="ms" style="font-size:16px">info</span>የተጠቆመውን ክፍል አስተካክለው እንደገና ይላኩ።'
   : approvedSt

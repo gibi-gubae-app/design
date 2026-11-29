@@ -60,14 +60,15 @@
 <script>
 if (new URLSearchParams(location.search).get('state') === 'updated') {
   document.getElementById('h').textContent = 'የተስተካከለው ሪፖርት ተልኳል!';
-  document.getElementById('p').textContent = 'የጥቅምት 28 – ኅዳር 4 ሪፖርትዎ ከማስተካከያው ጋር ለኃላፊው ደርሷል። ኃላፊው አዲሱን እትም ይገመግማሉ።';
+  const wk2 = new URLSearchParams(location.search).get('wk') === '2';
+  document.getElementById('p').textContent = `የ${wk2 ? 'ጥቅምት 21 – 27' : 'ጥቅምት 28 – ኅዳር 4'} ሪፖርትዎ ከማስተካከያው ጋር ለኃላፊው ደርሷል። ኃላፊው አዲሱን እትም ይገመግማሉ።`;
   document.getElementById('pill').textContent = 'እንደገና ተልኳል';
-  document.getElementById('view').href = 'report-detail.html?state=review';
+  document.getElementById('view').href = wk2 ? 'report-detail.html?state=resent' : 'report-detail.html?state=review';
 }
 if (new URLSearchParams(location.search).get('state') === 'quarter') {
   document.getElementById('h').textContent = 'የሩብ ዓመት ሪፖርቱ ተልኳል!';
   document.getElementById('p').textContent = 'የ1ኛ ሩብ ዓመት (መስከረም – ኅዳር) ሪፖርትዎ ለኃላፊው ደርሷል። ዋናው (ራስ-ሰር) እትምም አብሮ ተቀምጧል።';
-  document.getElementById('when').textContent = 'ሐሙስ፣ ታኅሣሥ 6 · 4:10 ከቀኑ';
+  document.getElementById('when').textContent = 'ሐሙስ፣ ታኅሣሥ 8 · 4:10 ከቀኑ';
   document.getElementById('view').href = 'period-report.html?state=sent';
 }
 if (new URLSearchParams(location.search).get('state') === 'resent') {

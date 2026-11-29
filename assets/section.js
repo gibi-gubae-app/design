@@ -7,11 +7,11 @@
   const offline = q.get('offline') === '1' || !navigator.onLine;
   window.GG_OFFLINE = offline;
   const returned = q.get('r') === '1' || q.get('state') === 'returned';
-  const editing = q.get('e') === '1' || q.get('state') === 'edit';   // sent, not yet approved
+  const editing = !!q.get('e') || q.get('state') === 'edit';   // sent, not yet approved (e=1 or e=2: which week)
   const page = location.pathname.split('/').pop();
 
   // sections opened from the returned report go back to it, not to the current week
-  const back = returned ? 'weekly-report.html?state=returned' : editing ? 'weekly-report.html?state=edit' : '';
+  const back = returned ? 'weekly-report.html?state=returned' : editing ? 'weekly-report.html?state=edit' + (q.get('e') === '2' || q.get('wk') === '2' ? '&wk=2' : '') : '';
   if (back && page.startsWith('section-')) {
     document.querySelectorAll('a[href="weekly-report.html"]').forEach(a => a.href = back);
     document.querySelectorAll('[onclick*="weekly-report.html"]').forEach(b => b.setAttribute('onclick', `location.href='${back}'`));

@@ -92,12 +92,13 @@ const R = [
 ];
 const returned = new URLSearchParams(location.search).get('state') === 'returned';
 const editing = new URLSearchParams(location.search).get('state') === 'edit';
+const wk2 = new URLSearchParams(location.search).get('wk') === '2';
 if (returned) {   // the returned week (ኅዳር 5–11) has its own data; the fixed part is shown with ✓
   R[0][3] = 'መደበኛ፡ ምሥጢረ ሥላሴ · 46 ተሳታፊ<br>የአንድነት፡ የቅዱስ ያሬድ ዜማ · ወ 18 · ሴ 22 · <span style="color:var(--primary)">✓ ተስተካክሏል፤ ምክንያት፡ ለአገልግሎት ከከተማ ውጪ ሄደዋል</span>';
   R[6][3] = 'ስብሰባ ኅዳር 8 · 5 ተሳታፊ · 3 አጀንዳዎች ከውሳኔ ጋር';
 }
 // the "nothing this week" switches decide what each section shows
-const NK = returned ? 'gg-none-r-' : editing ? 'gg-none-e-' : 'gg-none-';
+const NK = returned ? 'gg-none-r-' : editing ? 'gg-none-e' + (wk2 ? '2-' : '-') : 'gg-none-';
 const LANG = 'አፋን ኦሮሞ፡ Barnoota Amantaa · 24 ተሳታፊ';
 R.forEach(r => { const v = localStorage.getItem(NK + r[2]);
   if (v === '1') r[3] = '<span style="color:var(--muted)">በዚህ ሳምንት አልነበረም</span>';
@@ -105,7 +106,7 @@ R.forEach(r => { const v = localStorage.getItem(NK + r[2]);
 document.getElementById('rv').innerHTML = R.map(([ic, t, href, body]) => `
   <div class="rv"><span class="ic"><span class="ms">${ic}</span></span>
     <div class="min-w-0"><h4>${t}</h4><p>${body}</p></div>
-    <a class="edit" href="${href}${returned ? '?r=1' : editing ? '?e=1' : ''}">አስተካክል<span class="ms">chevron_right</span></a></div>`).join('<div class="divider mx-3.5"></div>');
+    <a class="edit" href="${href}${returned ? '?r=1' : editing ? (wk2 ? '?e=2' : '?e=1') : ''}">አስተካክል<span class="ms">chevron_right</span></a></div>`).join('<div class="divider mx-3.5"></div>');
 
 if (returned) {
   document.getElementById('comment').classList.remove('hidden');
@@ -114,15 +115,15 @@ if (returned) {
   document.querySelector('.appbar a').href = 'weekly-report.html?state=returned';
 }
 if (editing) {
-  document.getElementById('week').textContent = 'ጥቅምት 28 – ኅዳር 4, 2019 ዓ.ም · ኅዳር 1ኛ ሳምንት';
+  document.getElementById('week').textContent = wk2 ? 'ጥቅምት 21 – 27, 2019 ዓ.ም · ጥቅምት 4ኛ ሳምንት' : 'ጥቅምት 28 – ኅዳር 4, 2019 ዓ.ም · ኅዳር 1ኛ ሳምንት';
   document.getElementById('sendT').textContent = 'እንደገና ላክ';
-  document.querySelector('.appbar a').href = 'weekly-report.html?state=edit';
+  document.querySelector('.appbar a').href = 'weekly-report.html?state=edit' + (wk2 ? '&wk=2' : '');
 }
 const c = document.getElementById('confirm'), send = document.getElementById('send');
 const off = window.GG_OFFLINE;   // set by section.js
 document.getElementById('offline').classList.toggle('hidden', !off);
 c.onclick = () => { const on = !c.classList.contains('on'); c.classList.toggle('on', on); c.setAttribute('aria-checked', on); send.disabled = !on || off; };
-send.onclick = () => location.href = returned ? 'submitted.html?state=resent' : editing ? 'submitted.html?state=updated' : 'submitted.html';
+send.onclick = () => location.href = returned ? 'submitted.html?state=resent' : editing ? 'submitted.html?state=updated' + (wk2 ? '&wk=2' : '') : 'submitted.html';
 </script>
 </body>
 </html>

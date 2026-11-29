@@ -11,10 +11,10 @@ const F = (() => {
   // Which report week is open: this week (ኅዳር 12–18), the returned report (r=1, ኅዳር 5–11)
   // or a sent, not yet approved report being edited (e=1, ጥቅምት 28 – ኅዳር 4). Days are counted as (month-1)*30 + day.
   const PQ = new URLSearchParams(location.search);
-  const MODE = PQ.get('r') === '1' ? 'returned' : PQ.get('e') === '1' ? 'edit' : 'current';
+  const MODE = PQ.get('r') === '1' ? 'returned' : PQ.get('e') ? 'edit' : 'current';
   const RETURNED = MODE === 'returned';
   const dayIdx = (m, d) => (m - 1) * 30 + d, fromIdx = i => ({ m: Math.floor((i - 1) / 30) + 1, d: (i - 1) % 30 + 1 });
-  const CUR = dayIdx(3, 12), START = { current: CUR, returned: dayIdx(3, 5), edit: dayIdx(2, 28) }[MODE];
+  const CUR = dayIdx(3, 12), START = { current: CUR, returned: dayIdx(3, 5), edit: PQ.get('e') === '2' ? dayIdx(2, 21) : dayIdx(2, 28) }[MODE];
   const WS = fromIdx(START), WE = fromIdx(START + 6);
   const WEEK = { m: WS.m, label: WS.m === WE.m ? `${MONTHS[WS.m - 1]} ${WS.d}–${WE.d}` : `${MONTHS[WS.m - 1]} ${WS.d} – ${MONTHS[WE.m - 1]} ${WE.d}` };
   const wdOf = (m, d) => (FIRST_WD + (m - 1) * 30 + (d - 1)) % 7;
