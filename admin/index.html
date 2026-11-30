@@ -74,8 +74,9 @@
 
         <div class="flex flex-col gap-5">
           <section class="card" style="padding:16px 18px">
-            <h3 class="m-0 text-[15px] font-semibold">በመርሐ ግብሮች የተገኙ ሰዎች · በሳምንት</h3>
-            <p class="m-0 mt-1 t2 text-[12.5px] leading-relaxed">የ10ሩ ግቢ ጉባኤያት ድምር፣ ያለፉት 6 ሳምንታት። እያንዳንዱ አምድ አንድ ሳምንት ነው።</p>
+            <h3 class="m-0 text-[15px] font-semibold" id="chTitle"></h3>
+            <p class="m-0 mt-1 t2 text-[12.5px] leading-relaxed" id="chDesc"></p>
+            <div class="flex flex-wrap gap-1.5 mt-2.5" id="act"></div>
             <p class="m-0 mt-2 text-[13px]" id="trend"></p>
             <div class="chart mt-3" id="chart" role="img"></div>
             <div class="chart-x" id="chartX"></div>
@@ -152,19 +153,32 @@ document.getElementById('queue').innerHTML = Q.slice(0, 5).map(row).join('') + m
 document.getElementById('qAll').innerHTML = `ሁሉንም (${Q.length})<span class="ms" style="font-size:18px">chevron_right</span>`;
 document.getElementById('qNote').textContent = `የቆየው መጀመሪያ${Q.length > 5 ? ` · 5 ከ${Q.length} ይታያሉ` : ''}`;
 
-// ---- attendance chart: finished weeks, oldest → newest ----
-const past = UNIT.WEEKS.slice(1, 7).reverse().map(w => { const wi = UNIT.WEEKS.indexOf(w), rs = UNIT.GG.map((g, gi) => UNIT.rep(gi, wi));
-  const [m, f] = sum(rs); return [w.short, m + f, rs.some(r => r.s.hasReport && !r.s.done), w.label]; });
-const max = Math.max(...past.map(p => p[1]));
-const chart = document.getElementById('chart');
-chart.setAttribute('aria-label', 'ተሳትፎ በሳምንት፡ ' + past.map(p => `${p[0]} ${p[1]}`).join('፣ '));
-chart.innerHTML = past.map(([l, n, p, full]) => `<div class="col ${p ? 'pending' : ''}" title="${full}: ${n} ሰዎች${p ? ' · ገና ያልጸደቁ ሪፖርቶች አሉ' : ''}">
-  <span>${n}</span><i style="height:${n / max * 78}%"></i></div>`).join('');
-// one plain sentence: last week compared with the week before
-const [lastN, prevN] = [past[past.length - 1][1], past[past.length - 2][1]], ch = Math.round((lastN - prevN) / prevN * 100);
-document.getElementById('trend').innerHTML = `ባለፈው ሳምንት (${past[past.length - 1][3]}) <b>${lastN}</b> ሰዎች ተገኝተዋል፤ ከቀደመው ሳምንት (${prevN}) ጋር ሲነጻጸር
-  <b style="color:${ch < 0 ? 'var(--warn)' : 'var(--primary)'}">${Math.abs(ch)}% ${ch < 0 ? 'ቀንሷል' : 'ጨምሯል'}</b>።`;
-document.getElementById('chartX').innerHTML = past.map(p => `<span>${p[3].replace(/(ጥቅምት|ኅዳር|መስከረም) /g, (m, x) => x.slice(0, 2) + ' ').replace(' – ', '–')}</span>`).join('');
+// ---- attendance chart: finished weeks, oldest → newest, one activity at a time ----
+// programme numbers come from the reports; other activities are a share of them in this demo
+const ACT = [['prog', 'መርሐ ግብር', 1], ['course', 'ኮርስ', .26], ['train', 'ስልጠና', .17], ['abinet', 'አብነት', .07], ['mezmur', 'መዝሙር ጥናት', .18], ['all', 'ሁሉም', 1.68]];
+let act = 'prog';
+const weeksData = UNIT.WEEKS.slice(1, 7).reverse().map(w => { const wi = UNIT.WEEKS.indexOf(w), rs = UNIT.GG.map((g, gi) => UNIT.rep(gi, wi));
+  const [m, f] = sum(rs); return { w, n: m + f, pending: rs.some(r => r.s.hasReport && !r.s.done), seed: wi }; });
+function drawChart() {
+  const [, name, k] = ACT.find(a => a[0] === act), all = act === 'all';
+  document.getElementById('act').innerHTML = ACT.map(([id, l]) => `<button class="chip ${id === act ? 'on' : ''}" style="height:30px;padding:0 11px;font-size:12.5px" data-a="${id}">${l}</button>`).join('');
+  document.getElementById('act').onclick = e => { const c = e.target.closest('.chip'); if (c) { act = c.dataset.a; drawChart(); } };
+  document.getElementById('chTitle').textContent = all ? 'ጠቅላላ ተሳትፎ በሁሉም ተግባራት · በሳምንት' : `በ${name} የተገኙ ሰዎች · በሳምንት`;
+  document.getElementById('chDesc').innerHTML = all
+    ? 'የመርሐ ግብር፣ ኮርስ፣ ስልጠና፣ አብነት እና መዝሙር ጥናት ድምር። <b style="color:var(--warn)">አንድ ሰው ከአንድ በላይ ተግባር ላይ ከተገኘ ከአንድ በላይ ይቆጠራል</b>፤ ስለዚህ ይህ የሰው ብዛት ሳይሆን የተሳትፎ ብዛት ነው።'
+    : `የ10ሩ ግቢ ጉባኤያት ድምር፣ ያለፉት 6 ሳምንታት። እያንዳንዱ አምድ አንድ ሳምንት ነው።`;
+  const past = weeksData.map(d => [d.w.short, Math.round(d.n * (k + (act === 'prog' || all ? 0 : ((d.seed * 7) % 5 - 2) / 100))), d.pending, d.w.label]);
+  const max = Math.max(...past.map(p => p[1]));
+  const chart = document.getElementById('chart');
+  chart.setAttribute('aria-label', `${name} በሳምንት፡ ` + past.map(p => `${p[3]} ${p[1]}`).join('፣ '));
+  chart.innerHTML = past.map(([l, n, p, full]) => `<div class="col ${p ? 'pending' : ''}" title="${full}: ${n}${p ? ' · ገና ያልጸደቁ ሪፖርቶች አሉ' : ''}">
+    <span>${n}</span><i style="height:${n / max * 78}%"></i></div>`).join('');
+  document.getElementById('chartX').innerHTML = past.map(p => `<span>${p[3].replace(/(ጥቅምት|ኅዳር|መስከረም) /g, (m, x) => x.slice(0, 2) + ' ').replace(' – ', '–')}</span>`).join('');
+  const [lastN, prevN] = [past[past.length - 1][1], past[past.length - 2][1]], ch = Math.round((lastN - prevN) / prevN * 100);
+  document.getElementById('trend').innerHTML = `ባለፈው ሳምንት (${past[past.length - 1][3]}) <b>${lastN}</b> ${all ? 'ተሳትፎ' : 'ሰዎች ተገኝተዋል'}፤ ከቀደመው ሳምንት (${prevN}) ጋር ሲነጻጸር
+    <b style="color:${ch < 0 ? 'var(--warn)' : 'var(--primary)'}">${Math.abs(ch)}% ${ch < 0 ? 'ቀንሷል' : 'ጨምሯል'}</b>።`;
+}
+drawChart();
 
 // ---- all Gibi Gubaes ----
 document.getElementById('thW0').textContent = `${W0.label} (ይህ ሳምንት)`;
