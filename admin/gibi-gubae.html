@@ -14,6 +14,7 @@
 .wbars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;align-items:end;height:150px;border-bottom:1px solid var(--border);padding-top:8px}
 .wbars .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
 .wbars i{display:block;width:100%;max-width:34px;border-radius:4px 4px 0 0;background:var(--primary)}
+.wbars .pending i{background:#9DB3D6}
 .wbars span{font-size:11px;font-weight:600;color:var(--text-2)}
 .wbars .gap{font-size:11px;color:var(--err)}
 .wx{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;padding-top:6px;font-size:11px;color:var(--muted);text-align:center}
@@ -40,9 +41,13 @@
           <div class="card-h"><span class="ms" style="color:var(--primary)">description</span><h3>ሪፖርቶች</h3></div>
           <div class="tbl-wrap mt-2"><table class="tbl" style="min-width:520px"><thead><tr><th>ሳምንት</th><th>ሁኔታ</th><th>ተሳትፎ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
         </section>
-        <section class="card" style="padding:16px 18px">
-          <div class="flex items-center gap-2"><h3 class="m-0 text-[15px] font-semibold">ተሳትፎ በሳምንት</h3><span class="t2 text-[12px] ml-auto">የተላኩ ሪፖርቶች</span></div>
+        <section class="card self-start" style="padding:16px 18px">
+          <h3 class="m-0 text-[15px] font-semibold" id="chTitle"></h3>
+          <p class="m-0 mt-1 t2 text-[12.5px] leading-relaxed" id="chDesc"></p>
+          <div class="flex flex-wrap gap-1.5 mt-2.5" id="act"></div>
+          <p class="m-0 mt-2 text-[13px]" id="trend"></p>
           <div class="wbars mt-3" id="wb" role="img"></div><div class="wx" id="wx"></div>
+          <div class="legend mt-3"><span><i style="background:var(--primary)"></i>ጸድቋል (የመጨረሻ ቁጥር)</span><span><i style="background:#9DB3D6"></i>ገና አልጸደቀም (ሊቀየር ይችላል)</span></div>
           <p class="m-0 mt-3 t2 text-[12.5px]" id="avg"></p>
         </section>
       </div>
@@ -72,12 +77,37 @@ document.getElementById('rows').innerHTML = reps.map(r => `<tr><td class="whites
   <td><span class="inline-flex flex-wrap gap-1"><span class="pill ${r.s.c}"><span class="ms">${r.s.ic}</span>${r.s.k === 'd' ? `ረቂቅ · ${r.s.p}/8` : r.s.l}</span>${r.s.late ? '<span class="pill err">ዘግይቶ ገብቷል</span>' : ''}</span></td>
   <td>${r.s.hasReport ? `<b style="font-weight:600">${r.att[0] + r.att[1]}</b> <span class="t2 text-[12px]">ወ ${r.att[0]} · ሴ ${r.att[1]}</span>` : '<span class="muted">—</span>'}</td>
   <td class="text-right">${r.s.hasReport ? `<a class="btn ${r.s.waiting ? 'btn-soft' : 'btn-line'} btn-sm" href="review.html?r=${r.id}">${r.s.waiting ? 'ገምግም' : 'ይመልከቱ'}</a>` : ''}</td></tr>`).join('');
-const W = past.slice().reverse(), max = Math.max(1, ...W.map(r => r.att[0] + r.att[1]));
-document.getElementById('wb').setAttribute('aria-label', W.map(r => `${r.week.short} ${r.att[0] + r.att[1]}`).join('፣ '));
-document.getElementById('wb').innerHTML = W.map(r => { const n = r.att[0] + r.att[1];
-  return `<div class="col" title="${r.week.label}: ${n || r.s.l}">${n ? `<span>${n}</span><i style="height:${n / max * 78}%"></i>` : `<span class="gap">${r.s.l}</span>`}</div>`; }).join('');
-document.getElementById('wx').innerHTML = W.map(r => `<span>${r.week.short}</span>`).join('');
-document.getElementById('avg').textContent = sent.length ? `በአማካይ በሳምንት ${Math.round(tot / sent.length)} ተሳትፎ · ወ ${Math.round(sent.reduce((a, r) => a + r.att[0], 0) / sent.length)} · ሴ ${Math.round(sent.reduce((a, r) => a + r.att[1], 0) / sent.length)}` : '';
+// ---- attendance per week for THIS Gibi Gubae, one activity at a time ----
+// programme numbers come from the reports; other activities are a share of them in this demo
+const ACT = [['prog', 'መርሐ ግብር', 1], ['course', 'ኮርስ', .26], ['train', 'ስልጠና', .17], ['abinet', 'አብነት', .07], ['mezmur', 'መዝሙር ጥናት', .18], ['all', 'ሁሉም', 1.68]];
+let act = 'prog';
+const W = past.slice().reverse();
+const short = l => l.replace(/(ጥቅምት|ኅዳር|መስከረም) /g, (m, x) => x.slice(0, 2) + ' ').replace(' – ', '–');
+function drawChart() {
+  const [, name, k] = ACT.find(a => a[0] === act), all = act === 'all';
+  document.getElementById('act').innerHTML = ACT.map(([id, l]) => `<button class="chip ${id === act ? 'on' : ''}" style="height:30px;padding:0 11px;font-size:12.5px" data-a="${id}">${l}</button>`).join('');
+  document.getElementById('act').onclick = e => { const c = e.target.closest('.chip'); if (c) { act = c.dataset.a; drawChart(); } };
+  document.getElementById('chTitle').textContent = all ? 'ጠቅላላ ተሳትፎ በሁሉም ተግባራት · በሳምንት' : `በ${name} የተገኙ ሰዎች · በሳምንት`;
+  document.getElementById('chDesc').innerHTML = (all
+    ? 'የመርሐ ግብር፣ ኮርስ፣ ስልጠና፣ አብነት እና መዝሙር ጥናት ድምር። <b style="color:var(--warn)">አንድ ሰው ከአንድ በላይ ተግባር ላይ ከተገኘ ከአንድ በላይ ይቆጠራል።</b> '
+    : '') + `የ${G[1]} ብቻ፣ ያለፉት 6 ሳምንታት። እያንዳንዱ አምድ አንድ ሳምንት ነው፤ ሪፖርት ያልገባበት ሳምንት ባዶ ነው።`;
+  const vals = W.map(r => { const n = r.att[0] + r.att[1]; return n ? Math.round(n * (all || act === 'prog' ? k : k + ((r.wi * 7) % 5 - 2) / 100)) : 0; });
+  const max = Math.max(1, ...vals), wb = document.getElementById('wb');
+  wb.setAttribute('aria-label', `${name} በሳምንት፡ ` + W.map((r, i) => `${r.week.label} ${vals[i] || r.s.l}`).join('፣ '));
+  wb.innerHTML = W.map((r, i) => { const n = vals[i], pend = r.s.hasReport && !r.s.done;
+    return `<div class="col ${pend ? 'pending' : ''}" title="${r.week.label}: ${n || r.s.l}${pend ? ' · ገና አልጸደቀም' : ''}">${n ? `<span>${n}</span><i style="height:${n / max * 78}%"></i>` : `<span class="gap">${r.s.l}</span>`}</div>`; }).join('');
+  document.getElementById('wx').innerHTML = W.map(r => `<span>${short(r.week.label)}</span>`).join('');
+  // compare the last two weeks that have a report
+  const have = W.map((r, i) => [r, vals[i]]).filter(x => x[1]);
+  const tr = document.getElementById('trend');
+  if (have.length >= 2) { const [a1, b1] = [have[have.length - 1], have[have.length - 2]], ch = Math.round((a1[1] - b1[1]) / b1[1] * 100);
+    tr.innerHTML = `በመጨረሻው ሪፖርት (${a1[0].week.label}) <b>${a1[1]}</b> ${all ? 'ተሳትፎ' : 'ሰዎች ተገኝተዋል'}፤ ከቀደመው (${b1[1]}) ጋር ሲነጻጸር
+      <b style="color:${ch < 0 ? 'var(--warn)' : 'var(--primary)'}">${ch === 0 ? 'ምንም ለውጥ የለም' : Math.abs(ch) + '% ' + (ch < 0 ? 'ቀንሷል' : 'ጨምሯል')}</b>።`; }
+  else tr.textContent = '';
+  const nz = vals.filter(Boolean);
+  document.getElementById('avg').textContent = nz.length ? `በአማካይ በሳምንት ${Math.round(nz.reduce((a, b) => a + b, 0) / nz.length)} ${all ? 'ተሳትፎ' : 'ሰዎች'} · ${W.length - nz.length ? `${W.length - nz.length} ሳምንት ሪፖርት አልገባም` : 'ሁሉም ሳምንታት ሪፖርት ገብቷል'}` : '';
+}
+drawChart();
 </script>
 </body>
 </html>
