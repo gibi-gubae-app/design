@@ -60,6 +60,8 @@ Totals for a ማስተባበሪያ are the sum of its Gibi Gubaes' reports (e.g.
 
 ## Main rules
 
+- **Leader accounts:** Tsefet Bet adds the leader (name, email, phone, ማስተባበሪያ). The system emails a 6-digit activation
+  code (valid 7 days, one use). On the web login the leader chooses "የመጀመሪያ ጊዜዎ ነው?", enters email + code, and sets their own password.
 - **Accounts:** the office (ጽ/ቤት) or the coordination head creates the account and sends the email and a
   temporary password (valid 7 days). On first login the user sets their own password.
 - **Offline:** the report can be filled in without internet (saved on the phone). Sending needs internet.

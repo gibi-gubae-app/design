@@ -94,6 +94,7 @@ document.getElementById('grid').innerHTML = screens.map(([src, am, en]) =>
 // ---- administration website (unit leader) ----
 const admin = [
   ['admin/login.html', 'A0 · ግባ', 'Leader / Tsefet Bet web login, forgot password'],
+  ['admin/login.html?state=activate', 'A0b · መለያ ማግበሪያ', 'First time: email + 6-digit code from Tsefet Bet, then own password'],
   ['admin/index.html', 'A1 · ዳሽቦርድ', 'Unit leader – this week, waiting for decision, missing reports, trend'],
   ['admin/review.html?r=health.w05', 'A2 · ሪፖርት መገምገሚያ', 'Review a report – approve, or return with comments per section'],
   ['admin/review.html?r=aau.w21', 'A2b · እንደገና የተላከ', 'Resubmitted report – changes marked, old value shown'],

@@ -115,16 +115,20 @@
     if (!names.length) { toast('ማስታወሻ የሚላክለት የለም'); return; }
     rm.innerHTML = `<div class="flex items-center justify-between"><h3>ማስታወሻ ይላክ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
       <p class="m-0 mt-2 t2 text-[13.5px]">ይህ መልእክት ወደ ስልካቸው (በማሳወቂያ እና በኢሜይል) ይላካል።</p>
-      <span class="label mt-4">ለማን · ${names.length}</span>
-      <div class="flex flex-wrap gap-1.5">${names.map(n => `<span class="pill soft"><span class="ms">person</span>${n}</span>`).join('')}</div>
+      <span class="label mt-4">ለማን <span class="t2" style="font-weight:400">· ስም በመንካት ማስወጣት ይችላሉ</span></span>
+      <div class="flex flex-wrap gap-1.5" id="rmWho">${names.map(n => `<button type="button" class="chip on" data-n="${n}"><span class="ms" style="font-size:16px">check</span>${n}</button>`).join('')}</div>
       ${note ? `<p class="m-0 mt-2 text-[12.5px] t2 flex items-center gap-1"><span class="ms" style="font-size:15px">info</span>${note}</p>` : ''}
       <label class="block mt-4"><span class="label">መልእክቱ</span><textarea class="input" rows="3" id="rmTxt">${TEXT[kind](week)}</textarea></label>
       <p class="m-0 mt-1 t2 text-[12px]">— መ/ር ተስፋዬ አበበ · ሳሊተምህረት ማስተባበሪያ</p>
       <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
         <button class="btn btn-primary" id="rmGo"><span class="ms">send</span>ላክ (${names.length})</button></div>`;
-    rm.querySelector('#rmGo').onclick = () => { closeDialog(); toast(`ማስታወሻ ለ${names.join('፣ ')} ተልኳል`); };
-    const t = rm.querySelector('#rmTxt');
-    t.oninput = () => { rm.querySelector('#rmGo').disabled = !t.value.trim(); };
+    const t = rm.querySelector('#rmTxt'), go = rm.querySelector('#rmGo');
+    const picked = () => [...rm.querySelectorAll('#rmWho .chip.on')].map(c => c.dataset.n);
+    const upd = () => { const n = picked().length; go.disabled = !n || !t.value.trim(); go.innerHTML = `<span class="ms">send</span>ላክ (${n})`; };
+    rm.querySelector('#rmWho').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; c.classList.toggle('on');
+      c.querySelector('.ms').textContent = c.classList.contains('on') ? 'check' : 'add'; upd(); };
+    go.onclick = () => { closeDialog(); toast(`ማስታወሻ ለ${picked().join('፣ ')} ተልኳል`); };
+    t.oninput = upd;
     openDialog('remindDlg');
   };
 })();

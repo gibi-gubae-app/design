@@ -20,6 +20,10 @@ body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,
 .input-i input{border:0;outline:none;flex:1;min-width:0;background:transparent}
 .input-i .ms{font-size:20px;color:var(--muted)}
 .panel{display:none}.panel.on{display:block}
+.code{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.code input{height:52px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:22px;font-weight:600;outline:none;background:#fff;min-width:0}
+.code input:focus{border-color:#9DB3D6;box-shadow:0 0 0 3px rgba(47,111,181,.12)}
+#codeErr{display:none}#codeErr.show{display:flex}
 .bad .err{display:flex}.err{display:none;align-items:center;gap:6px;font-size:12.5px;color:var(--err)}
 @media (max-width: 860px){ body{grid-template-columns:1fr} .brandside{padding:28px 24px;min-height:auto} .brandside .feats{display:none} }
 </style>
@@ -49,7 +53,38 @@ body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,
           <button type="button" class="font-semibold" style="background:none;border:0;color:var(--primary);cursor:pointer" onclick="show('pForgot')">የይለፍ ቃል ረሱ?</button></div>
         <button class="btn btn-primary w-full" style="height:48px" id="go"><span class="ms">login</span>ግባ</button>
       </form>
-      <p class="m-0 mt-6 t2 text-[12.5px] leading-relaxed flex gap-2"><span class="ms" style="font-size:17px">info</span>የኃላፊ መለያ የሚከፈተው በጽ/ቤቱ ነው። አስተባባሪ ከሆኑ የሞባይል መተግበሪያውን ይጠቀሙ።</p>
+      <button type="button" class="w-full mt-4 rounded-[14px] p-3.5 flex items-center gap-3 text-left" style="background:var(--primary-tint);border:0;cursor:pointer;color:var(--primary)" onclick="show('pAct')">
+        <span class="ms">key</span><span class="flex-1"><b class="block text-[14px]">የመጀመሪያ ጊዜዎ ነው?</b><span class="text-[12.5px]">ከጽ/ቤት በተላከልዎ ኮድ መለያዎን ያግብሩ</span></span><span class="ms">chevron_right</span></button>
+      <p class="m-0 mt-5 t2 text-[12.5px] leading-relaxed flex gap-2"><span class="ms" style="font-size:17px">info</span>የኃላፊ መለያ የሚከፈተው በጽ/ቤቱ ነው። አስተባባሪ ከሆኑ የሞባይል መተግበሪያውን ይጠቀሙ።</p>
+    </div>
+
+    <!-- first time: activate with email + code from Tsefet Bet -->
+    <div class="panel" id="pAct">
+      <div class="flex items-center gap-2 t2 text-[12.5px]"><span class="pill soft">1</span>ኮድ<span style="width:22px;height:1.5px;background:#D6DDE7"></span><span class="pill none">2</span>የይለፍ ቃል</div>
+      <h1 class="m-0 mt-4 text-[24px] font-bold">መለያዎን ያግብሩ</h1>
+      <p class="m-0 mt-1.5 t2 text-[14px] leading-relaxed">ጽ/ቤቱ መለያዎን ሲከፍት ባለ 6 አሃዝ ኮድ በኢሜይል ልኮልዎታል (ለ7 ቀን፣ አንድ ጊዜ ብቻ ያገለግላል)።</p>
+      <form class="flex flex-col gap-4 mt-6" onsubmit="return false">
+        <label><span class="label">ኢሜይል</span><span class="input-i"><span class="ms">mail</span><input type="email" id="aMail" value="tesfaye.a@example.com"></span></label>
+        <div><span class="label">የማግበሪያ ኮድ</span><div class="code" id="code"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 1"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 2"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 3"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 4"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 5"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 6"></div>
+          <span class="err" id="codeErr" style="margin-top:6px"><span class="ms" style="font-size:16px">error</span>ኮዱ ትክክል አይደለም ወይም ጊዜው አልፏል</span></div>
+        <button class="btn btn-primary w-full" style="height:48px" id="actGo" disabled>ቀጥል <span class="ms">arrow_forward</span></button>
+      </form>
+      <p class="m-0 mt-4 t2 text-[12.5px] leading-relaxed">ኮድ አልደረሰዎትም ወይም ጊዜው አልፏል? ጽ/ቤቱን ይደውሉ፤ አዲስ ኮድ ይልኩልዎታል።</p>
+      <button class="btn w-full mt-2" style="background:none;color:var(--primary)" onclick="show('pLogin')"><span class="ms">arrow_back</span>ወደ መግቢያ ተመለስ</button>
+    </div>
+    <div class="panel" id="pNew">
+      <div class="flex items-center gap-2 t2 text-[12.5px]"><span class="pill soft"><span class="ms">check</span></span>ኮድ<span style="width:22px;height:1.5px;background:#D6DDE7"></span><span class="pill soft">2</span>የይለፍ ቃል</div>
+      <h1 class="m-0 mt-4 text-[24px] font-bold">የራስዎን የይለፍ ቃል ያዘጋጁ</h1>
+      <p class="m-0 mt-1.5 t2 text-[14px]">ሰላም፡ <b style="color:var(--text)">መ/ር ተስፋዬ አበበ</b> · የሳሊተምህረት ማስተባበሪያ ኃላፊ</p>
+      <form class="flex flex-col gap-4 mt-6" onsubmit="return false">
+        <label><span class="label">አዲስ የይለፍ ቃል</span><span class="input-i"><span class="ms">lock</span><input type="password" id="n1" placeholder="ቢያንስ 8 ፊደል"></span></label>
+        <label><span class="label">የይለፍ ቃሉን ይድገሙ</span><span class="input-i"><span class="ms">lock_reset</span><input type="password" id="n2" placeholder="እንደገና ያስገቡ"></span></label>
+        <div class="flex flex-col gap-1.5 text-[12.5px]" id="rules">
+          <span data-r="len" class="t2 flex items-center gap-2"><span class="ms" style="font-size:17px">radio_button_unchecked</span>ቢያንስ 8 ፊደል ወይም ቁጥር</span>
+          <span data-r="num" class="t2 flex items-center gap-2"><span class="ms" style="font-size:17px">radio_button_unchecked</span>ቢያንስ አንድ ቁጥር</span>
+          <span data-r="same" class="t2 flex items-center gap-2"><span class="ms" style="font-size:17px">radio_button_unchecked</span>ሁለቱም አንድ ናቸው</span></div>
+        <button class="btn btn-primary w-full" style="height:48px" id="newGo" disabled>አስቀምጥ እና ግባ <span class="ms">arrow_forward</span></button>
+      </form>
     </div>
     <div class="panel" id="pForgot">
       <h1 class="m-0 text-[24px] font-bold">የይለፍ ቃል ረሱ?</h1>
@@ -72,7 +107,25 @@ const pw = document.getElementById('pw');
 document.getElementById('eye').onclick = e => { const s = pw.type === 'password'; pw.type = s ? 'text' : 'password'; e.currentTarget.firstElementChild.textContent = s ? 'visibility_off' : 'visibility'; };
 document.getElementById('go').onclick = () => { const f = document.getElementById('f'); if (!pw.value) { f.classList.add('bad'); pw.focus(); return; } location.href = 'index.html'; };
 pw.oninput = () => document.getElementById('f').classList.remove('bad');
-if (new URLSearchParams(location.search).get('state') === 'forgot') show('pForgot');
+// activation code: 6 boxes, moves to the next box by itself (demo: any 6 digits work, 000000 shows the error)
+const boxes = [...document.querySelectorAll('#code input')], actGo = document.getElementById('actGo');
+const codeVal = () => boxes.map(b => b.value).join('');
+boxes.forEach((b, i) => {
+  b.oninput = () => { b.value = b.value.replace(/\D/g, '').slice(0, 1); if (b.value && boxes[i + 1]) boxes[i + 1].focus();
+    document.getElementById('codeErr').classList.remove('show'); actGo.disabled = codeVal().length < 6; };
+  b.onkeydown = e => { if (e.key === 'Backspace' && !b.value && boxes[i - 1]) boxes[i - 1].focus(); };
+  b.onpaste = e => { const d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!d) return; e.preventDefault();
+    boxes.forEach((x, j) => x.value = d[j] || ''); actGo.disabled = d.length < 6; boxes[Math.min(d.length, 5)].focus(); };
+});
+actGo.onclick = () => { if (codeVal() === '000000') { document.getElementById('codeErr').classList.add('show'); return; } show('pNew'); };
+const n1 = document.getElementById('n1'), n2 = document.getElementById('n2'), newGo = document.getElementById('newGo');
+n1.oninput = n2.oninput = () => { const r = { len: n1.value.length >= 8, num: /\d/.test(n1.value), same: !!n1.value && n1.value === n2.value };
+  document.querySelectorAll('#rules [data-r]').forEach(el => { const ok = r[el.dataset.r]; el.style.color = ok ? 'var(--primary)' : '';
+    el.firstElementChild.textContent = ok ? 'check_circle' : 'radio_button_unchecked'; });
+  newGo.disabled = !(r.len && r.num && r.same); };
+newGo.onclick = () => location.href = 'index.html';
+const st = new URLSearchParams(location.search).get('state');
+if (st === 'forgot') show('pForgot'); if (st === 'activate') show('pAct'); if (st === 'new') show('pNew');
 </script>
 </body>
 </html>
