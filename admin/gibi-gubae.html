@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ግቢ ጉባኤ · ማስተባበሪያ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="admin.css">
+<style>
+.head{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.person{display:flex;align-items:center;gap:14px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--text-2);margin-top:6px}
+.facts span{display:inline-flex;align-items:center;gap:5px}.facts .ms{font-size:16px}
+/* attendance per week: one series, navy */
+.wbars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;align-items:end;height:150px;border-bottom:1px solid var(--border);padding-top:8px}
+.wbars .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+.wbars i{display:block;width:100%;max-width:34px;border-radius:4px 4px 0 0;background:var(--primary)}
+.wbars span{font-size:11px;font-weight:600;color:var(--text-2)}
+.wbars .gap{font-size:11px;color:var(--err)}
+.wx{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;padding-top:6px;font-size:11px;color:var(--muted);text-align:center}
+@media (max-width: 700px){ .head{grid-template-columns:1fr} }
+</style>
+</head>
+<body data-page="people" data-title="ግቢ ጉባኤ" data-crumb='<a href="people.html" style="text-decoration:none">ግቢ ጉባኤያት እና አስተባባሪዎች</a>'>
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer flex flex-col gap-5">
+      <section class="glass head">
+        <div class="person"><span class="avatar" style="width:56px;height:56px"><span class="ms" style="font-size:32px">school</span></span>
+          <div class="min-w-0"><h2 class="m-0 text-[20px] font-bold" id="gName"></h2>
+            <div class="facts" id="facts"></div></div></div>
+        <div class="flex gap-2"><a class="btn btn-line" href="tel:+251900000000"><span class="ms">call</span>ደውል</a>
+          <a class="btn btn-soft" href="messages.html"><span class="ms">campaign</span>መልእክት</a></div>
+      </section>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <section class="card overflow-hidden">
+          <div class="card-h"><span class="ms" style="color:var(--primary)">description</span><h3>ሪፖርቶች</h3></div>
+          <div class="tbl-wrap mt-2"><table class="tbl" style="min-width:520px"><thead><tr><th>ሳምንት</th><th>ሁኔታ</th><th>ተሳትፎ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+        </section>
+        <section class="card" style="padding:16px 18px">
+          <div class="flex items-center gap-2"><h3 class="m-0 text-[15px] font-semibold">ተሳትፎ በሳምንት</h3><span class="t2 text-[12px] ml-auto">የተላኩ ሪፖርቶች</span></div>
+          <div class="wbars mt-3" id="wb" role="img"></div><div class="wx" id="wx"></div>
+          <p class="m-0 mt-3 t2 text-[12.5px]" id="avg"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="shell.js"></script>
+<script>
+const gi = Math.max(0, UNIT.GG.findIndex(g => g[0] === new URLSearchParams(location.search).get('g')));
+const G = UNIT.GG[gi], reps = UNIT.WEEKS.map((w, wi) => UNIT.rep(gi, wi));
+document.title = G[1] + ' · ማስተባበሪያ';
+document.querySelector('.top h1').textContent = G[1];
+document.getElementById('gName').textContent = G[1];
+document.getElementById('facts').innerHTML = `<span><span class="ms">person</span>${G[2]} · አስተባባሪ${G[3] === 'invited' ? ` <span class="pill warn">ገና አልገቡም</span>` : ''}</span>
+  <span><span class="ms">mail</span>${G[3] === 'invited' ? 'marta.s' : 'astebabari.' + G[0]}@example.com</span><span><span class="ms">hub</span>ሳሊተምህረት ማስተባበሪያ</span>
+  ${G[6] ? `<span><span class="ms">history</span>የቀድሞ አስተባባሪ፡ ${G[6]} (እስከ ${G[7]})</span>` : ''}`;
+const past = reps.slice(1), sent = past.filter(r => r.s.hasReport), ok = past.filter(r => r.s.done);
+const tot = sent.reduce((a, r) => a + r.att[0] + r.att[1], 0);
+document.getElementById('kpis').innerHTML = [
+  ['schedule', 'በሰዓቱ', UNIT.onTime(gi) + '%', `${past.filter(r => r.s.late).length} ዘግይቶ · ${past.filter(r => r.s.k === 'm').length} አልገባም`],
+  ['verified', 'የጸደቁ ሪፖርቶች', `${ok.length}<small> / ${past.length}</small>`, 'ያለፉት 6 ሳምንታት'],
+  ['groups', 'አማካይ ተሳትፎ', sent.length ? Math.round(tot / sent.length) : '—', 'በሳምንት (የተላኩ)'],
+  ['edit_note', 'የዚህ ሳምንት', reps[0].s.k === 'd' ? `${reps[0].s.p}<small> / 8</small>` : reps[0].s.l, reps[0].s.k === 'd' ? 'ክፍሎች ተሞልተዋል' : UNIT.WEEKS[0].label],
+].map(([ic, l, v, s]) => `<div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">${ic}</span></span>${l}</div><b>${v}</b><span class="k-sub">${s}</span></div>`).join('');
+document.getElementById('rows').innerHTML = reps.map(r => `<tr><td class="whitespace-nowrap">${r.week.label}${r.prev ? `<small class="t2 block">${r.who}</small>` : ''}</td>
+  <td><span class="inline-flex flex-wrap gap-1"><span class="pill ${r.s.c}"><span class="ms">${r.s.ic}</span>${r.s.k === 'd' ? `ረቂቅ · ${r.s.p}/8` : r.s.l}</span>${r.s.late ? '<span class="pill err">ዘግይቶ ገብቷል</span>' : ''}</span></td>
+  <td>${r.s.hasReport ? `<b style="font-weight:600">${r.att[0] + r.att[1]}</b> <span class="t2 text-[12px]">ወ ${r.att[0]} · ሴ ${r.att[1]}</span>` : '<span class="muted">—</span>'}</td>
+  <td class="text-right">${r.s.hasReport ? `<a class="btn ${r.s.waiting ? 'btn-soft' : 'btn-line'} btn-sm" href="review.html?r=${r.id}">${r.s.waiting ? 'ገምግም' : 'ይመልከቱ'}</a>` : ''}</td></tr>`).join('');
+const W = past.slice().reverse(), max = Math.max(1, ...W.map(r => r.att[0] + r.att[1]));
+document.getElementById('wb').setAttribute('aria-label', W.map(r => `${r.week.short} ${r.att[0] + r.att[1]}`).join('፣ '));
+document.getElementById('wb').innerHTML = W.map(r => { const n = r.att[0] + r.att[1];
+  return `<div class="col" title="${r.week.label}: ${n || r.s.l}">${n ? `<span>${n}</span><i style="height:${n / max * 78}%"></i>` : `<span class="gap">${r.s.l}</span>`}</div>`; }).join('');
+document.getElementById('wx').innerHTML = W.map(r => `<span>${r.week.short}</span>`).join('');
+document.getElementById('avg').textContent = sent.length ? `በአማካይ በሳምንት ${Math.round(tot / sent.length)} ተሳትፎ · ወ ${Math.round(sent.reduce((a, r) => a + r.att[0], 0) / sent.length)} · ሴ ${Math.round(sent.reduce((a, r) => a + r.att[1], 0) / sent.length)}` : '';
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>የእኔ እንቅስቃሴ · ማስተባበሪያ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="admin.css">
+<style>
+.a{display:flex;gap:14px;padding:13px 18px;text-decoration:none}
+.a + .a{border-top:1px solid var(--divider)}
+.a .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary-tint);color:var(--primary)}
+.a .ic.ok{background:var(--ok-bg);color:var(--ok)}.a .ic.warn{background:var(--warn-bg);color:#B26A00}.a .ic.err{background:var(--err-bg);color:var(--err)}
+.a b{font-size:13.5px;font-weight:600}.a p{margin:2px 0 0;font-size:12.5px;color:var(--text-2);line-height:1.5}
+.a small{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:10px}
+.grp{font-size:12px;font-weight:600;color:var(--muted);padding:14px 18px 4px}
+</style>
+</head>
+<body data-page="activity" data-title="የእኔ እንቅስቃሴ">
+<div class="main"><div class="content"><div class="glow"></div>
+  <div class="layer flex flex-col gap-4" style="max-width:860px">
+    <p class="m-0 t2 text-[13px] flex items-center gap-1.5"><span class="ms" style="font-size:17px">shield</span>እያንዳንዱ ውሳኔ ማን፣ መቼ እና ለምን እንደተደረገ ይመዘገባል፤ ጽ/ቤቱም ያየዋል። መሰረዝ አይቻልም።</p>
+    <div class="flex flex-wrap gap-2" id="chips"></div>
+    <section class="card overflow-hidden" id="list"></section>
+  </div></div></div>
+<script src="data.js"></script>
+<script src="shell.js"></script>
+<script>
+// [group, kind, icon, colour, title, detail, when, link]
+const A = [
+  ['ዛሬ', 'msg', 'campaign', '', 'መልእክት ላኩ', '«የአስተባባሪዎች ስልጠና» ለ10 አስተባባሪዎች', '3:10 ጠዋት', 'messages.html'],
+  ['ሐሙስ፣ ኅዳር 17', 'return', 'undo', 'warn', 'ሪፖርት መለሱ', 'አዲስ አበባ ዩኒቨርሲቲ · ኅዳር 5 – 11 · «በመርሐ ግብር 2 ላይ የተሳታፊ ቁጥር በወ/ሴ ይለይ…» · እስከ ሰኞ፣ ኅዳር 21', '4:30 ከቀኑ', 'review.html?r=aau.w05'],
+  ['ረቡዕ፣ ኅዳር 16', 'account', 'person_add', '', 'አስተባባሪ ቀየሩ', 'ኢትዮጵያ ሲቪል ሰርቪስ ዩኒቨርሲቲ · ሰላም ተስፋዬ → ማርታ ሰለሞን · ጊዜያዊ የይለፍ ቃል ተልኳል', '10:20 ጠዋት', 'gibi-gubae.html?g=ecsu'],
+  ['ማክሰኞ፣ ኅዳር 15', 'approve', 'verified', 'ok', 'ሪፖርት አጸደቁ', 'አድማስ ዩኒቨርሲቲ · ኅዳር 5 – 11', '5:40 ማታ', 'review.html?r=admas.w05'],
+  ['ማክሰኞ፣ ኅዳር 15', 'return', 'undo', 'warn', 'ሪፖርት መለሱ', 'አ.አ. ሳይንስና ቴክኖሎጂ ዩኒቨርሲቲ · ኅዳር 5 – 11 · «የሸፈነው መምህር ስም ይጻፍ»', '5:15 ማታ', 'review.html?r=astu.w05'],
+  ['ማክሰኞ፣ ኅዳር 15', 'approve', 'verified', 'ok', 'ሪፖርት አጸደቁ', 'ቅድስት ማርያም ዩኒቨርሲቲ · ኅዳር 5 – 11', '4:50 ከቀኑ', 'review.html?r=smu.w05'],
+  ['ማክሰኞ፣ ኅዳር 15', 'undo', 'lock_open', 'warn', 'ጽድቁን አነሱ', 'ኮተቤ ትምህርት ዩኒቨርሲቲ · ጥቅምት 28 – ኅዳር 4 · ምክንያት፡ «ቤተልሔም የሴት ተሳታፊ ቁጥር ስህተት እንዳለ በአካል ገለጸች» · ከተስተካከለ በኋላ እንደገና ጸድቋል', '2:00 ከቀኑ', 'gibi-gubae.html?g=kotebe'],
+  ['ሰኞ፣ ኅዳር 14', 'remind', 'notifications', '', 'ማስታወሻ ላኩ', 'ላልላኩ 4 አስተባባሪዎች · ኅዳር 5 – 11', '6:00 ከቀኑ', 'messages.html'],
+  ['ቅዳሜ፣ ኅዳር 12', 'account', 'lock_reset', '', 'የይለፍ ቃል ዳግም አስጀመሩ', 'ኤርሚያስ ደምሴ · ሪፍት ቫሊ ዩኒቨርሲቲ', '3:30 ከቀኑ', 'gibi-gubae.html?g=rift'],
+];
+const KINDS = [['all', 'ሁሉም'], ['approve', 'አጸደቁ'], ['return', 'መለሱ'], ['undo', 'ጽድቅ ያነሱ'], ['account', 'መለያዎች'], ['msg', 'መልእክቶች']];
+let k = 'all';
+function render() {
+  document.getElementById('chips').innerHTML = KINDS.map(([id, l]) => `<button class="chip ${id === k ? 'on' : ''}" data-k="${id}">${l} <b>${id === 'all' ? A.length : A.filter(a => a[1] === id || (id === 'msg' && a[1] === 'remind')).length}</b></button>`).join('');
+  let html = '', grp = '';
+  A.filter(a => k === 'all' || a[1] === k || (k === 'msg' && a[1] === 'remind')).forEach(([g, , ic, c, t, d, when, href]) => {
+    if (g !== grp) { html += `<div class="grp">${g}</div>`; grp = g; }
+    html += `<a class="a" href="${href}"><span class="ic ${c}"><span class="ms" style="font-size:18px">${ic}</span></span><div class="min-w-0"><b>${t}</b><p>${d}</p></div><small>${when}</small></a>`; });
+  document.getElementById('list').innerHTML = html;
+  document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { k = c.dataset.k; render(); });
+}
+render();
+</script>
+</body>
+</html>

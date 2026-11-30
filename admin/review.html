@@ -12,7 +12,6 @@
 .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--divider);border-radius:14px;overflow:hidden;margin-top:14px;border:1px solid var(--divider)}
 .sum div{background:#fff;padding:10px 12px}
 .sum b{display:block;font-size:18px;color:var(--primary)}.sum span{font-size:11.5px;color:var(--text-2)}
-.sec{padding:0}
 .sec-h{display:flex;align-items:center;gap:10px;padding:14px 18px}
 .sec-h .ic{width:34px;height:34px;border-radius:10px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center}
 .sec-h .ic .ms{font-size:19px}
@@ -42,7 +41,7 @@
 .tl-i:last-child::before{display:none}
 .tl-d{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary-tint);color:var(--primary)}
 .tl-d .ms{font-size:14px}
-.tl-i.ok .tl-d{background:var(--ok-bg);color:var(--ok)}.tl-i.warn .tl-d{background:var(--warn-bg);color:#B26A00}
+.tl-i.ok .tl-d{background:var(--ok-bg);color:var(--ok)}.tl-i.warn .tl-d{background:var(--warn-bg);color:#B26A00}.tl-i.err .tl-d{background:var(--err-bg);color:var(--err)}
 .tl-i b{display:block;font-size:13px;font-weight:600}.tl-i small{font-size:12px;color:var(--text-2)}
 .check{display:flex;gap:8px;font-size:12.5px;line-height:1.5;padding:7px 0}
 .check + .check{border-top:1px solid var(--divider)}
@@ -50,12 +49,15 @@
 .p-card{padding:16px}
 .p-card h4{margin:0 0 10px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:6px}
 .p-card h4 .ms{font-size:18px;color:var(--primary)}
-.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
 .mobile-bar{display:none}
-@media (max-width: 1100px){ .wrap{grid-template-columns:minmax(0,1fr)} .panel{position:static} .kv{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media (max-width: 560px){ .sum{grid-template-columns:repeat(2,minmax(0,1fr))} .kv{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .mobile-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;gap:8px;padding:12px 16px 16px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--border)}
-  .mobile-bar .btn{flex:1} .content{padding-bottom:96px} .decide-btns{display:none!important} }
+/* tablet and phone: the decision buttons stay at the bottom of the screen */
+@media (max-width: 1100px){ .wrap{grid-template-columns:minmax(0,1fr)} .panel{position:static} .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mobile-bar:not(:empty){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;gap:8px;padding:12px 16px 16px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--border)}
+  .mobile-bar .btn{flex:1;max-width:320px} .mobile-bar{justify-content:flex-end} .content{padding-bottom:96px} .decide-btns{display:none!important} }
+@media (max-width: 900px){ .mobile-bar{left:0} }
+@media (min-width: 901px) and (max-width: 1100px){ .mobile-bar:not(:empty){left:var(--side)} }
+@media (max-width: 560px){ .sum{grid-template-columns:repeat(2,minmax(0,1fr))} .mobile-bar .btn{max-width:none} }
 </style>
 </head>
 <body data-page="reports" data-title="ሪፖርት መገምገሚያ" data-crumb='<a href="reports.html" style="text-decoration:none">ሪፖርቶች</a><span class="ms" style="font-size:15px">chevron_right</span><span id="crumbG"></span>'>
@@ -63,14 +65,12 @@
   <div class="content">
     <div class="glow"></div>
     <div class="layer wrap">
-
-      <!-- the report -->
       <div class="flex flex-col gap-4 min-w-0">
         <section class="glass head">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0"><span class="t2 text-[12.5px] font-semibold" id="hWeek"></span>
-              <h2 class="m-0 mt-1 text-[20px] font-bold" id="hG"></h2>
-              <p class="m-0 mt-1 t2 text-[13px] flex items-center gap-1.5" id="hWho"></p></div>
+              <h2 class="m-0 mt-1 text-[20px] font-bold"><a id="hG" class="no-underline"></a></h2>
+              <p class="m-0 mt-1 t2 text-[13px] flex flex-wrap items-center gap-1.5" id="hWho"></p></div>
             <div class="flex flex-col items-end gap-2"><span id="hPill"></span><span class="t2 text-[12px]" id="hSent"></span></div>
           </div>
           <div id="banner"></div>
@@ -79,10 +79,9 @@
         <div id="secs" class="flex flex-col gap-4"></div>
       </div>
 
-      <!-- decision panel -->
       <aside class="panel">
         <section class="card p-card" id="decide"></section>
-        <section class="card p-card"><h4><span class="ms">fact_check</span>ራስ-ሰር ፍተሻ</h4><div id="checks"></div></section>
+        <section class="card p-card" id="checkCard"><h4><span class="ms">fact_check</span>ራስ-ሰር ፍተሻ</h4><div id="checks"></div></section>
         <section class="card p-card"><h4><span class="ms">history</span>ታሪክ</h4><div class="tl" id="tl"></div></section>
         <section class="card p-card flex items-center gap-2">
           <span class="t2 text-[13px] flex-1">ሪፖርቱን አውርድ</span>
@@ -96,8 +95,6 @@
 </div>
 <div class="mobile-bar" id="mbar"></div>
 
-<!-- approve -->
-<div class="scrim" onclick="closeDialog()"></div>
 <div class="dialog" id="okDlg" role="dialog" aria-modal="true">
   <div class="flex items-center justify-between"><h3>ሪፖርቱን ያጽድቁ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
   <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">ከጸደቀ በኋላ አስተባባሪው ሪፖርቱን መቀየር አይችልም፤ ቁጥሮቹም በወር፣ በሩብ ዓመት እና በዓመት ማጠቃለያ ውስጥ ይቆጠራሉ።</p>
@@ -105,18 +102,16 @@
   <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
     <button class="btn btn-primary" onclick="approve()"><span class="ms">verified</span>አጽድቅ</button></div>
 </div>
-<!-- return -->
 <div class="dialog" id="retDlg" role="dialog" aria-modal="true">
   <div class="flex items-center justify-between"><h3>ለማስተካከል ይመልሱ</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
   <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">አስተባባሪው ማሳወቂያ ይደርሰዋል፤ የጠቆሟቸውን ክፍሎች አስተካክሎ እንደገና ይልካል።</p>
   <div class="mt-4"><span class="label">ለማስተካከል የተጠቆሙ ክፍሎች</span><div class="flags" id="retFlags"></div></div>
   <label class="block mt-4"><span class="label">አጠቃላይ አስተያየት <span style="color:var(--err)">*</span></span>
     <textarea class="input" rows="3" id="retTxt" placeholder="ምን መስተካከል እንዳለበት በግልጽ ይጻፉ…"></textarea></label>
-  <label class="block mt-3"><span class="label">እንደገና የሚላክበት ቀን</span><select class="input"><option>ሰኞ፣ ኅዳር 21 ማታ</option><option>ረቡዕ፣ ኅዳር 23</option></select></label>
+  <label class="block mt-3"><span class="label">እንደገና የሚላክበት ቀን</span><select class="input" id="retDue"><option>ሰኞ፣ ኅዳር 21 ማታ</option><option>ረቡዕ፣ ኅዳር 23 ማታ</option></select></label>
   <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
     <button class="btn btn-warn" id="retBtn" onclick="sendBack()" disabled style="opacity:.5"><span class="ms">undo</span>መልስ</button></div>
 </div>
-<!-- undo approval -->
 <div class="dialog" id="undoDlg" role="dialog" aria-modal="true">
   <div class="flex items-center justify-between"><h3>ጽድቁን ያንሱ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
   <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">ሪፖርቱ ወደ «ተመልሷል» ይመለሳል፤ አስተባባሪው አስተካክሎ እንደገና ይልካል። ምክንያቱ በታሪክ ውስጥ ይመዘገባል፤ ጽ/ቤቱም ያየዋል።</p>
@@ -126,68 +121,66 @@
     <button class="btn btn-warn" id="undoBtn" onclick="undoApproval()" disabled style="opacity:.5"><span class="ms">lock_open</span>ጽድቁን አንሳ</button></div>
 </div>
 
+<script src="data.js"></script>
 <script src="shell.js"></script>
 <script>
-/* Demo: ?id=yonas (default, first submission) · dawit-r (resubmitted, changes marked) · ruth (approved → undo approval) */
-const id = new URLSearchParams(location.search).get('id') || 'yonas';
-const R = {
-  yonas: { g: 'አ.አ.ዩ ጤና ሳይንስ ኮሌጅ', who: 'ዮናስ ታደሰ', week: 'ኅዳር 5 – 11, 2019 · ኅዳር 2ኛ ሳምንት', st: 'review', sent: 'ሰኞ፣ ኅዳር 14 · 9:20 ማታ' },
-  'dawit-r': { g: 'አዲስ አበባ ዩኒቨርሲቲ', who: 'ዳዊት ተክሌ', week: 'ጥቅምት 21 – 27, 2019 · ጥቅምት 4ኛ ሳምንት', st: 'resent', sent: 'ማክሰኞ፣ ኅዳር 1 · 8:05 ማታ' },
-  dawit: { g: 'አዲስ አበባ ዩኒቨርሲቲ', who: 'ዳዊት ተክሌ', week: 'ጥቅምት 28 – ኅዳር 4, 2019 · ኅዳር 1ኛ ሳምንት', st: 'review', sent: 'እሑድ፣ ኅዳር 6 · 2:10 ማታ' },
-  ermias: { g: 'ሪፍት ቫሊ ዩኒቨርሲቲ', who: 'ኤርሚያስ ደምሴ', week: 'ኅዳር 5 – 11, 2019 · ኅዳር 2ኛ ሳምንት', st: 'review', sent: 'እሑድ፣ ኅዳር 13 · 4:30 ከቀኑ' },
-  natnael: { g: 'አ.አ. ሳይንስና ቴክኖሎጂ ዩኒቨርሲቲ', who: 'ናትናኤል ኃይሉ', week: 'ኅዳር 5 – 11, 2019 · ኅዳር 2ኛ ሳምንት', st: 'resent', sent: 'ሐሙስ፣ ኅዳር 17 · 7:45 ማታ' },
-  samri: { g: 'አ.አ.ዩ ቴክኖሎጂ ኢንስቲትዩት', who: 'ሳምራዊት ገብሬ', week: 'ኅዳር 12 – 18, 2019 · ኅዳር 3ኛ ሳምንት', st: 'review', sent: 'ዓርብ፣ ኅዳር 18 · 2:10 ከቀኑ (ዛሬ)' },
-  ruth12: { g: 'ቅድስት ማርያም ዩኒቨርሲቲ', who: 'ሩት መኮንን', week: 'ኅዳር 12 – 18, 2019 · ኅዳር 3ኛ ሳምንት', st: 'review', sent: 'ዓርብ፣ ኅዳር 18 · 11:30 ጠዋት (ዛሬ)' },
-  ruth: { g: 'ቅድስት ማርያም ዩኒቨርሲቲ', who: 'ሩት መኮንን', week: 'ኅዳር 5 – 11, 2019 · ኅዳር 2ኛ ሳምንት', st: 'approved', sent: 'እሑድ፣ ኅዳር 13 · 6:40 ማታ' },
-}[id] || {};
-let st = R.st;
-const resent = st === 'resent';
-// one changed value in a resubmitted report: [new, old]
+const q = new URLSearchParams(location.search);
+const R = UNIT.byId(q.get('r') || q.get('id'));
+const W = R.week, S0 = W.start, gi = R.gi;
+let st = R.s.k;                                  // s v rs r a l m d n
+const events = R.events.slice();
+const resent = st === 'rs';
 const C = (v, old) => resent && old !== undefined ? { v, old } : v;
+const day = n => UNIT.dateW(S0 + n).replace('፣', ' ·');        // e.g. "ማክሰኞ · ኅዳር 8"
+const [am, af] = R.att;
+// split the week's programme attendance over the two programmes
+const p1 = [Math.round(am * .45), Math.round(af * .45)], p2 = [am - p1[0], af - p1[1]];
+const TOPICS = ['ምሥጢረ ሥጋዌ', 'ምሥጢረ ሥላሴ', 'ምሥጢረ ጥምቀት', 'ሕይወተ ቅዱሳን', 'ምሥጢረ ቁርባን'];
 
-/* ---- report content (same structure as the mobile form and the Excel sheet) ---- */
-const S = [
+/* ---- report content (same structure as the mobile form and the Excel sheet), dated inside its own week ---- */
+const S = R.s.hasReport ? [
   ['calendar_month', 'መርሐ ግብር እና ተሳትፎ', [
-    ['መደበኛ · ኅዳር 7', [['ባች', '1ኛ፣ 2ኛ ባች'], ['የትምህርት ርዕስ', 'ምሥጢረ ሥጋዌ'], ['ተሳትፎ', 'att:22:25'],
+    [`መደበኛ · ${day(3)}`, [['ባች', '1ኛ፣ 2ኛ ባች'], ['የትምህርት ርዕስ', TOPICS[gi % 5]], ['ተሳትፎ', `att:${p1[0]}:${p1[1]}`],
       ['የተመደቡት መምህር', 'መምህር ኃይለ ማርያም · ተገኝተዋል'], ['ሰዓት (የታቀደ / የተጀመረ / ያለቀ)', '2:00 / 2:10 / 4:00 ጠዋት'], ['የተሸፈነው ክፍል', 'ምዕ. 4፣ ገጽ 1 → ገጽ 9']]],
-    ['የአንድነት · ኅዳር 9', [['ባች', 'ሁሉም ባች'], ['የትምህርት ርዕስ', 'የቅዱስ ያሬድ ዜማ'], ['ተሳትፎ', resent ? { v: 'att:18:22', old: 'ጠቅላላ 40 (ወ/ሴ አልተለየም)' } : 'att:30:34'],
+    [`የአንድነት · ${day(5)}`, [['ባች', 'ሁሉም ባች'], ['የትምህርት ርዕስ', 'የቅዱስ ያሬድ ዜማ'],
+      ['ተሳትፎ', resent ? { v: `att:${p2[0]}:${p2[1]}`, old: `ጠቅላላ ${p2[0] + p2[1]} (ወ/ሴ አልተለየም)` } : `att:${p2[0]}:${p2[1]}`],
       ['የተመደቡት መምህር', '<span style="color:var(--warn);font-weight:600">መምህር ቴዎድሮስ · አልተገኙም</span>'],
       ['የሸፈነው', 'ሰንበት ት/ቤት · ዲያቆን ሳሙኤል'], ['ያልተገኙበት ምክንያት', C('ለአገልግሎት ከከተማ ውጪ ሄደዋል', '(አልተጻፈም)')],
-      ['ሰዓት', '10:00 / 10:15 / 12:00 ከቀኑ'], ['ምርመራ / አስተያየት', 'wide:ተሳትፎ ከባለፈው ሳምንት ጨምሯል፤ የመዝሙር ክፍሉ ተሳትፏል።']]],
+      ['ሰዓት', '10:00 / 10:15 / 12:00 ከቀኑ'], ['ምርመራ / አስተያየት', 'wide:የመዝሙር ክፍሉ ተሳትፏል።']]],
   ]],
-  ['menu_book', 'ተከታታይ ኮርሶች', [['መሠረተ ሃይማኖት · ኅዳር 8', [['ባች', '3ኛ ባች'], ['ተሳትፎ', 'att:12:15'], ['ክፍለ ጊዜ', '4 ከ 12'],
+  ['menu_book', 'ተከታታይ ኮርሶች', [[`መሠረተ ሃይማኖት · ${day(4)}`, [['ባች', '3ኛ ባች'], ['ተሳትፎ', 'att:12:15'], ['ክፍለ ጊዜ', '4 ከ 12'],
       ['መምህር', 'መምህር ዮሐንስ · ተገኝተዋል'], ['ሰዓት', '11:00 / 11:05 / 12:30 ከቀኑ'], ['የተሸፈነው ክፍል', 'ምዕ. 2፣ ገጽ 5 → ገጽ 14']]]]],
   ['translate', 'በሌሎች ቋንቋዎች ኮርሶች', null],
-  ['school', 'ሳምንታዊ ስልጠና', [['የአገልግሎት ሥነ ምግባር · ኅዳር 10', [['ሠልጣኞች', 'ሥራ አመራር'], ['ተሳትፎ', 'att:9:11'], ['ቀናት', '2 ቀን · በቀን 3 ሰዓት'],
+  ['school', 'ሳምንታዊ ስልጠና', [[`የአገልግሎት ሥነ ምግባር · ${day(6)}`, [['ሠልጣኞች', 'ሥራ አመራር'], ['ተሳትፎ', 'att:9:11'], ['ቀናት', '1 ቀን · 3 ሰዓት'],
       ['አሠልጣኝ', 'ዲያቆን ኤፍሬም (ማ/ቅ መምህር)'], ['ችግር', 'የአዳራሽ እጥረት'], ['መፍትሄ', 'የሰንበት ት/ቤት አዳራሽ ተፈቅዷል']]]]],
-  ['history_edu', 'አብነት እና ግዕዝ', [['የትምህርት ቡድን 1 · ኅዳር 6', [['ትምህርቶች', 'ግዕዝ ቋንቋ'], ['ተሳትፎ', 'att:6:4'], ['በሳምንት', '2 ቀን · በቀን 2 ሰዓት'], ['መምህር', 'መሪጌታ ገብረ ሥላሴ (የደብሩ)']]]]],
-  ['music_note', 'የመዝሙር ጥናት', [['ኅዳር 10 · የመዝሙር ክፍል', [['ተሳትፎ', 'att:8:12'], ['የተጠኑ መዝሙራት', 'wide:ይህንን ጉባኤ · አድርገህልኛልና · ነዓ ኀቤነ']]]]],
-  ['event_note', 'አጀንዳ እና ውሳኔዎች', [['ስብሰባ · ኅዳር 8', [['ሰዓት', '11:00 ከቀኑ – 12:00 ማታ'], ['ቦታ', 'ቅዱስ ሩፋኤል ቤ/ክ'], ['ተሳትፎ', 'att:4:2'], ['አስተባባሪው', 'ተገኝተዋል'],
+  ['history_edu', 'አብነት እና ግዕዝ', [[`የትምህርት ቡድን 1 · ${day(2)}`, [['ትምህርቶች', 'ግዕዝ ቋንቋ'], ['ተሳትፎ', 'att:6:4'], ['በሳምንት', '2 ቀን · በቀን 2 ሰዓት'], ['መምህር', 'መሪጌታ ገብረ ሥላሴ (የደብሩ)']]]]],
+  ['music_note', 'የመዝሙር ጥናት', [[`${day(6)} · የመዝሙር ክፍል`, [['ተሳትፎ', 'att:8:12'], ['የተጠኑ መዝሙራት', 'wide:ይህንን ጉባኤ · አድርገህልኛልና · ነዓ ኀቤነ']]]]],
+  ['event_note', 'አጀንዳ እና ውሳኔዎች', [[`ስብሰባ · ${day(4)}`, [['ሰዓት', '11:00 ከቀኑ – 12:00 ማታ'], ['ቦታ', 'ቅዱስ ሩፋኤል ቤ/ክ'], ['ተሳትፎ', 'att:4:2'], ['አስተባባሪው', 'ተገኝተዋል'],
       ['አጀንዳ 1 → ውሳኔ', 'wide:የልደት ልዩ መርሐ ግብር → ታኅሣሥ 28 ለማዘጋጀት ተወስኗል፤ መምህር ተመድቧል'],
       ['አጀንዳ 2 → ውሳኔ', 'wide:የአዲስ ገቢ ተማሪዎች አቀባበል → በሚቀጥለው ሳምንት ይጀመራል']]]]],
   ['help', 'ችግሮች እና መፍትሄዎች', [['ችግር 1', [['ያጋጠመ ችግር', 'wide:የፈተና ወቅት በመሆኑ ተሳትፎ ቀንሷል'], ['የተወሰደ መፍትሄ', 'wide:መርሐ ግብሩን ከፈተና በኋላ ወዳለው ሰዓት ማዛወር']]]]],
   ['add_circle', 'ተጨማሪ ተግባራት', null],
-];
+] : [];
 const fmt = v => {
   const one = x => typeof x === 'string' && x.startsWith('att:')
     ? (([m, f]) => `<span class="att"><b style="font-weight:600">${+m + +f}</b><em>ወ ${m} · ሴ ${f}</em></span>`)(x.slice(4).split(':'))
     : String(x).replace(/^wide:/, '');
-  if (v && typeof v === 'object') return `<span class="chg">${one(v.v)}</span><span class="old">ቀድሞ፡ <s>${v.old}</s></span>`;
-  return one(v);
+  return v && typeof v === 'object' ? `<span class="chg">${one(v.v)}</span><span class="old">ቀድሞ፡ <s>${v.old}</s></span>` : one(v);
 };
-const secId = i => 'sec' + i;
-document.getElementById('secs').innerHTML = S.map(([ic, t, entries], i) => `<section class="card sec" id="${secId(i)}">
+document.getElementById('secs').innerHTML = R.s.hasReport ? S.map(([ic, t, entries], i) => `<section class="card sec" id="sec${i}">
   <div class="sec-h"><span class="ic"><span class="ms">${ic}</span></span><h3>${t}</h3>
-    ${entries ? `<button class="btn btn-line btn-sm cbtn" data-c="${i}" ${st === 'approved' ? 'style="display:none"' : ''}><span class="ms">add_comment</span><span class="hide-sm">አስተያየት</span></button>` : ''}</div>
+    ${entries ? `<button class="btn btn-line btn-sm cbtn" data-c="${i}"><span class="ms">add_comment</span><span class="hide-sm">አስተያየት</span></button>` : ''}</div>
   ${entries ? entries.map(([et, kv], j) => `<div class="entry"><div class="entry-t"><span class="n">${j + 1}</span>${et}</div>
     <div class="kv">${kv.map(([k, v]) => `<div class="${String(v).startsWith('wide:') ? 'wide' : ''}"><small>${k}</small><b>${fmt(v)}</b></div>`).join('')}</div></div>`).join('')
     : `<div class="none-sec"><span class="ms" style="font-size:18px">event_busy</span>በዚህ ሳምንት አልነበረም</div>`}
-</section>`).join('');
+</section>`).join('')
+  : `<section class="card p-card text-center t2" style="padding:40px 20px"><span class="ms" style="font-size:40px;color:#B7C2D3">${R.s.ic}</span>
+     <p class="m-0 mt-2 text-[14px]">${R.s.k === 'm' ? 'ይህ ሪፖርት እስከ መጨረሻው ቀን አልገባም።' : 'አስተባባሪው ሪፖርቱን ገና አልላከም።'}</p></section>`;
 
-/* per-section comments → become the "flagged sections" of a return */
+/* per-section comments → the "flagged sections" of a return */
 const flagged = new Set();
 document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
-  const i = +b.dataset.c, sec = document.getElementById(secId(i));
+  const i = +b.dataset.c, sec = document.getElementById('sec' + i);
   if (sec.querySelector('.sec-cmt')) { sec.querySelector('textarea').focus(); return; }
   sec.classList.add('flag'); flagged.add(i);
   sec.querySelector('.sec-h').insertAdjacentHTML('afterend', `<div class="sec-cmt"><span class="ms" style="font-size:18px">chat</span>
@@ -200,49 +193,55 @@ document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
 
 /* ---- header ---- */
 document.getElementById('crumbG').textContent = R.g;
-document.getElementById('hWeek').textContent = R.week;
-document.getElementById('hG').textContent = R.g;
-document.getElementById('hWho').innerHTML = `<span class="ms" style="font-size:17px">person</span>${R.who} · አስተባባሪ <a href="tel:+251900000000" class="btn btn-soft btn-sm" style="height:28px;padding:0 10px;margin-left:6px"><span class="ms" style="font-size:16px">call</span>ደውል</a>`;
-document.getElementById('hSent').textContent = (resent ? 'እንደገና የተላከው፡ ' : 'የተላከው፡ ') + R.sent;
-const sum = [['2', 'መርሐ ግብሮች'], [resent ? '87' : '111', 'የመርሐ ግብር ተሳትፎ'], ['3', 'ትምህርት እና ስልጠና'], ['8/8', 'ክፍሎች']];
-document.getElementById('sum').innerHTML = sum.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+document.getElementById('hWeek').textContent = `${W.label}, 2019 · ${W.nth}`;
+const hg = document.getElementById('hG'); hg.textContent = R.g; hg.href = `gibi-gubae.html?g=${R.gid}`;
+document.getElementById('hWho').innerHTML = `<span class="ms" style="font-size:17px">person</span>${R.who} · አስተባባሪ${R.prev ? ` <span class="t2">(አሁን፡ ${R.prev})</span>` : ''}
+  <a href="tel:+251900000000" class="btn btn-soft btn-sm" style="height:28px;padding:0 10px;margin-left:6px"><span class="ms" style="font-size:16px">call</span>ደውል</a>`;
+document.getElementById('hSent').textContent = R.sent ? (resent ? 'እንደገና የተላከው፡ ' : 'የተላከው፡ ') + R.sent : '';
+if (R.s.hasReport) document.getElementById('sum').innerHTML = [['2', 'መርሐ ግብሮች'], [am + af, 'የመርሐ ግብር ተሳትፎ'], ['3', 'ትምህርት እና ስልጠና'], ['8/8', 'ክፍሎች']]
+  .map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+else document.getElementById('sum').remove();
 if (resent) document.getElementById('banner').innerHTML = `<div class="mt-3 rounded-[14px] p-3 text-[13px] leading-relaxed flex gap-2" style="background:var(--primary-tint);color:var(--primary)">
-  <span class="ms" style="font-size:19px">published_with_changes</span><span><b>2ኛ እትም።</b> ያለፈው አስተያየትዎ፡ «በመርሐ ግብር 2 የተሳታፊ ቁጥር በወ/ሴ ይለይ፤ መምህሩ ያልተገኙበትን ምክንያት ይጻፉ።» — የተቀየሩት በሰማያዊ ምልክት ተደርገዋል (2 ለውጦች)።</span></div>`;
+  <span class="ms" style="font-size:19px">published_with_changes</span><span><b>2ኛ እትም።</b> ያለፈው አስተያየትዎ፡ «${R.comment}» — የተቀየሩት በሰማያዊ ምልክት ተደርገዋል (2 ለውጦች)።</span></div>`;
 
-/* ---- automatic checks: help the leader see problems quickly ---- */
-const checks = resent
+/* ---- automatic checks ---- */
+const prev = UNIT.rep(gi, Math.min(R.wi + 1, UNIT.WEEKS.length - 1)), prevT = prev.att[0] + prev.att[1], diff = prevT ? Math.round((am + af - prevT) / prevT * 100) : 0;
+const checks = !R.s.hasReport ? [] : resent
   ? [['ok', 'check_circle', 'የጠየቁት የወ/ሴ ተሳትፎ ተለይቷል።'], ['ok', 'check_circle', 'መምህሩ ያልተገኙበት ምክንያት ተጽፏል።'], ['ok', 'check_circle', 'ሁሉም 8 ክፍሎች ተሞልተዋል።']]
-  : [['ok', 'check_circle', 'ሁሉም 8 ክፍሎች ተሞልተዋል (1 «አልነበረም»)።'], ['ok', 'check_circle', 'ቀኖቹ በሪፖርቱ ሳምንት ውስጥ ናቸው።'],
-     ['warn', 'info', 'በአንድ መርሐ ግብር መምህሩ አልተገኙም፤ ምክንያት እና ተተኪ ተጽፏል።'], ['warn', 'trending_down', 'የመርሐ ግብር ተሳትፎ ከባለፈው ሳምንት 12% ቀንሷል (126 → 111)።']];
-document.getElementById('checks').innerHTML = checks.map(([c, ic, t]) => `<div class="check"><span class="ms" style="color:${c === 'ok' ? 'var(--ok)' : 'var(--warn)'}">${ic}</span><span>${t}</span></div>`).join('');
+  : [['ok', 'check_circle', 'ሁሉም 8 ክፍሎች ተሞልተዋል (1 «አልነበረም»)።'], ['ok', 'check_circle', `ቀኖቹ በሪፖርቱ ሳምንት (${W.label}) ውስጥ ናቸው።`],
+     ['warn', 'info', 'በአንድ መርሐ ግብር መምህሩ አልተገኙም፤ ምክንያት እና ተተኪ ተጽፏል።'],
+     ...(prevT && Math.abs(diff) >= 5 ? [['warn', diff < 0 ? 'trending_down' : 'trending_up', `የመርሐ ግብር ተሳትፎ ከባለፈው ሳምንት ${Math.abs(diff)}% ${diff < 0 ? 'ቀንሷል' : 'ጨምሯል'} (${prevT} → ${am + af})።`]] : [])];
+document.getElementById('checks').innerHTML = checks.map(([c, ic, t]) => `<div class="check"><span class="ms" style="color:${c === 'ok' ? 'var(--primary)' : 'var(--warn)'}">${ic}</span><span>${t}</span></div>`).join('');
+if (!checks.length) document.getElementById('checkCard').remove();
 
-/* ---- history ---- */
-function renderTl() {
-  const T = resent
-    ? [['', 'send', 'ተልኳል', 'እሑድ፣ ጥቅምት 29'], ['warn', 'undo', 'ለማስተካከል ተመልሷል (እርስዎ)', 'ሰኞ፣ ጥቅምት 30'], ['', 'send', 'እንደገና ተልኳል', 'ማክሰኞ፣ ኅዳር 1'], ['', 'visibility', 'በግምገማ ላይ', 'አሁን']]
-    : [['', 'send', 'ተልኳል', R.sent], ['', 'visibility', 'በግምገማ ላይ', 'አሁን ከፍተውታል']];
-  if (st === 'approved') T.splice(1, 1, ['', 'visibility', 'ተገምግሟል', 'ሰኞ፣ ኅዳር 14'], ['ok', 'verified', 'ጸድቋል (እርስዎ)', id === 'ruth' ? 'ሰኞ፣ ኅዳር 14 · 10:15 ማታ' : 'አሁን']);
-  if (st === 'returned') T.push(['warn', 'undo', 'ለማስተካከል ተመልሷል (እርስዎ)', 'አሁን']);
-  if (st === 'reopened') T.push(['warn', 'lock_open', 'ጽድቁ ተነስቷል (እርስዎ)', 'አሁን · ምክንያቱ ተመዝግቧል']);
-  document.getElementById('tl').innerHTML = T.map(([c, ic, b, s]) => `<div class="tl-i ${c}"><span class="tl-d"><span class="ms">${ic}</span></span><div><b>${b}</b><small>${s}</small></div></div>`).join('');
-}
+/* ---- history: the report's own events; actions are appended ---- */
+const renderTl = () => document.getElementById('tl').innerHTML = (events.length ? events : [['', 'hourglass_empty', 'ገና አልተላከም', '']])
+  .map(([c, ic, b, s]) => `<div class="tl-i ${c}"><span class="tl-d"><span class="ms">${ic}</span></span><div><b>${b}</b><small>${s}</small></div></div>`).join('');
 
-/* ---- the decision card (changes with the status) ---- */
+/* ---- decision card ---- */
+let retComment = R.comment, retDue = R.due;
 function renderDecide() {
   const d = document.getElementById('decide'), mbar = document.getElementById('mbar');
-  const pill = { review: ['info', 'በግምገማ ላይ'], resent: ['info', 'እንደገና ተልኳል'], approved: ['ok', 'ጸድቋል'], returned: ['warn', 'ተመልሷል'], reopened: ['warn', 'ጽድቁ ተነስቷል'] }[st];
-  document.getElementById('hPill').outerHTML = `<span class="pill ${pill[0]}" id="hPill">${pill[1]}</span>`;
-  if (st === 'approved') {
+  const P = { s: ['info', 'ተልኳል'], v: ['info', 'በግምገማ ላይ'], rs: ['info', 'እንደገና ተልኳል'], a: ['ok', 'ጸድቋል'], l: ['ok', 'ጸድቋል'], r: ['warn', 'ተመልሷል'], m: ['err', 'አልገባም'], d: ['draft', 'ረቂቅ'], n: ['none', 'አልጀመረም'] }[st];
+  document.getElementById('hPill').outerHTML = `<span id="hPill" class="flex gap-1.5"><span class="pill ${P[0]}">${P[1]}</span>${R.s.late && (st === 'a' || st === 'l') ? '<span class="pill err">ዘግይቶ ገብቷል</span>' : ''}</span>`;
+  document.querySelectorAll('[data-c]').forEach(b => b.style.display = ['s', 'v', 'rs'].includes(st) ? '' : 'none');
+  mbar.innerHTML = '';
+  if (st === 'a' || st === 'l') {
     d.innerHTML = `<h4><span class="ms" style="color:var(--ok)">verified</span>ጸድቋል</h4>
-      <p class="m-0 t2 text-[13px] leading-relaxed">ይህ ሪፖርት ተቆልፏል፤ በማጠቃለያዎች ውስጥ ይቆጠራል። አስተባባሪው ስህተት እንዳለ በአካል ከገለጸልዎ ጽድቁን አንስተው እንዲያስተካክል መፍቀድ ይችላሉ።</p>
+      <p class="m-0 t2 text-[13px] leading-relaxed">ተቆልፏል፤ በማጠቃለያዎች ውስጥ ይቆጠራል። አስተባባሪው ስህተት እንዳለ በአካል ከገለጸልዎ ጽድቁን አንስተው እንዲያስተካክል መፍቀድ ይችላሉ።</p>
       <button class="btn btn-line w-full mt-3" onclick="openDialog('undoDlg')"><span class="ms">lock_open</span>ጽድቁን አንሳ</button>`;
-    mbar.innerHTML = `<button class="btn btn-line" onclick="openDialog('undoDlg')"><span class="ms">lock_open</span>ጽድቁን አንሳ</button>`;
     return;
   }
-  if (st === 'returned' || st === 'reopened') {
-    d.innerHTML = `<h4><span class="ms" style="color:#B26A00">undo</span>${st === 'returned' ? 'ለማስተካከል ተመልሷል' : 'ጽድቁ ተነስቷል'}</h4>
-      <p class="m-0 t2 text-[13px] leading-relaxed">${R.who} ማሳወቂያ ደርሷቸዋል። ሲያስተካክሉ እና እንደገና ሲልኩ እዚህ ይመጣል።</p>`;
-    mbar.innerHTML = ''; mbar.style.display = 'none';
+  if (st === 'r') {
+    d.innerHTML = `<h4><span class="ms" style="color:#B26A00">undo</span>ተመልሷል · አስተባባሪው እያስተካከለ ነው</h4>
+      <div class="rounded-[12px] p-3 text-[13px] leading-relaxed" style="background:#FFF8EC;border:1px solid var(--warn-line);color:#6B4300"><b>የእርስዎ አስተያየት፡</b> ${retComment || '—'}</div>
+      <p class="m-0 mt-2 t2 text-[12.5px]">እንደገና የሚላክበት፡ <b style="color:var(--text)">${retDue || 'ሰኞ፣ ኅዳር 21 ማታ'}</b> · ሲልኩት እዚህ ይመጣል።</p>
+      <button class="btn btn-line w-full mt-3" onclick="toast('ማስታወሻ ለ${R.who} ተልኳል')"><span class="ms">notifications</span>አስታውስ</button>`;
+    return;
+  }
+  if (!['s', 'v', 'rs'].includes(st)) {
+    d.innerHTML = `<h4><span class="ms">${R.s.ic}</span>${P[1]}</h4><p class="m-0 t2 text-[13px]">የሚገመገም ሪፖርት የለም።</p>
+      <button class="btn btn-line w-full mt-3" onclick="toast('ማስታወሻ ለ${R.who} ተልኳል')"><span class="ms">notifications</span>አስታውስ</button>`;
     return;
   }
   d.innerHTML = `<h4><span class="ms">gavel</span>ውሳኔ</h4>
@@ -253,7 +252,7 @@ function renderDecide() {
       <button class="btn btn-warn w-full" onclick="openReturn()"><span class="ms">undo</span>ለማስተካከል መልስ${flagged.size ? ` (${flagged.size})` : ''}</button>
     </div>
     ${flagged.size ? '<p class="m-0 mt-2 text-[12px] t2">አስተያየት ያለበት ሪፖርት ሊጸድቅ አይችልም፤ አስተያየቱን ካስወገዱ ማጽደቅ ይችላሉ።</p>' : ''}`;
-  mbar.innerHTML = `<button class="btn btn-warn" onclick="openReturn()"><span class="ms">undo</span>መልስ</button>
+  mbar.innerHTML = `<button class="btn btn-warn" onclick="openReturn()"><span class="ms">undo</span>መልስ${flagged.size ? ` (${flagged.size})` : ''}</button>
     <button class="btn btn-primary" onclick="openDialog('okDlg')" ${flagged.size ? 'disabled' : ''}><span class="ms">verified</span>አጽድቅ</button>`;
 }
 function openReturn() {
@@ -265,22 +264,24 @@ function openReturn() {
 const req = (txt, btn) => { const t = document.getElementById(txt), b = document.getElementById(btn);
   t.oninput = () => { const ok = t.value.trim().length > 3; b.disabled = !ok; b.style.opacity = ok ? '' : '.5'; }; };
 req('retTxt', 'retBtn'); req('undoTxt', 'undoBtn');
-function approve() { closeDialog(); st = 'approved'; flagged.clear(); renderAll(); toast(`ጸድቋል · ${R.who} ማሳወቂያ ደርሷቸዋል`); }
-function sendBack() { closeDialog(); st = 'returned'; renderAll(); toast(`ተመልሷል · ${R.who} ማሳወቂያ ደርሷቸዋል`); }
-function undoApproval() { closeDialog(); st = 'reopened'; renderAll(); toast('ጽድቁ ተነስቷል · ምክንያቱ በታሪክ ተመዝግቧል'); }
-function renderAll() {
-  renderDecide(); renderTl();
-  document.querySelectorAll('[data-c]').forEach(b => b.style.display = (st === 'review' || st === 'resent') ? '' : 'none');
-}
+const decided = () => JSON.parse(sessionStorage.getItem('adm-decided') || '[]');
+const markDecided = () => sessionStorage.setItem('adm-decided', JSON.stringify([...new Set([...decided(), R.id])]));
+function approve() { closeDialog(); st = 'a'; flagged.clear(); events.push(['ok', 'verified', 'ጸድቋል (እርስዎ)', 'አሁን']); markDecided(); renderAll(); toast(`ጸድቋል · ${R.who} ማሳወቂያ ደርሷቸዋል`); }
+function sendBack() { closeDialog(); st = 'r'; retComment = document.getElementById('retTxt').value.trim(); retDue = document.getElementById('retDue').value;
+  events.push(['warn', 'undo', 'ለማስተካከል ተመልሷል (እርስዎ)', 'አሁን']); markDecided(); renderAll(); toast(`ተመልሷል · ${R.who} ማሳወቂያ ደርሷቸዋል`); }
+function undoApproval() { closeDialog(); st = 'r'; retComment = 'ጽድቁ ተነስቷል፡ ' + document.getElementById('undoTxt').value.trim();
+  events.push(['warn', 'lock_open', 'ጽድቁ ተነስቷል (እርስዎ) · ተመልሷል', 'አሁን · ምክንያቱ ተመዝግቧል']); renderAll(); toast('ጽድቁ ተነስቷል · ሪፖርቱ ወደ «ተመልሷል» ተመልሷል'); }
 
-/* ---- next in the queue ---- */
-// the queue, oldest first; "next" walks through it
-const QUEUE = [['dawit-r', 'አዲስ አበባ ዩኒቨርሲቲ', 'ጥቅምት 21 – 27'], ['dawit', 'አዲስ አበባ ዩኒቨርሲቲ', 'ጥቅምት 28 – ኅዳር 4'], ['ermias', 'ሪፍት ቫሊ ዩኒቨርሲቲ', 'ኅዳር 5 – 11'],
-  ['yonas', 'አ.አ.ዩ ጤና ሳይንስ ኮሌጅ', 'ኅዳር 5 – 11'], ['natnael', 'አ.አ. ሳይንስና ቴክኖሎጂ ዩኒቨርሲቲ', 'ኅዳር 5 – 11'], ['ruth12', 'ቅድስት ማርያም ዩኒቨርሲቲ', 'ኅዳር 12 – 18'], ['samri', 'አ.አ.ዩ ቴክኖሎጂ ኢንስቲትዩት', 'ኅዳር 12 – 18']];
-const qi = QUEUE.findIndex(x => x[0] === id), NEXT = QUEUE[(qi + 1) % QUEUE.length], left = qi < 0 ? QUEUE.length : QUEUE.length - qi - 1;
-const nx = document.getElementById('next');
-nx.href = 'review.html?id=' + NEXT[0];
-nx.innerHTML = `<span class="ms" style="color:var(--primary)">skip_next</span><span class="min-w-0 flex-1"><span class="t2 text-[12px] block">ቀጣይ ሪፖርት${left ? ` (${left} ይቀራሉ)` : ''}</span><b class="text-[13.5px] block truncate">${NEXT[1]} · ${NEXT[2]}</b></span><span class="ms muted">chevron_right</span>`;
+/* ---- next undecided report in the queue ---- */
+function renderNext() {
+  const left = UNIT.waiting().filter(r => r.id !== R.id && !decided().includes(r.id));
+  const nx = document.getElementById('next');
+  if (!left.length) { nx.removeAttribute('href'); nx.innerHTML = `<span class="ms" style="color:var(--primary)">task_alt</span><b class="text-[13.5px]">ሁሉም ተገምግመዋል</b>`; return; }
+  nx.href = `review.html?r=${left[0].id}`;
+  nx.innerHTML = `<span class="ms" style="color:var(--primary)">skip_next</span><span class="min-w-0 flex-1"><span class="t2 text-[12px] block">ቀጣይ ሪፖርት (${left.length} ይቀራሉ)</span>
+    <b class="text-[13.5px] block truncate">${left[0].g} · ${left[0].week.label}</b></span><span class="ms muted">chevron_right</span>`;
+}
+function renderAll() { renderDecide(); renderTl(); renderNext(); }
 renderAll();
 </script>
 </body>

@@ -1,31 +1,86 @@
-// Demo data shared by the unit-leader pages: one ማስተባበሪያ with 10 Gibi Gubaes, one Astebabari each.
-// "Today" in the demo = ዓርብ፣ ኅዳር 18, 2019 (same as the mobile app).
-window.UNIT = {
-  name: 'ሳሊተምህረት ማስተባበሪያ', leader: 'መ/ር ተስፋዬ አበበ',
-  // weeks shown in tables, newest first: [key, label]
-  weeks: [['w12', 'ኅዳር 12 – 18'], ['w05', 'ኅዳር 5 – 11'], ['w28', 'ጥቅምት 28 – ኅዳር 4'], ['w21', 'ጥቅምት 21 – 27'], ['w14', 'ጥቅምት 14 – 20'], ['w07', 'ጥቅምት 7 – 13']],
-  // id, Gibi Gubae, Astebabari, account status, on-time %, last-week attendance [m, f],
-  // status per week (same order as weeks): d=draft(progress) s=sent v=under review r=returned rs=resent a=approved m=missing l=approved but late n=not started
-  gg: [
-    ['aau',    'አዲስ አበባ ዩኒቨርሲቲ',               'ዳዊት ተክሌ',     'active',  86,  [52, 59], ['d5', 'r', 'v', 'rs', 'l', 'a']],
-    ['aait',   'አ.አ.ዩ ቴክኖሎጂ ኢንስቲትዩት',          'ሳምራዊት ገብሬ',  'active',  100, [40, 33], ['s', 'a', 'a', 'a', 'a', 'a']],
-    ['health', 'አ.አ.ዩ ጤና ሳይንስ ኮሌጅ',             'ዮናስ ታደሰ',     'active',  93,  [52, 59], ['d3', 'v', 'a', 'a', 'a', 'l']],
-    ['kotebe', 'ኮተቤ ትምህርት ዩኒቨርሲቲ',              'ቤተልሔም አለሙ',  'active',  100, [31, 44], ['d6', 'a', 'a', 'a', 'a', 'a']],
-    ['astu',   'አ.አ. ሳይንስና ቴክኖሎጂ ዩኒቨርሲቲ',       'ናትናኤል ኃይሉ',  'active',  79,  [38, 27], ['d2', 'rs', 'a', 'l', 'a', 'l']],
-    ['smu',    'ቅድስት ማርያም ዩኒቨርሲቲ',               'ሩት መኮንን',     'active',  100, [29, 41], ['s', 'a', 'a', 'a', 'a', 'a']],
-    ['unity',  'ዩኒቲ ዩኒቨርሲቲ',                     'ሚካኤል አበራ',    'active',  57,  [0, 0],   ['n', 'm', 'l', 'a', 'm', 'l']],
-    ['admas',  'አድማስ ዩኒቨርሲቲ',                    'ሕይወት ወልዴ',    'active',  93,  [24, 30], ['d7', 'a', 'a', 'a', 'l', 'a']],
-    ['rift',   'ሪፍት ቫሊ ዩኒቨርሲቲ',                  'ኤርሚያስ ደምሴ',   'active',  86,  [33, 28], ['d1', 's', 'a', 'a', 'a', 'l']],
-    ['ecsu',   'ኢትዮጵያ ሲቪል ሰርቪስ ዩኒቨርሲቲ',          'ማርታ ሰለሞን',    'invited', 100, [62, 60], ['n', 'a', 'a', 'a', 'a', 'a']],
-  ],
-  // what each status code looks like everywhere
-  status: {
-    d: ['draft', 'በረቂቅ ላይ', 'edit_note'], n: ['none', 'አልጀመረም', 'radio_button_unchecked'], s: ['info', 'ተልኳል', 'send'],
+// Demo data for the unit-leader pages — ONE source, so every page shows the same numbers.
+// One ማስተባበሪያ, 10 Gibi Gubaes, one Astebabari each. "Today" = ዓርብ፣ ኅዳር 18, 2019 (same as the mobile app).
+// Ethiopian 2019 starts on a Friday; weeks run Saturday–Friday; the deadline is the Monday night after the week.
+window.UNIT = (() => {
+  const M = ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜ'];
+  const WD = ['ሰኞ', 'ማክሰኞ', 'ረቡዕ', 'ሐሙስ', 'ዓርብ', 'ቅዳሜ', 'እሑድ'];
+  const idx = (m, d) => (m - 1) * 30 + d;                           // day number in 2019
+  const at = i => ({ m: Math.floor((i - 1) / 30) + 1, d: (i - 1) % 30 + 1 });
+  const date = i => { const t = at(i); return `${M[t.m - 1]} ${t.d}`; };
+  const dayName = i => WD[(4 + i - 1) % 7];
+  const dateW = i => `${dayName(i)}፣ ${date(i)}`;
+  const TODAY = idx(3, 18);
+
+  // weeks, newest first: key, first day (Saturday)
+  const WEEKS = [['w12', idx(3, 12)], ['w05', idx(3, 5)], ['w28', idx(2, 28)], ['w21', idx(2, 21)], ['w14', idx(2, 14)], ['w07', idx(2, 7)], ['w30', idx(1, 30)]]
+    .map(([k, s]) => { const a = at(s), b = at(s + 6);
+      return { key: k, start: s, label: a.m === b.m ? `${M[a.m - 1]} ${a.d} – ${b.d}` : `${M[a.m - 1]} ${a.d} – ${M[b.m - 1]} ${b.d}`,
+               nth: `${M[b.m - 1]} ${Math.ceil(b.d / 7)}ኛ ሳምንት`, month: b.m, short: `${M[a.m - 1].slice(0, 2)} ${a.d}` }; });
+
+  // id, Gibi Gubae, Astebabari, account, last-week attendance [m, f], status per week (same order as WEEKS),
+  // previous Astebabari (if replaced) and since when.
+  // codes: d=draft(+sections filled) n=not started s=sent v=under review r=returned rs=resent a=approved l=approved, sent late m=missing
+  const GG = [
+    ['aau',    'አዲስ አበባ ዩኒቨርሲቲ',          'ዳዊት ተክሌ',    'active',  [52, 59], ['d5', 'r', 'v', 'rs', 'l', 'a', 'a']],
+    ['aait',   'አ.አ.ዩ ቴክኖሎጂ ኢንስቲትዩት',     'ሳምራዊት ገብሬ', 'active',  [40, 33], ['s', 'a', 'a', 'a', 'a', 'a', 'a']],
+    ['health', 'አ.አ.ዩ ጤና ሳይንስ ኮሌጅ',        'ዮናስ ታደሰ',    'active',  [52, 59], ['d3', 'v', 'a', 'a', 'a', 'l', 'a']],
+    ['kotebe', 'ኮተቤ ትምህርት ዩኒቨርሲቲ',         'ቤተልሔም አለሙ', 'active',  [31, 44], ['d6', 'a', 'a', 'a', 'a', 'a', 'a']],
+    ['astu',   'አ.አ. ሳይንስና ቴክኖሎጂ ዩኒቨርሲቲ',  'ናትናኤል ኃይሉ', 'active',  [38, 27], ['d2', 'rs', 'a', 'l', 'a', 'l', 'a']],
+    ['smu',    'ቅድስት ማርያም ዩኒቨርሲቲ',          'ሩት መኮንን',    'active',  [29, 41], ['s', 'a', 'a', 'a', 'a', 'a', 'a']],
+    ['unity',  'ዩኒቲ ዩኒቨርሲቲ',                'ሚካኤል አበራ',   'active',  [21, 17], ['n', 'm', 'l', 'a', 'm', 'l', 'l']],
+    ['admas',  'አድማስ ዩኒቨርሲቲ',               'ሕይወት ወልዴ',   'active',  [24, 30], ['d7', 'a', 'a', 'a', 'l', 'a', 'a']],
+    ['rift',   'ሪፍት ቫሊ ዩኒቨርሲቲ',             'ኤርሚያስ ደምሴ',  'active',  [33, 28], ['d1', 's', 'a', 'a', 'a', 'l', 'a']],
+    ['ecsu',   'ኢትዮጵያ ሲቪል ሰርቪስ ዩኒቨርሲቲ',     'ማርታ ሰለሞን',   'invited', [62, 60], ['n', 'a', 'a', 'a', 'a', 'a', 'a'], 'ሰላም ተስፋዬ', 'ኅዳር 16'],
+  ];
+  const STATUS = {
+    d: ['draft', 'ረቂቅ', 'edit_note'], n: ['none', 'አልጀመረም', 'radio_button_unchecked'], s: ['info', 'ተልኳል', 'send'],
     v: ['info', 'በግምገማ ላይ', 'visibility'], r: ['warn', 'ተመልሷል', 'undo'], rs: ['info', 'እንደገና ተልኳል', 'published_with_changes'],
-    a: ['ok', 'ጸድቋል', 'verified'], l: ['ok', 'ጸድቋል · ዘግይቶ', 'schedule'], m: ['err', 'አልገባም', 'error'],
-  },
-};
-// status code → {kind, label, icon, progress}
-UNIT.st = code => { const k = code.replace(/\d/g, ''), p = +code.replace(/\D/g, '') || 0; const [c, l, ic] = UNIT.status[k]; return { k, c, l, ic, p }; };
-// review link for reports waiting for a decision (demo ids used by review.html)
-UNIT.reviewId = (gid, wk) => ({ 'aau:w21': 'dawit-r', 'aau:w28': 'dawit', 'health:w05': 'yonas', 'astu:w05': 'natnael', 'rift:w05': 'ermias', 'smu:w05': 'ruth', 'aait:w12': 'samri', 'smu:w12': 'ruth12' })[gid + ':' + wk] || 'yonas';
+    a: ['ok', 'ጸድቋል', 'verified'], l: ['ok', 'ጸድቋል', 'verified'], m: ['err', 'አልገባም', 'error'],
+  };
+  const st = code => { const k = code.replace(/\d/g, ''), p = +code.replace(/\D/g, '') || 0, [c, l, ic] = STATUS[k];
+    return { k, c, l, ic, p, late: k === 'l', waiting: ['s', 'v', 'rs'].includes(k), done: k === 'a' || k === 'l', hasReport: !['d', 'n', 'm'].includes(k) }; };
+
+  const TIMES = ['3:40 ማታ', '2:10 ማታ', '9:20 ማታ', '6:05 ማታ', '7:45 ማታ', '6:40 ማታ', '8:30 ማታ', '4:30 ከቀኑ', '4:30 ከቀኑ', '5:15 ማታ'];
+  // exact days for the reports the mobile app also shows (keeps app and web in agreement)
+  const FIX = {
+    'aau.w05': { sent: idx(3, 13), back: idx(3, 17) }, 'aau.w28': { sent: idx(3, 6), open: idx(3, 8) },
+    'aau.w21': { sent: idx(2, 29), back: idx(2, 30), again: idx(3, 1) }, 'health.w05': { sent: idx(3, 14), open: idx(3, 15) },
+    'astu.w05': { sent: idx(3, 13), back: idx(3, 15), again: idx(3, 17) }, 'rift.w05': { sent: idx(3, 13) },
+    'aait.w12': { sent: TODAY, time: '2:10 ከቀኑ' }, 'smu.w12': { sent: TODAY, time: '11:30 ጠዋት' },
+  };
+  const COMMENT = 'በመርሐ ግብር 2 ላይ የተሳታፊ ቁጥር በወንድ እና ሴት ተለይቶ አልተጻፈም፤ እባክዎ ይለዩ። መምህሩ ያልተገኙበትን ምክንያት ይጻፉ።';
+
+  function att(gi, wi) {
+    const s = st(GG[gi][5][wi]); if (!s.hasReport) return [0, 0];
+    const [m, f] = GG[gi][4]; return wi === 1 ? [m, f] : [m + (wi * 3 + gi) % 7, f + (wi * 5 + gi) % 9];
+  }
+  // one weekly report with its own dates, numbers and history
+  function rep(gi, wi) {
+    const g = GG[gi], W = WEEKS[wi], s = st(g[5][wi]), id = `${g[0]}.${W.key}`, fx = FIX[id] || {};
+    const who = g[6] && wi > 0 ? g[6] : g[2];
+    const sentDay = fx.sent || (s.late ? W.start + 11 : W.start + 8), time = fx.time || TIMES[gi];
+    const ev = [];
+    if (s.hasReport) ev.push(['', 'send', 'ተልኳል', `${dateW(sentDay)} · ${time}${s.late ? ' · ዘግይቶ ገብቷል' : ''}`]);
+    if (s.k === 'r' || s.k === 'rs') ev.push(['warn', 'undo', 'ለማስተካከል ተመልሷል (እርስዎ)', dateW(fx.back || sentDay + 2)]);
+    if (s.k === 'rs') ev.push(['', 'published_with_changes', 'እንደገና ተልኳል', dateW(fx.again || sentDay + 4)]);
+    if (s.k === 'v') ev.push(['', 'visibility', 'ከፍተውታል · ውሳኔ ይጠበቃል', dateW(fx.open || sentDay + 2)]);
+    if (s.done) ev.push(['ok', 'verified', 'ጸድቋል (እርስዎ)', dateW(sentDay + (s.late ? 1 : 2))]);
+    if (s.k === 'm') ev.push(['err', 'error', 'አልገባም', `${dateW(W.start + 9)} ማታ የመጨረሻው ቀን አልፏል`]);
+    const lastDay = s.k === 'rs' ? (fx.again || sentDay + 4) : sentDay;
+    return { id, gi, wi, gid: g[0], g: g[1], who, prev: wi > 0 && g[6] ? g[2] : '', week: W, s, att: att(gi, wi),
+             sentDay: lastDay, sent: s.hasReport ? `${dateW(lastDay)} · ${time}` : '', events: ev,
+             comment: s.k === 'r' || s.k === 'rs' ? COMMENT : '', due: s.k === 'r' ? 'ሰኞ፣ ኅዳር 21 ማታ' : '' };
+  }
+  const ALIAS = { 'dawit-r': 'aau.w21', dawit: 'aau.w28', yonas: 'health.w05', natnael: 'astu.w05', ermias: 'rift.w05', samri: 'aait.w12', ruth12: 'smu.w12', ruth: 'smu.w05' };
+  const byId = id => { id = ALIAS[id] || id || 'health.w05'; const [gid, wk] = id.split('.');
+    return rep(GG.findIndex(g => g[0] === gid), WEEKS.findIndex(w => w.key === wk)); };
+  const all = () => GG.flatMap((g, gi) => WEEKS.map((w, wi) => rep(gi, wi)));
+  const waiting = () => all().filter(r => r.s.waiting).sort((a, b) => a.sentDay - b.sentDay);
+  const age = day => { const n = TODAY - day; return n <= 0 ? 'ዛሬ' : n === 1 ? 'ትናንት' : `ከ${n} ቀን በፊት`; };
+  const onTime = gi => { const sts = GG[gi][5].slice(1).map(st).filter(s => s.k !== 'd'); const ok = sts.filter(s => s.hasReport && !s.late).length;
+    return Math.round(ok / sts.length * 100); };
+  const link = r => r.s.hasReport ? `review.html?r=${r.id}` : null;
+
+  return { M, WEEKS, GG, st, rep, byId, all, waiting, age, onTime, link, att, date, dateW, dayName, idx, at, TODAY,
+           name: 'ሳሊተምህረት ማስተባበሪያ', leader: 'መ/ር ተስፋዬ አበበ' };
+})();

@@ -39,7 +39,7 @@
     <div class="layer flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="sum" id="sum"></div>
-        <button class="btn btn-primary" onclick="openAdd()"><span class="ms">person_add</span>አስተባባሪ ጨምር</button>
+        <button class="btn btn-primary" onclick="openAdd()"><span class="ms">swap_horiz</span>አስተባባሪ ቀይር</button>
       </div>
       <p class="m-0 t2 text-[13px] flex items-center gap-1.5"><span class="ms" style="font-size:17px">info</span>እያንዳንዱ ግቢ ጉባኤ አንድ አስተባባሪ አለው። አዲስ ግቢ ጉባኤ ለመጨመር ጽ/ቤቱን ያነጋግሩ።</p>
       <div class="cards" id="cards"></div>
@@ -51,15 +51,15 @@
 <!-- add Astebabari -->
 <div class="dialog" id="addDlg" role="dialog" aria-modal="true">
   <div id="addForm">
-    <div class="flex items-center justify-between"><h3>አዲስ አስተባባሪ</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+    <div class="flex items-center justify-between"><h3>አስተባባሪ ቀይር</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
     <div class="flex flex-col gap-3.5 mt-4">
-      <label><span class="label">ሙሉ ስም</span><input class="input" id="aName" placeholder="ለምሳሌ፡ ማርታ ሰለሞን"></label>
+      <label><span class="label">ግቢ ጉባኤ</span><select class="input" id="aGG"></select>
+        <span class="t2 text-[12px] mt-1.5 block" id="aGGnote"></span></label>
+      <label><span class="label">የአዲሱ አስተባባሪ ሙሉ ስም</span><input class="input" id="aName" placeholder="ለምሳሌ፡ ማርታ ሰለሞን"></label>
       <div class="grid sm:grid-cols-2 gap-3">
         <label><span class="label">ኢሜይል</span><input class="input" id="aMail" type="email" placeholder="name@example.com"></label>
         <label><span class="label">ስልክ</span><input class="input" id="aPhone" placeholder="09…"></label>
       </div>
-      <label><span class="label">ግቢ ጉባኤ</span><select class="input" id="aGG"></select>
-        <span class="t2 text-[12px] mt-1.5 block" id="aGGnote"></span></label>
     </div>
     <div class="steps">
       <div><b>1</b>ጊዜያዊ የይለፍ ቃል ወደ ኢሜይሉ ይላካል (ለ7 ቀን ያገለግላል)።</div>
@@ -67,10 +67,13 @@
       <div><b>3</b>በመጀመሪያ መግቢያ የራሱን የይለፍ ቃል ያዘጋጃል።</div>
     </div>
     <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
-      <button class="btn btn-primary" id="addBtn" onclick="createAccount()" disabled><span class="ms">send</span>መለያ ፍጠር እና ላክ</button></div>
+      <button class="btn btn-primary" id="addBtn" onclick="askConfirm()" disabled><span class="ms">send</span>መለያ ፍጠር እና ላክ</button></div>
+    <div id="confirmBox" class="hidden mt-4 rounded-[14px] p-3.5 text-[13.5px] leading-relaxed" style="background:#FFF8EC;border:1px solid var(--warn-line);color:#6B4300">
+      <b id="cfTxt"></b><div class="grid grid-cols-2 gap-2 mt-3"><button class="btn btn-line btn-sm" onclick="document.getElementById('confirmBox').classList.add('hidden')">ተመለስ</button>
+      <button class="btn btn-warn btn-sm" onclick="createAccount()"><span class="ms">check</span>አዎ፣ ቀይር</button></div></div>
   </div>
   <div id="addDone" class="hidden text-center">
-    <span class="mx-auto mt-2 w-14 h-14 rounded-full flex items-center justify-center" style="background:var(--ok-bg);color:var(--ok)"><span class="ms" style="font-size:30px">mark_email_read</span></span>
+    <span class="mx-auto mt-2 w-14 h-14 rounded-full flex items-center justify-center" style="background:var(--primary-tint);color:var(--primary)"><span class="ms" style="font-size:30px">mark_email_read</span></span>
     <h3 class="mt-3">መለያው ተፈጥሯል</h3>
     <p class="m-0 mt-1.5 t2 text-[13.5px] leading-relaxed" id="doneTxt"></p>
     <div class="pwbox mt-4 justify-center"><span id="tmpPw">K7M-29QX</span><button class="x" style="width:30px;height:30px" title="ቅዳ" onclick="toast('ተቀድቷል')"><span class="ms" style="font-size:16px">content_copy</span></button></div>
@@ -87,8 +90,8 @@
     <button class="btn" style="background:var(--err);color:#fff;opacity:.5" id="offBtn" disabled onclick="closeDialog();toast('መለያው ተቦዝኗል')"><span class="ms">person_off</span>አቦዝን</button></div>
 </div>
 
-<script src="shell.js"></script>
 <script src="data.js"></script>
+<script src="shell.js"></script>
 <script>
 const COLORS = { ok: 'var(--ok)', info: 'var(--info)', warn: '#E2A33B', err: 'var(--err)', draft: '#C3CAD4', none: '#E3E8EF' };
 const mail = who => ({ 'ዳዊት ተክሌ': 'dawit.tekle', 'ሳምራዊት ገብሬ': 'samrawit.g', 'ዮናስ ታደሰ': 'yonas.t', 'ቤተልሔም አለሙ': 'betty.alemu', 'ናትናኤል ኃይሉ': 'natnael.h',
@@ -96,31 +99,31 @@ const mail = who => ({ 'ዳዊት ተክሌ': 'dawit.tekle', 'ሳምራዊት �
 const LAST = ['ዛሬ', 'ዛሬ', 'ትናንት', 'ዛሬ', 'ዛሬ', 'ዛሬ', 'ከ9 ቀን በፊት', 'ትናንት', 'ከ2 ቀን በፊት', '—'];
 
 function render() {
-  const inv = UNIT.gg.filter(g => g[3] === 'invited').length;
+  const inv = UNIT.GG.filter(g => g[3] === 'invited').length;
   document.getElementById('sum').innerHTML = `<span class="pill soft" style="padding:7px 12px;font-size:13px">10 ግቢ ጉባኤያት</span>
-    <span class="pill ok" style="padding:7px 12px;font-size:13px"><span class="ms">check_circle</span>${10 - inv} ንቁ</span>
+    <span class="pill soft" style="padding:7px 12px;font-size:13px"><span class="ms">how_to_reg</span>${10 - inv} ንቁ</span>
     ${inv ? `<span class="pill warn" style="padding:7px 12px;font-size:13px"><span class="ms">hourglass_top</span>${inv} የመጀመሪያ መግቢያ የሚጠብቅ</span>` : ''}`;
-  document.getElementById('cards').innerHTML = UNIT.gg.map(([gid, g, who, acc, ot, , sts], i) => {
-    const invited = acc === 'invited';
+  document.getElementById('cards').innerHTML = UNIT.GG.map(([gid, g, who, acc, , sts, prev, since], i) => {
+    const invited = acc === 'invited', ot = UNIT.onTime(i);
     return `<section class="card pc ${invited ? 'invite' : ''}">
-      <div class="g"><span class="ms">school</span><span class="truncate flex-1">${g}</span>
+      <div class="g"><span class="ms">school</span><a class="truncate flex-1 no-underline" href="gibi-gubae.html?g=${gid}">${g}</a>
         <button class="x" style="width:32px;height:32px" data-menu="${i}" aria-label="ተጨማሪ"><span class="ms" style="font-size:19px">more_vert</span></button></div>
       <div class="menu" id="m${i}">
-        ${invited ? `<button onclick="toast('ጊዜያዊ የይለፍ ቃል እንደገና ተልኳል')"><span class="ms">forward_to_inbox</span>ጊዜያዊ የይለፍ ቃል እንደገና ላክ</button>`
+        ${invited ? `<button onclick="toast('ጊዜያዊ የይለፍ ቃል ለ${who} እንደገና ተልኳል')"><span class="ms">forward_to_inbox</span>ጊዜያዊ የይለፍ ቃል እንደገና ላክ</button>`
                   : `<button onclick="toast('የይለፍ ቃል ማዘጋጃ ሊንክ ለ${who} ተልኳል')"><span class="ms">lock_reset</span>የይለፍ ቃል ዳግም አስጀምር</button>`}
         <button onclick="toast('መረጃው ለማስተካከል ተከፍቷል')"><span class="ms">edit</span>መረጃ አስተካክል</button>
         <button onclick="openAdd('${gid}')"><span class="ms">swap_horiz</span>አስተባባሪውን ቀይር</button>
         <div class="divider my-1"></div>
         <button class="danger" onclick="openOff('${who}')"><span class="ms">person_off</span>መለያ አቦዝን</button>
       </div>
-      <div class="person"><span class="avatar" style="width:44px;height:44px"><span class="ms" style="font-size:26px">person</span></span>
+      <a class="person no-underline" href="gibi-gubae.html?g=${gid}"><span class="avatar" style="width:44px;height:44px"><span class="ms" style="font-size:26px">person</span></span>
         <div class="min-w-0"><b>${who}</b>${invited
-          ? '<span class="pill warn" style="margin-top:4px"><span class="ms">hourglass_top</span>የመጀመሪያ መግቢያ ይጠበቃል · 5 ቀን ቀርቷል</span>'
-          : `<span class="t2 text-[12px]">አስተባባሪ · መጨረሻ የገባው ${LAST[i]}</span>`}</div></div>
+          ? `<span class="t2 text-[12px] block">ከ${since} ጀምሮ · የቀድሞ፡ ${prev}</span><span class="pill warn" style="margin-top:4px"><span class="ms">hourglass_top</span>ገና አልገቡም · ጊዜያዊ የይለፍ ቃሉ 5 ቀን ቀርቶታል</span>`
+          : `<span class="t2 text-[12px]">አስተባባሪ · መጨረሻ የገባው ${LAST[i]}</span>`}</div></a>
       <div class="contact"><span><span class="ms">mail</span><span class="truncate">${mail(who)}</span></span><span><span class="ms">call</span>09${(11 + i * 7) % 89}${(234567 + i * 1111).toString().slice(0, 6)}</span></div>
       <div class="foot">
-        <div class="flex flex-col gap-1"><span class="t2 text-[11.5px]">ያለፉት 6 ሳምንታት</span>
-          <span class="mini">${sts.slice().reverse().map(c => { const s = UNIT.st(c); return `<i title="${s.l}" style="background:${COLORS[s.c]}"></i>`; }).join('')}</span></div>
+        <div class="flex flex-col gap-1"><span class="t2 text-[11.5px]">ያለፉት 6 ሳምንታት${invited ? ' (የቀድሞው)' : ''}</span>
+          <span class="mini">${sts.slice(1, 7).reverse().map(c => { const s = UNIT.st(c); return `<i title="${s.l}${s.late ? ' · ዘግይቶ ገብቷል' : ''}" style="background:${COLORS[s.c]}"></i>`; }).join('')}</span></div>
         <div class="ml-auto text-right"><span class="t2 text-[11.5px] block">በሰዓቱ</span><b style="color:${ot < 70 ? 'var(--err)' : 'var(--text)'}">${ot}%</b></div>
         <a class="btn btn-line btn-sm" href="tel:+251900000000" aria-label="ደውል"><span class="ms">call</span></a>
       </div></section>`;
@@ -136,15 +139,20 @@ render();
 function openAdd(gid) {
   document.getElementById('addForm').classList.remove('hidden'); document.getElementById('addDone').classList.add('hidden');
   document.querySelectorAll('#addForm input').forEach(i => i.value = '');
-  document.getElementById('aGG').innerHTML = UNIT.gg.map(g => `<option value="${g[0]}" ${g[0] === gid ? 'selected' : ''}>${g[1]} — አሁን፡ ${g[2]}</option>`).join('');
+  document.getElementById('confirmBox').classList.add('hidden');
+  document.getElementById('aGG').innerHTML = '<option value="">ግቢ ጉባኤ ይምረጡ…</option>' + UNIT.GG.map(g => `<option value="${g[0]}" ${g[0] === gid ? 'selected' : ''}>${g[1]} — አሁን፡ ${g[2]}</option>`).join('');
   noteGG(); check(); openDialog('addDlg');
 }
-const noteGG = () => { const g = UNIT.gg.find(x => x[0] === document.getElementById('aGG').value);
+const noteGG = () => { const g = UNIT.GG.find(x => x[0] === document.getElementById('aGG').value);
+  if (!g) { document.getElementById('aGGnote').textContent = ''; check(); return; }
   document.getElementById('aGGnote').innerHTML = `<span class="ms" style="font-size:15px;vertical-align:-3px;color:var(--warn)">swap_horiz</span> ${g[2]} ከዚህ ግቢ ጉባኤ ይነሳሉ፤ የቀድሞ ሪፖርቶች ከስማቸው ጋር ይቀመጣሉ።`; };
-document.getElementById('aGG').onchange = noteGG;
-const check = () => { const ok = document.getElementById('aName').value.trim().length > 2 && /\S+@\S+\.\S+/.test(document.getElementById('aMail').value);
+document.getElementById('aGG').onchange = () => { noteGG(); check(); };
+const check = () => { const ok = !!document.getElementById('aGG').value && document.getElementById('aName').value.trim().length > 2 && /\S+@\S+\.\S+/.test(document.getElementById('aMail').value);
   const b = document.getElementById('addBtn'); b.disabled = !ok; };
 ['aName', 'aMail'].forEach(id => document.getElementById(id).oninput = check);
+function askConfirm() { const g = UNIT.GG.find(x => x[0] === document.getElementById('aGG').value);
+  document.getElementById('cfTxt').textContent = `${g[2]} ከ${g[1]} ይነሳሉ፤ ${document.getElementById('aName').value.trim()} አዲሱ አስተባባሪ ይሆናሉ። ይቀጥሉ?`;
+  document.getElementById('confirmBox').classList.remove('hidden'); }
 function createAccount() {
   const name = document.getElementById('aName').value.trim(), mailv = document.getElementById('aMail').value.trim();
   document.getElementById('doneTxt').innerHTML = `ጊዜያዊ የይለፍ ቃል ወደ <b style="color:var(--text)">${mailv}</b> ተልኳል። <b style="color:var(--text)">${name}</b> በመጀመሪያ መግቢያ የራሱን የይለፍ ቃል ያዘጋጃል።`;

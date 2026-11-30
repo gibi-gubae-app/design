@@ -19,22 +19,28 @@
 </head>
 <body data-page="" data-title="ማሳወቂያዎች">
 <div class="main"><div class="content"><div class="glow"></div>
-  <div class="layer" style="max-width:760px">
+  <div class="layer flex flex-col gap-3" style="max-width:760px">
+    <div class="flex justify-end"><button class="btn btn-line btn-sm" id="readAll"><span class="ms">done_all</span>ሁሉንም እንደተነበቡ ምልክት አድርግ</button></div>
     <section class="card overflow-hidden" id="list"></section>
   </div></div></div>
+<script src="data.js"></script>
 <script src="shell.js"></script>
 <script>
 const N = [
-  ['ዛሬ', 'send', '', 'አዲስ ሪፖርት ደርሷል', 'ሳምራዊት ገብሬ የአ.አ.ዩ ቴክኖሎጂ ኢንስቲትዩትን የኅዳር 12 – 18 ሪፖርት ልካለች።', '2:10 ከቀኑ', 1, 'review.html?id=samri'],
-  ['ዛሬ', 'send', '', 'አዲስ ሪፖርት ደርሷል', 'ሩት መኮንን የቅድስት ማርያም ዩኒቨርሲቲን የኅዳር 12 – 18 ሪፖርት ልካለች።', '11:30 ጠዋት', 1, 'review.html?id=ruth12'],
-  ['ትናንት', 'published_with_changes', '', 'የተስተካከለ ሪፖርት ደርሷል', 'ናትናኤል ኃይሉ የኅዳር 5 – 11 ሪፖርትን አስተካክሎ እንደገና ልኳል።', 'ሐሙስ · 7:45 ማታ', 1, 'review.html?id=natnael'],
-  ['ቀደም ብሎ', 'error', 'err', 'ሪፖርት አልገባም', 'ዩኒቲ ዩኒቨርሲቲ (ሚካኤል አበራ) የኅዳር 5 – 11 ሪፖርት እስከ ሰኞ ማታ አልላከም።', 'ማክሰኞ፣ ኅዳር 15', 0, 'reports.html?f=late'],
-  ['ቀደም ብሎ', 'hourglass_bottom', 'warn', 'ውሳኔ የሚጠብቅ ሪፖርት ቆይቷል', 'የአዲስ አበባ ዩኒቨርሲቲ የጥቅምት 21 – 27 ሪፖርት ከ14 ቀን በላይ ውሳኔ ይጠብቃል።', 'ማክሰኞ፣ ኅዳር 15', 0, 'review.html?id=dawit-r'],
+  ['ዛሬ', 'send', '', 'አዲስ ሪፖርት ደርሷል', 'ሳምራዊት ገብሬ የአ.አ.ዩ ቴክኖሎጂ ኢንስቲትዩትን የኅዳር 12 – 18 ሪፖርት ልካለች።', '2:10 ከቀኑ', 1, 'review.html?r=aait.w12'],
+  ['ዛሬ', 'send', '', 'አዲስ ሪፖርት ደርሷል', 'ሩት መኮንን የቅድስት ማርያም ዩኒቨርሲቲን የኅዳር 12 – 18 ሪፖርት ልካለች።', '11:30 ጠዋት', 1, 'review.html?r=smu.w12'],
+  ['ትናንት', 'published_with_changes', '', 'የተስተካከለ ሪፖርት ደርሷል', 'ናትናኤል ኃይሉ የኅዳር 5 – 11 ሪፖርትን አስተካክሎ እንደገና ልኳል።', 'ሐሙስ · 7:45 ማታ', 1, 'review.html?r=astu.w05'],
+  ['ቀደም ብሎ', 'error', 'err', 'ሪፖርት አልገባም', 'ዩኒቲ ዩኒቨርሲቲ (ሚካኤል አበራ) የኅዳር 5 – 11 ሪፖርት እስከ ሰኞ ማታ አልላከም።', 'ማክሰኞ፣ ኅዳር 15', 0, 'reports.html?f=m&w=w05'],
+  ['ቀደም ብሎ', 'hourglass_bottom', 'warn', 'ውሳኔ የሚጠብቅ ሪፖርት ቆይቷል', 'የአዲስ አበባ ዩኒቨርሲቲ የጥቅምት 21 – 27 ሪፖርት ከ14 ቀን በላይ ውሳኔ ይጠብቃል።', 'ማክሰኞ፣ ኅዳር 15', 0, 'review.html?r=aau.w21'],
 ];
 let html = '', g = '';
 N.forEach(([grp, ic, c, t, p, when, un, href]) => { if (grp !== g) { html += `<div class="grp">${grp}</div>`; g = grp; }
   html += `<a class="n ${un ? 'unread' : ''}" href="${href}"><span class="ic ${c}"><span class="ms">${ic}</span></span><div class="min-w-0"><b>${t}</b><p>${p}</p><small>${when}</small></div></a>`; });
 document.getElementById('list').innerHTML = html;
+const markRead = () => { localStorage.setItem('adm-read', '1'); document.querySelectorAll('.n.unread').forEach(n => n.classList.remove('unread')); document.querySelector('.top .dot')?.remove(); };
+if (localStorage.getItem('adm-read') === '1') markRead();
+document.getElementById('readAll').onclick = () => { markRead(); toast('ሁሉም ተነበዋል'); };
+document.querySelectorAll('.n').forEach(n => n.addEventListener('click', () => n.classList.remove('unread')));
 </script>
 </body>
 </html>

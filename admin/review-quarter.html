@@ -12,11 +12,11 @@
 .cmp tr.chg td{background:#F7FAFE}
 .cmp .newv{color:var(--primary);font-weight:700}
 .cmp .why{font-size:12px;color:var(--text-2);display:block;margin-top:2px;white-space:normal}
-.delta{font-size:11.5px;font-weight:600;border-radius:99px;padding:1px 7px;background:var(--primary-tint);color:var(--primary);margin-left:6px}
 .txt{padding:14px 18px}
 .txt + .txt{border-top:1px solid var(--divider)}
 .txt small{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 .p-card{padding:16px}
+.tl-i{display:flex;gap:10px;font-size:12.5px;padding:5px 0}.tl-i .ms{font-size:16px;color:var(--primary)}
 @media (max-width: 1100px){ .wrap{grid-template-columns:minmax(0,1fr)} .panel{position:static} }
 </style>
 </head>
@@ -29,13 +29,12 @@
         <section class="glass" style="padding:18px 20px">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div><span class="t2 text-[12.5px] font-semibold" id="period"></span>
-              <h2 class="m-0 mt-1 text-[20px] font-bold">አዲስ አበባ ዩኒቨርሲቲ</h2>
-              <p class="m-0 mt-1 t2 text-[13px]">ዳዊት ተክሌ · አስተባባሪ</p></div>
+              <h2 class="m-0 mt-1 text-[20px] font-bold" id="gName"></h2>
+              <p class="m-0 mt-1 t2 text-[13px]" id="who"></p></div>
             <div class="flex flex-col items-end gap-2"><span id="pill"></span><span class="t2 text-[12px]" id="sent"></span></div>
           </div>
           <div class="mt-3 rounded-[14px] p-3 text-[13px] leading-relaxed flex gap-2" style="background:var(--primary-tint);color:var(--primary)">
-            <span class="ms" style="font-size:19px">auto_awesome</span>
-            <span>ቁጥሮቹ ከ12 የጸደቁ ሳምንታዊ ሪፖርቶች በራስ-ሰር ተሰልተዋል (1 ሳምንት አልገባም)። አስተባባሪው <b>3 ቁጥሮችን</b> አስተካክሏል፤ ዋናው ዋጋ እና ምክንያቱ ከታች ይታያል።</span></div>
+            <span class="ms" style="font-size:19px">auto_awesome</span><span id="basis"></span></div>
         </section>
 
         <section class="card overflow-hidden">
@@ -46,18 +45,13 @@
 
         <section class="card overflow-hidden">
           <div class="card-h"><span class="ms" style="color:var(--primary)">edit_note</span><h3>የአስተባባሪው ማብራሪያ</h3></div>
-          <div class="mt-1">
-            <div class="txt"><small>ዋና ዋና ስኬቶች</small>የአዲስ ገቢ ተማሪዎች አቀባበል በ6 መርሐ ግብሮች ተከናውኗል፤ የመዝሙር ክፍል ተጠናክሯል።</div>
-            <div class="txt"><small>ያጋጠሙ ችግሮች (ከሳምንታዊ ሪፖርቶች)</small>የአዳራሽ እጥረት (3 ሳምንት) · ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም (2) · የፈተና ወቅት ተሳትፎ ቀንሷል (2)</div>
-            <div class="txt"><small>የቀጣይ ሩብ ዓመት እቅድ</small>የአብነት ትምህርት ወደ ሳምንት 4 ቀን ማሳደግ፤ ለልደት ልዩ መርሐ ግብር ማዘጋጀት።</div>
-          </div>
+          <div class="mt-1" id="txt"></div>
         </section>
       </div>
 
       <aside class="panel">
         <section class="card p-card" id="decide"></section>
-        <section class="card p-card"><h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:var(--primary)">insights</span>ፈጣን እይታ</h4>
-          <div class="text-[13px] leading-relaxed t2">ጠቅላላ ተሳትፎ <b style="color:var(--text)">1,046</b> (ከቀደመው ሩብ ዓመት +74%) · 24 መርሐ ግብሮች · በሰዓቱ 11/12 ሳምንታት</div></section>
+        <section class="card p-card"><h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:var(--primary)">history</span>ታሪክ</h4><div id="tl"></div></section>
         <section class="card p-card flex items-center gap-2"><span class="t2 text-[13px] flex-1">አውርድ</span>
           <button class="btn btn-line btn-sm" onclick="toast('PDF እየተዘጋጀ ነው…')"><span class="ms">picture_as_pdf</span>PDF</button>
           <button class="btn btn-line btn-sm" onclick="toast('Excel እየተዘጋጀ ነው…')"><span class="ms">table_view</span>Excel</button></section>
@@ -66,7 +60,12 @@
   </div>
 </div>
 
-<div class="scrim" onclick="closeDialog()"></div>
+<div class="dialog" id="okDlg" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-between"><h3>የሩብ ዓመት ሪፖርቱን ያጽድቁ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+  <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">ከጸደቀ በኋላ አስተባባሪው መቀየር አይችልም፤ ቁጥሮቹም በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራሉ።</p>
+  <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
+    <button class="btn btn-primary" onclick="setSt('approved')"><span class="ms">verified</span>አጽድቅ</button></div>
+</div>
 <div class="dialog" id="retDlg" role="dialog" aria-modal="true">
   <div class="flex items-center justify-between"><h3>ለማስተካከል ይመልሱ</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
   <label class="block mt-4"><span class="label">አስተያየት <span style="color:var(--err)">*</span></span>
@@ -74,50 +73,80 @@
   <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
     <button class="btn btn-warn" id="retBtn" disabled style="opacity:.5" onclick="setSt('returned')"><span class="ms">undo</span>መልስ</button></div>
 </div>
+<div class="dialog" id="undoDlg" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-between"><h3>ጽድቁን ያንሱ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+  <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">ሪፖርቱ ወደ «ተመልሷል» ይመለሳል፤ አስተባባሪው አስተካክሎ እንደገና ይልካል። ምክንያቱ በታሪክ ውስጥ ይመዘገባል፤ ጽ/ቤቱም ያየዋል።</p>
+  <label class="block mt-4"><span class="label">ምክንያት <span style="color:var(--err)">*</span></span>
+    <textarea class="input" rows="3" id="undoTxt" placeholder="ለምሳሌ፡ አስተባባሪው የስልጠና ቁጥር ስህተት እንዳለ በአካል ገልጿል።"></textarea></label>
+  <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
+    <button class="btn btn-warn" id="undoBtn" disabled style="opacity:.5" onclick="setSt('reopened')"><span class="ms">lock_open</span>ጽድቁን አንሳ</button></div>
+</div>
 
+<script src="data.js"></script>
 <script src="shell.js"></script>
 <script>
-let st = new URLSearchParams(location.search).get('state') === 'approved' ? 'approved' : 'sent';
-const approvedDemo = st === 'approved';
-document.getElementById('period').textContent = approvedDemo ? '4ኛ ሩብ ዓመት · 2018 (ሰኔ – ጳጉሜ)' : '1ኛ ሩብ ዓመት · 2019 (መስከረም – ኅዳር) · ማሳያ፡ ታኅሣሥ 8';
-document.getElementById('sent').textContent = approvedDemo ? 'የተላከው፡ መስከረም 6, 2019' : 'የተላከው፡ ሐሙስ፣ ታኅሣሥ 8 · 4:10 ከቀኑ';
-// [section, measure, original, sent, reason]
-const D = [
-  ['መርሐ ግብር', 'መደበኛ / የአንድነት / ሌሎች', '13 / 8 / 3', '13 / 8 / 3'],
-  ['መርሐ ግብር', 'ተሳትፎ (ወ / ሴ)', '520 / 526', '520 / 526'],
-  ['መርሐ ግብር', 'መምህሩ ያልተገኙበት', '3', '3'],
-  ['ኮርሶች', 'ተከታታይ / በሌሎች ቋንቋዎች', '11 / 2', '11 / 2'],
-  ['ስልጠና', 'ስልጠናዎች', '6', '7', 'አንድ ስልጠና (ኅዳር 24) በሳምንታዊ ሪፖርቱ ውስጥ አልገባም ነበር።'],
-  ['ስልጠና', 'ሠልጣኞች', '214', '236', 'የኅዳር 24 ስልጠና 22 ሠልጣኞች።'],
-  ['አብነት', 'ተማሪዎች (በአማካይ)', '18', '18'],
-  ['የመዝሙር ጥናት', 'ጥናቶች / መዝሙራት', '9 / 21', '9 / 21'],
-  ['ስብሰባ', 'ስብሰባዎች / ውሳኔዎች', '10 / 27', '11 / 29', 'ያልገባው ሳምንት (ጥቅምት 7–13) ስብሰባ ተጨምሯል።'],
-];
-function rows() {
-  const only = document.getElementById('onlyChg').checked;
-  document.getElementById('rows').innerHTML = D.filter(r => !only || r[4]).map(([s, m, o, n, why]) => `<tr class="${why ? 'chg' : ''}">
+const q = new URLSearchParams(location.search);
+const approvedDemo = q.get('state') === 'approved';
+let st = approvedDemo ? 'approved' : 'sent';
+const g = UNIT.GG.find(x => x[0] === (q.get('g') || 'aau')) || UNIT.GG[0];
+document.getElementById('gName').textContent = g[1];
+document.getElementById('who').textContent = `${approvedDemo && g[6] ? g[6] : g[2]} · አስተባባሪ`;
+
+// [section, measure, original, sent, reason]  — each quarter has its own numbers
+const DATA = approvedDemo ? {
+  period: '4ኛ ሩብ ዓመት · 2018 (ሰኔ – ጳጉሜ)', sent: 'የተላከው፡ ቅዳሜ፣ መስከረም 2, 2019', att: '600',
+  basis: 'ቁጥሮቹ ከ14 የጸደቁ ሳምንታዊ ሪፖርቶች በራስ-ሰር ተሰልተዋል። አስተባባሪው <b>1 ቁጥር</b> አስተካክሏል፤ ዋናው ዋጋ እና ምክንያቱ ከታች ይታያል።',
+  rows: [['መርሐ ግብር', 'መደበኛ / የአንድነት / ሌሎች', '6 / 5 / 3', '6 / 5 / 3'], ['መርሐ ግብር', 'ተሳትፎ (ወ / ሴ)', '290 / 310', '290 / 310'], ['መርሐ ግብር', 'መምህሩ ያልተገኙበት', '1', '1'],
+    ['ኮርሶች', 'ተከታታይ / በሌሎች ቋንቋዎች', '4 / 1', '4 / 1'], ['ስልጠና', 'ስልጠናዎች', '5', '6', 'አንድ የክረምት ስልጠና (ነሐሴ 10) በሳምንታዊ ሪፖርት ውስጥ አልገባም ነበር።'],
+    ['ስልጠና', 'ሠልጣኞች', '160', '160'], ['አብነት', 'ተማሪዎች (በአማካይ)', '12', '12'], ['የመዝሙር ጥናት', 'ጥናቶች / መዝሙራት', '6 / 14', '6 / 14'], ['ስብሰባ', 'ስብሰባዎች / ውሳኔዎች', '7 / 15', '7 / 15']],
+  txt: [['ዋና ዋና ስኬቶች', 'የክረምት ኮርስ ለ40 ተማሪዎች ተሰጥቷል።'], ['ያጋጠሙ ችግሮች (ከሳምንታዊ ሪፖርቶች)', 'ክረምት በመሆኑ ብዙ ተማሪዎች ወደ ቤተሰብ ሄደዋል (6 ሳምንት)'],
+    ['የቀጣይ ሩብ ዓመት እቅድ', 'በ1ኛው ሩብ ዓመት አዲስ ገቢ ተማሪዎችን መቀበል።']],
+  tl: [['auto_awesome', 'በራስ-ሰር ተዘጋጅቷል', 'ዓርብ፣ መስከረም 1, 2019'], ['send', 'ተልኳል', 'ቅዳሜ፣ መስከረም 2'], ['verified', 'ጸድቋል (እርስዎ)', 'እሑድ፣ መስከረም 10']],
+} : {
+  period: '1ኛ ሩብ ዓመት · 2019 (መስከረም – ኅዳር) · ማሳያ፡ ታኅሣሥ 8', sent: 'የተላከው፡ ሐሙስ፣ ታኅሣሥ 8 · 4:10 ከቀኑ', att: '1,046',
+  basis: 'ቁጥሮቹ ከ12 የጸደቁ ሳምንታዊ ሪፖርቶች በራስ-ሰር ተሰልተዋል (1 ሳምንት አልገባም)። አስተባባሪው <b>3 ቁጥሮችን</b> አስተካክሏል፤ ዋናው ዋጋ እና ምክንያቱ ከታች ይታያል።',
+  rows: [['መርሐ ግብር', 'መደበኛ / የአንድነት / ሌሎች', '13 / 8 / 3', '13 / 8 / 3'], ['መርሐ ግብር', 'ተሳትፎ (ወ / ሴ)', '520 / 526', '520 / 526'], ['መርሐ ግብር', 'መምህሩ ያልተገኙበት', '3', '3'],
+    ['ኮርሶች', 'ተከታታይ / በሌሎች ቋንቋዎች', '11 / 2', '11 / 2'], ['ስልጠና', 'ስልጠናዎች', '6', '7', 'አንድ ስልጠና (ኅዳር 24) በሳምንታዊ ሪፖርቱ ውስጥ አልገባም ነበር።'],
+    ['ስልጠና', 'ሠልጣኞች', '214', '236', 'የኅዳር 24 ስልጠና 22 ሠልጣኞች።'], ['አብነት', 'ተማሪዎች (በአማካይ)', '18', '18'], ['የመዝሙር ጥናት', 'ጥናቶች / መዝሙራት', '9 / 21', '9 / 21'],
+    ['ስብሰባ', 'ስብሰባዎች / ውሳኔዎች', '10 / 27', '11 / 29', 'የተመለሰው ሳምንት (ኅዳር 5–11) ስብሰባ በሩብ ዓመቱ ሪፖርት ውስጥ ተጨምሯል።']],
+  txt: [['ዋና ዋና ስኬቶች', 'የአዲስ ገቢ ተማሪዎች አቀባበል በ6 መርሐ ግብሮች ተከናውኗል፤ የመዝሙር ክፍል ተጠናክሯል።'],
+    ['ያጋጠሙ ችግሮች (ከሳምንታዊ ሪፖርቶች)', 'የአዳራሽ እጥረት (3 ሳምንት) · ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም (2) · የፈተና ወቅት ተሳትፎ ቀንሷል (2)'],
+    ['የቀጣይ ሩብ ዓመት እቅድ', 'የአብነት ትምህርት ወደ ሳምንት 4 ቀን ማሳደግ፤ ለልደት ልዩ መርሐ ግብር ማዘጋጀት።']],
+  tl: [['auto_awesome', 'በራስ-ሰር ተዘጋጅቷል', 'ሐሙስ፣ ታኅሣሥ 1'], ['send', 'ተልኳል', 'ሐሙስ፣ ታኅሣሥ 8 · 4:10 ከቀኑ']],
+};
+document.getElementById('period').textContent = DATA.period;
+document.getElementById('sent').textContent = DATA.sent;
+document.getElementById('basis').innerHTML = DATA.basis;
+document.getElementById('txt').innerHTML = DATA.txt.map(([l, t]) => `<div class="txt"><small>${l}</small>${t}</div>`).join('');
+const rows = () => { const only = document.getElementById('onlyChg').checked;
+  document.getElementById('rows').innerHTML = DATA.rows.filter(r => !only || r[4]).map(([s, m, o, n, why]) => `<tr class="${why ? 'chg' : ''}">
     <td><b style="font-weight:600">${s}</b> <span class="t2">· ${m}</span>${why ? `<span class="why"><span class="ms" style="font-size:14px;vertical-align:-3px">chat</span> ${why}</span>` : ''}</td>
-    <td class="num t2">${o}</td><td class="num">${why ? `<span class="newv">${n}</span>` : n}</td></tr>`).join('');
-}
+    <td class="num t2">${o}</td><td class="num">${why ? `<span class="newv">${n}</span>` : n}</td></tr>`).join(''); };
 document.getElementById('onlyChg').onchange = rows; rows();
 
-function setSt(s) { st = s; closeDialog(); render(); toast(s === 'approved' ? 'ጸድቋል · ዳዊት ማሳወቂያ ደርሶታል' : 'ተመልሷል · ዳዊት ማሳወቂያ ደርሶታል'); }
+const tl = DATA.tl.slice();
+function setSt(s) {
+  closeDialog(); st = s;
+  tl.push(s === 'approved' ? ['verified', 'ጸድቋል (እርስዎ)', 'አሁን'] : s === 'returned' ? ['undo', 'ለማስተካከል ተመልሷል (እርስዎ)', 'አሁን'] : ['lock_open', 'ጽድቁ ተነስቷል (እርስዎ) · ተመልሷል', 'አሁን · ምክንያቱ ተመዝግቧል']);
+  render(); toast(s === 'approved' ? 'ጸድቋል · አስተባባሪው ማሳወቂያ ደርሶታል' : s === 'returned' ? 'ተመልሷል · አስተባባሪው ማሳወቂያ ደርሶታል' : 'ጽድቁ ተነስቷል · ሪፖርቱ ወደ «ተመልሷል» ተመልሷል');
+}
 function render() {
-  const P = { sent: ['info', 'ተልኳል'], approved: ['ok', 'ጸድቋል'], returned: ['warn', 'ተመልሷል'] }[st];
+  const P = { sent: ['info', 'ተልኳል'], approved: ['ok', 'ጸድቋል'], returned: ['warn', 'ተመልሷል'], reopened: ['warn', 'ተመልሷል'] }[st];
   document.getElementById('pill').outerHTML = `<span class="pill ${P[0]}" id="pill">${P[1]}</span>`;
+  document.getElementById('tl').innerHTML = tl.map(([ic, b, s]) => `<div class="tl-i"><span class="ms">${ic}</span><span><b style="font-weight:600">${b}</b> <span class="t2">· ${s}</span></span></div>`).join('');
   const d = document.getElementById('decide');
   d.innerHTML = st === 'sent' ? `<h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:var(--primary)">gavel</span>ውሳኔ</h4>
-      <p class="m-0 t2 text-[13px] leading-relaxed">የተቀየሩትን 3 ቁጥሮች እና ምክንያቶቻቸውን ይመልከቱ። ከጸደቀ በኋላ በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራል።</p>
-      <div class="flex flex-col gap-2 mt-3"><button class="btn btn-primary w-full" onclick="setSt('approved')"><span class="ms">verified</span>አጽድቅ</button>
+      <p class="m-0 t2 text-[13px] leading-relaxed">የተቀየሩትን ቁጥሮች እና ምክንያቶቻቸውን ይመልከቱ። ከጸደቀ በኋላ በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራል።</p>
+      <div class="flex flex-col gap-2 mt-3"><button class="btn btn-primary w-full" onclick="openDialog('okDlg')"><span class="ms">verified</span>አጽድቅ</button>
       <button class="btn btn-warn w-full" onclick="openDialog('retDlg')"><span class="ms">undo</span>ለማስተካከል መልስ</button></div>`
     : st === 'approved' ? `<h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:var(--ok)">verified</span>ጸድቋል</h4>
-      <p class="m-0 t2 text-[13px] leading-relaxed">ተቆልፏል፤ በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራል። ስህተት ካለ ጽድቁን አንስተው አስተባባሪው እንዲያስተካክል መፍቀድ ይችላሉ።</p>
-      <button class="btn btn-line w-full mt-3" onclick="toast('ጽድቁ ተነስቷል · ምክንያቱ ተመዝግቧል')"><span class="ms">lock_open</span>ጽድቁን አንሳ</button>`
+      <p class="m-0 t2 text-[13px] leading-relaxed">ተቆልፏል፤ በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራል። አስተባባሪው ስህተት እንዳለ በአካል ከገለጸልዎ ጽድቁን አንስተው እንዲያስተካክል መፍቀድ ይችላሉ።</p>
+      <button class="btn btn-line w-full mt-3" onclick="openDialog('undoDlg')"><span class="ms">lock_open</span>ጽድቁን አንሳ</button>`
     : `<h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:#B26A00">undo</span>ተመልሷል</h4>
-      <p class="m-0 t2 text-[13px] leading-relaxed">ዳዊት አስተካክሎ እንደገና ሲልክ እዚህ ይመጣል።</p>`;
+      <p class="m-0 t2 text-[13px] leading-relaxed">አስተባባሪው አስተካክሎ እንደገና ሲልክ እዚህ ይመጣል።</p>`;
 }
-const t = document.getElementById('retTxt'), b = document.getElementById('retBtn');
-t.oninput = () => { const ok = t.value.trim().length > 3; b.disabled = !ok; b.style.opacity = ok ? '' : '.5'; };
+[['retTxt', 'retBtn'], ['undoTxt', 'undoBtn']].forEach(([t, b]) => { const tt = document.getElementById(t), bb = document.getElementById(b);
+  tt.oninput = () => { const ok = tt.value.trim().length > 3; bb.disabled = !ok; bb.style.opacity = ok ? '' : '.5'; }; });
 render();
 </script>
 </body>

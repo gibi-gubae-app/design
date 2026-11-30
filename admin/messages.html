@@ -32,7 +32,8 @@
         <h3 class="m-0 text-[16px] font-semibold flex items-center gap-2"><span class="ms" style="color:var(--primary)">campaign</span>አዲስ መልእክት</h3>
         <div class="flex flex-col gap-3.5 mt-4">
           <div><span class="label">ለማን</span>
-            <div class="flex flex-wrap gap-2" id="to"><button class="chip on" data-to="all">ሁሉም አስተባባሪዎች (10)</button><button class="chip" data-to="late">ያልላኩ (8)</button><button class="chip" data-to="pick">ልምረጥ…</button></div></div>
+            <div class="flex flex-wrap gap-2" id="to"><button class="chip on" data-to="all">ሁሉም አስተባባሪዎች (10)</button><button class="chip" data-to="late">ያልላኩ (8)</button><button class="chip" data-to="pick">ልምረጥ…</button></div>
+            <div id="pick" class="hidden mt-2 grid sm:grid-cols-2 gap-1.5 p-2 rounded-[12px]" style="background:#F6F8FB;border:1px solid var(--border)"></div></div>
           <div><span class="label">ፈጣን ቅጾች</span>
             <div class="grid sm:grid-cols-2 gap-2">
               <button class="tpl" data-t="የሪፖርት ማስታወሻ|የዚህ ሳምንት ሪፖርት የመጨረሻ ቀን ሰኞ ማታ ነው። እባካችሁ በጊዜ ላኩ።"><b>የሪፖርት ማስታወሻ</b><span>የመጨረሻ ቀን ሰኞ ማታ…</span></button>
@@ -45,7 +46,7 @@
         <div class="mt-4"><span class="label">በስልካቸው እንዲህ ይታያል</span>
           <div class="phone-prev"><div class="n"><span class="ms" style="color:var(--primary)">campaign</span>
             <div class="min-w-0"><b class="text-[13.5px] block" id="pvT">ከማስተባበሪያው መልእክት</b><span class="t2 text-[12.5px] leading-relaxed block" id="pvB">መልእክትዎ እዚህ ይታያል…</span></div></div></div></div>
-        <button class="btn btn-primary w-full mt-4" id="send" disabled onclick="toast('መልእክቱ ለ10 አስተባባሪዎች ተልኳል')"><span class="ms">send</span>ላክ</button>
+        <button class="btn btn-primary w-full mt-4" id="send" disabled onclick="toast(`መልእክቱ ለ${count()} አስተባባሪዎች ተልኳል`)"><span class="ms">send</span>ላክ</button>
       </section>
 
       <!-- history -->
@@ -56,6 +57,7 @@
     </div>
   </div>
 </div>
+<script src="data.js"></script>
 <script src="shell.js"></script>
 <script>
 const H = [
@@ -67,10 +69,19 @@ document.getElementById('list').innerHTML = H.map(([ic, t, b, when, to, r, n]) =
   <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h4>${t}</h4><span class="t2 text-[12px] ml-auto">${when}</span></div><p>${b}</p>
   <div class="reads"><span class="ms" style="font-size:15px">group</span>${to}<span class="track"><i style="width:${r / n * 100}%"></i></span>${r}/${n} አንብበዋል</div></div></div>`).join('');
 const subj = document.getElementById('subj'), body = document.getElementById('body'), send = document.getElementById('send');
-const upd = () => { document.getElementById('pvT').textContent = subj.value || 'ከማስተባበሪያው መልእክት'; document.getElementById('pvB').textContent = body.value || 'መልእክትዎ እዚህ ይታያል…'; send.disabled = !(subj.value.trim() && body.value.trim()); };
+const upd = () => { document.getElementById('pvT').textContent = subj.value || 'ከማስተባበሪያው መልእክት'; document.getElementById('pvB').textContent = body.value || 'መልእክትዎ እዚህ ይታያል…'; send.disabled = !(subj.value.trim() && body.value.trim() && count()); send.innerHTML = `<span class="ms">send</span>ላክ${count() ? ` (${count()})` : ''}`; };
 subj.oninput = body.oninput = upd;
 document.querySelectorAll('.tpl').forEach(t => t.onclick = () => { const [a, b] = t.dataset.t.split('|'); subj.value = a; body.value = b; upd(); });
-document.getElementById('to').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; document.querySelectorAll('#to .chip').forEach(x => x.classList.toggle('on', x === c)); };
+// who receives it: all, those who have not sent this week, or a hand-picked list
+let to = 'all';
+const notSent = UNIT.GG.map((g, gi) => UNIT.rep(gi, 0)).filter(r => !r.s.hasReport).length;
+document.querySelector('[data-to="late"]').textContent = `ያልላኩ (${notSent})`;
+document.getElementById('pick').innerHTML = UNIT.GG.map(g => `<label class="flex items-center gap-2 text-[13px] cursor-pointer px-2 py-1.5 rounded-[8px] hover:bg-white"><input type="checkbox" value="${g[0]}">${g[2]} <span class="t2 truncate">· ${g[1]}</span></label>`).join('');
+const count = () => to === 'all' ? 10 : to === 'late' ? notSent : document.querySelectorAll('#pick input:checked').length;
+document.getElementById('to').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; to = c.dataset.to;
+  document.querySelectorAll('#to .chip').forEach(x => x.classList.toggle('on', x === c));
+  document.getElementById('pick').classList.toggle('hidden', to !== 'pick'); upd(); };
+document.getElementById('pick').onchange = upd;
 </script>
 </body>
 </html>
