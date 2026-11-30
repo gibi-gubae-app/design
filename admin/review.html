@@ -239,12 +239,12 @@ function renderDecide() {
     d.innerHTML = `<h4><span class="ms" style="color:#B26A00">undo</span>ተመልሷል · አስተባባሪው እያስተካከለ ነው</h4>
       <div class="rounded-[12px] p-3 text-[13px] leading-relaxed" style="background:#FFF8EC;border:1px solid var(--warn-line);color:#6B4300"><b>የእርስዎ አስተያየት፡</b> ${retComment || '—'}</div>
       <p class="m-0 mt-2 t2 text-[12.5px]">እንደገና የሚላክበት፡ <b style="color:var(--text)">${retDue || 'ሰኞ፣ ኅዳር 21 ማታ'}</b> · ሲልኩት እዚህ ይመጣል።</p>
-      <button class="btn btn-line w-full mt-3" onclick="toast('ማስታወሻ ለ${R.who} ተልኳል')"><span class="ms">notifications</span>አስታውስ</button>`;
+      <button class="btn btn-line w-full mt-3" onclick="remind(['${R.who}'], 'returned', '${W.label}')"><span class="ms">notifications</span>አስታውስ</button>`;
     return;
   }
   if (!['s', 'v', 'rs'].includes(st)) {
     d.innerHTML = `<h4><span class="ms">${R.s.ic}</span>${P[1]}</h4><p class="m-0 t2 text-[13px]">የሚገመገም ሪፖርት የለም።</p>
-      <button class="btn btn-line w-full mt-3" onclick="toast('ማስታወሻ ለ${R.who} ተልኳል')"><span class="ms">notifications</span>አስታውስ</button>`;
+      <button class="btn btn-line w-full mt-3" onclick="remind(['${R.who}'], '${R.s.k === 'm' ? 'missing' : 'start'}', '${W.label}')"><span class="ms">notifications</span>አስታውስ</button>`;
     return;
   }
   d.innerHTML = `<h4><span class="ms">gavel</span>ውሳኔ</h4>

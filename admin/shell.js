@@ -100,4 +100,31 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   window.openExport = () => openDialog('exportDlg');
+
+  // ---- reminder: always ask first (a reminder goes straight to people's phones) ----
+  // remind(['ስም', …], 'start' | 'missing' | 'returned', 'ኅዳር 12 – 18', 'optional note')
+  const rm = document.createElement('div');
+  rm.className = 'dialog'; rm.id = 'remindDlg'; rm.setAttribute('role', 'dialog');
+  document.body.append(rm);
+  const TEXT = {
+    start: w => `ሰላም! የ${w} ሪፖርት ገና አልተጀመረም። የመጨረሻው ቀን ሰኞ፣ ኅዳር 21 ማታ ነው፤ እባክዎ በጊዜ ይላኩ።`,
+    missing: w => `ሰላም! የ${w} ሪፖርት እስከ መጨረሻው ቀን አልደረሰም። እባክዎ በተቻለ ፍጥነት ይላኩ፤ ችግር ካለ ይደውሉልኝ።`,
+    returned: w => `ሰላም! የ${w} ሪፖርት ለማስተካከል ተመልሷል። እባክዎ አስተካክለው እስከ ሰኞ፣ ኅዳር 21 ማታ እንደገና ይላኩ።`,
+  };
+  window.remind = (names, kind = 'start', week = '', note = '') => {
+    if (!names.length) { toast('ማስታወሻ የሚላክለት የለም'); return; }
+    rm.innerHTML = `<div class="flex items-center justify-between"><h3>ማስታወሻ ይላክ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+      <p class="m-0 mt-2 t2 text-[13.5px]">ይህ መልእክት ወደ ስልካቸው (በማሳወቂያ እና በኢሜይል) ይላካል።</p>
+      <span class="label mt-4">ለማን · ${names.length}</span>
+      <div class="flex flex-wrap gap-1.5">${names.map(n => `<span class="pill soft"><span class="ms">person</span>${n}</span>`).join('')}</div>
+      ${note ? `<p class="m-0 mt-2 text-[12.5px] t2 flex items-center gap-1"><span class="ms" style="font-size:15px">info</span>${note}</p>` : ''}
+      <label class="block mt-4"><span class="label">መልእክቱ</span><textarea class="input" rows="3" id="rmTxt">${TEXT[kind](week)}</textarea></label>
+      <p class="m-0 mt-1 t2 text-[12px]">— መ/ር ተስፋዬ አበበ · ሳሊተምህረት ማስተባበሪያ</p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
+        <button class="btn btn-primary" id="rmGo"><span class="ms">send</span>ላክ (${names.length})</button></div>`;
+    rm.querySelector('#rmGo').onclick = () => { closeDialog(); toast(`ማስታወሻ ለ${names.join('፣ ')} ተልኳል`); };
+    const t = rm.querySelector('#rmTxt');
+    t.oninput = () => { rm.querySelector('#rmGo').disabled = !t.value.trim(); };
+    openDialog('remindDlg');
+  };
 })();

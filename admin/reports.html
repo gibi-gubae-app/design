@@ -116,7 +116,7 @@ document.getElementById('ggSel').onchange = e => { gsel = e.target.value; render
 if (search) { f = 'all'; document.getElementById('qTag').innerHTML = `<span class="qtag"><span class="ms" style="font-size:17px">search</span>«${search}»<a class="x" style="width:24px;height:24px" href="reports.html" aria-label="አጽዳ"><span class="ms" style="font-size:15px">close</span></a></span>`; }
 const inPer = r => per === 'all' || (per[0] === 'm' ? r.week.month === +per.slice(1) : r.week.key === per);
 const action = r => r.s.waiting ? `<a class="btn btn-soft btn-sm" href="review.html?r=${r.id}">ገምግም</a>`
-  : r.s.k === 'm' || r.s.k === 'n' || r.s.k === 'r' ? `<button class="btn btn-line btn-sm" onclick="toast('ማስታወሻ ለ${r.who} ተልኳል')"><span class="ms">notifications</span>አስታውስ</button>`
+  : r.s.k === 'm' || r.s.k === 'n' || r.s.k === 'r' ? `<button class="btn btn-line btn-sm" onclick="remind(['${r.who}'], '${r.s.k === 'm' ? 'missing' : r.s.k === 'r' ? 'returned' : 'start'}', '${r.week.label}')"><span class="ms">notifications</span>አስታውስ</button>`
   : r.s.k === 'd' ? '<span class="t2 text-[12.5px]">እየተሞላ ነው</span>'
   : `<a class="btn btn-line btn-sm" href="review.html?r=${r.id}">ይመልከቱ</a>`;
 function render() {
