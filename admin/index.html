@@ -55,7 +55,10 @@
           <div class="deadline"><span class="ms" style="color:var(--primary);font-size:26px">schedule</span>
             <div class="flex-1"><div class="t2 text-[12.5px]">የመጨረሻ ቀን</div><b class="text-[14.5px]">ሰኞ፣ ኅዳር 21 · ማታ</b></div>
             <div class="text-right"><div class="big">3</div><div class="t2 text-[12px]">ቀን ቀርቷል</div></div></div>
-          <button class="btn btn-primary w-full" type="button" id="remindBtn"></button>
+          <div class="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2">
+            <a class="btn btn-primary" id="weekBtn" href="reports.html?w=w12&f=all"></a>
+            <button class="btn btn-soft" type="button" id="remindBtn"></button>
+          </div>
         </div>
       </section>
 
@@ -113,7 +116,9 @@ document.getElementById('weekLegend').innerHTML = `<span><i style="background:va
 // reminders only go to people who can log in; a new Astebabari gets the temporary password again instead
 const canRemind = now.filter(r => r.s.k === 'n' && UNIT.GG[r.gi][3] === 'active'), newcomer = now.filter(r => r.s.k === 'n' && UNIT.GG[r.gi][3] === 'invited');
 const rb = document.getElementById('remindBtn');
-rb.innerHTML = `<span class="ms">notifications_active</span>ላልጀመሩ ማስታወሻ ላክ (${canRemind.length})`;
+rb.innerHTML = `<span class="ms">notifications_active</span>አስታውስ (${canRemind.length})`;
+rb.title = 'ላልጀመሩ ማስታወሻ ላክ';
+document.getElementById('weekBtn').innerHTML = `<span class="ms">description</span>የዚህ ሳምንት ሪፖርቶች (${sentN})`;
 rb.onclick = () => toast(`ማስታወሻ ለ${canRemind.map(r => r.who).join('፣ ')} ተልኳል` + (newcomer.length ? ` · ${newcomer[0].who} ገና አልገቡም` : ''));
 
 // ---- headline numbers ----

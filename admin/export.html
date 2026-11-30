@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ሪፖርት · ሳሊተምህረት ማስተባበሪያ</title>
+<link rel="stylesheet" href="admin.css">
+<style>
+body{background:#E9EDF3;padding:24px 16px 60px}
+.tools{max-width:794px;margin:0 auto 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools .note{flex:1;min-width:220px;font-size:13px;color:var(--text-2)}
+/* the A4 sheet */
+.sheet{max-width:794px;margin:0 auto;background:#fff;padding:44px 48px;box-shadow:0 10px 40px rgba(14,22,38,.15);border-radius:6px;color:#111827}
+.doc-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--primary);padding-bottom:14px}
+.doc-head img{width:58px;height:58px;border-radius:50%}
+.doc-head h1{margin:0;font-size:18px}.doc-head p{margin:2px 0 0;font-size:12.5px;color:#4B5563}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;font-size:12.5px;margin:14px 0 4px}
+.meta b{font-weight:600}
+h2{font-size:14px;margin:22px 0 8px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #CBD5E1;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#EEF2F8;font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.total td{font-weight:700;background:#F8FAFC}
+.basis{font-size:11.5px;color:#4B5563;margin-top:6px}
+.sign{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px;font-size:12px}
+.sign div{border-top:1px solid #94A3B8;padding-top:6px}
+.foot{margin-top:24px;font-size:10.5px;color:#6B7280;display:flex;justify-content:space-between}
+@media print{
+  body{background:#fff;padding:0} .tools{display:none} .sheet{box-shadow:none;border-radius:0;padding:0;max-width:none}
+  @page{size:A4;margin:16mm}
+}
+@media (max-width:600px){ .sheet{padding:24px 18px} .meta{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="tools">
+  <span class="note" id="note"></span>
+  <button class="btn btn-line" onclick="history.length > 1 ? history.back() : close()"><span class="ms">arrow_back</span>ተመለስ</button>
+  <button class="btn btn-line" id="xls"><span class="ms">table_view</span>Excel አውርድ</button>
+  <button class="btn btn-primary" onclick="print()"><span class="ms">print</span>አትም / PDF አስቀምጥ</button>
+</div>
+
+<article class="sheet">
+  <header class="doc-head"><img src="../assets/logo-round.png" alt="">
+    <div><h1 id="title"></h1><p>ማኅበረ ቅዱሳን · ግቢ ጉባኤያት አገልግሎት · ሳሊተምህረት ማስተባበሪያ</p></div></header>
+  <div class="meta" id="meta"></div>
+
+  <h2>1. ሪፖርቶች እና ተሳትፎ በግቢ ጉባኤ</h2>
+  <table><thead id="t1h"></thead><tbody id="t1"></tbody></table>
+  <p class="basis" id="basis"></p>
+
+  <h2>2. ድምር በክፍል</h2>
+  <table><thead><tr><th>ክፍል</th><th class="n">ብዛት</th><th class="n">ወንድ</th><th class="n">ሴት</th><th class="n">ድምር</th></tr></thead><tbody id="t2"></tbody></table>
+
+  <h2>3. በብዛት የተነሱ ችግሮች</h2>
+  <table><thead><tr><th style="width:40px">#</th><th>ችግር</th><th class="n">ስንት ሪፖርቶች</th></tr></thead><tbody id="t3"></tbody></table>
+
+  <div class="sign"><div>ያዘጋጀው፡ መ/ር ተስፋዬ አበበ<br>ፊርማ፡</div><div>ያረጋገጠው፡<br>ፊርማ፡</div><div>ቀን፡ ዓርብ፣ ኅዳር 18, 2019</div></div>
+  <div class="foot"><span>ከግቢ ጉባኤ ሳምንታዊ ሪፖርት ሥርዓት የወጣ</span><span id="gen"></span></div>
+</article>
+
+<script src="data.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const kind = q.get('k') || 'week', p = q.get('p') || UNIT.WEEKS[1].key, gsel = q.get('g') || 'all';
+// which weeks belong to the chosen period
+const weeks = UNIT.WEEKS.map((w, i) => [w, i]).filter(([w]) =>
+  kind === 'week' ? w.key === p : kind === 'month' ? w.month === +p.slice(1) : true).map(([, i]) => i);
+const label = kind === 'week' ? `${UNIT.WEEKS[weeks[0]].label}, 2019 (${UNIT.WEEKS[weeks[0]].nth})`
+  : kind === 'month' ? (p === 'm2' ? 'ጥቅምት 2019' : 'ኅዳር 2019 (እስካሁን)') : kind === 'quarter' ? '1ኛ ሩብ ዓመት 2019 (እስካሁን)' : '2019 ዓ.ም (እስካሁን)';
+const KIND = { week: 'ሳምንታዊ', month: 'ወርሃዊ', quarter: 'የሩብ ዓመት', year: 'ዓመታዊ' }[kind];
+const gis = UNIT.GG.map((g, i) => i).filter(i => gsel === 'all' || UNIT.GG[i][0] === gsel);
+document.getElementById('title').textContent = `${KIND} ሪፖርት · ${label}`;
+document.title = `${KIND} ሪፖርት · ${label}`;
+document.getElementById('meta').innerHTML = `<span>ማስተባበሪያ፡ <b>ሳሊተምህረት</b></span><span>ጊዜ፡ <b>${label}</b></span>
+  <span>ግቢ ጉባኤ፡ <b>${gsel === 'all' ? 'ሁሉም (10)' : UNIT.GG[gis[0]][1]}</b></span><span>የወጣበት፡ <b>ዓርብ፣ ኅዳር 18, 2019</b></span>`;
+
+// rows: per Gibi Gubae, approved reports only in the totals
+const single = weeks.length === 1;
+const rows = gis.map(i => { const rs = weeks.map(wi => UNIT.rep(i, wi)), ok = rs.filter(r => r.s.done);
+  const m = ok.reduce((a, r) => a + r.att[0], 0), f = ok.reduce((a, r) => a + r.att[1], 0);
+  return { g: UNIT.GG[i][1], who: UNIT.GG[i][2], status: single ? rs[0].s.l + (rs[0].s.late ? ' (ዘግይቶ)' : '') : `${ok.length} / ${rs.length} ጸድቋል`, m, f, ok: ok.length, n: rs.length }; });
+const T = rows.reduce((a, r) => ({ m: a.m + r.m, f: a.f + r.f, ok: a.ok + r.ok, n: a.n + r.n }), { m: 0, f: 0, ok: 0, n: 0 });
+document.getElementById('t1h').innerHTML = `<tr><th style="width:28px">#</th><th>ግቢ ጉባኤ</th><th>አስተባባሪ</th><th>${single ? 'ሁኔታ' : 'ሪፖርቶች'}</th><th class="n">ወንድ</th><th class="n">ሴት</th><th class="n">ድምር</th></tr>`;
+document.getElementById('t1').innerHTML = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.g}</td><td>${r.who}</td><td>${r.status}</td>
+  <td class="n">${r.m || '—'}</td><td class="n">${r.f || '—'}</td><td class="n">${r.m + r.f || '—'}</td></tr>`).join('') +
+  `<tr class="total"><td></td><td colspan="2">ድምር</td><td>${T.ok} / ${T.n} ጸድቋል</td><td class="n">${T.m}</td><td class="n">${T.f}</td><td class="n">${T.m + T.f}</td></tr>`;
+document.getElementById('basis').textContent = `የመርሐ ግብር ተሳትፎ · የጸደቁ ሪፖርቶች ብቻ ተቆጥረዋል (${T.ok} ከ${T.n})። ያልጸደቁ፣ የተመለሱ እና ያልገቡ ሪፖርቶች በድምሩ ውስጥ የሉም።`;
+const total = T.m + T.f;
+const SEC = [['መርሐ ግብሮች', 2, .55], ['ተከታታይ ኮርሶች', .45, .17], ['በሌሎች ቋንቋዎች ኮርሶች', .15, .05], ['ሳምንታዊ ስልጠና', .3, .1], ['አብነት እና ግዕዝ', .2, .03], ['የመዝሙር ጥናት', .5, .07], ['ስብሰባዎች', .95, .03]]
+  .map(([n, c, s]) => { const t = Math.round(total * s), mm = Math.round(t * .486); return [n, Math.round(T.ok * c), mm, t - mm, t]; });
+document.getElementById('t2').innerHTML = SEC.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="n">${v}</td>`).join('')}</tr>`).join('');
+const PROB = [['የአዳራሽ እጥረት', .22], ['የፈተና ወቅት ተሳትፎ ቀንሷል', .17], ['ተተኪ መምህር ማግኘት አስቸጋሪ ነው', .12], ['ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም', .1]]
+  .map(([pr, r]) => [pr, Math.max(1, Math.round(T.ok * r))]);
+document.getElementById('t3').innerHTML = PROB.map((r, i) => `<tr><td>${i + 1}</td><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join('');
+document.getElementById('gen').textContent = 'የወጣበት፡ ዓርብ፣ ኅዳር 18, 2019';
+
+// Excel: same content as a .csv file (opens in Excel; Amharic kept with BOM)
+function downloadCSV() {
+  const out = [[`${KIND} ሪፖርት`, label], ['ማስተባበሪያ', 'ሳሊተምህረት'], [],
+    ['#', 'ግቢ ጉባኤ', 'አስተባባሪ', single ? 'ሁኔታ' : 'ሪፖርቶች', 'ወንድ', 'ሴት', 'ድምር'],
+    ...rows.map((r, i) => [i + 1, r.g, r.who, r.status, r.m, r.f, r.m + r.f]), ['', 'ድምር', '', `${T.ok}/${T.n} ጸድቋል`, T.m, T.f, T.m + T.f], [],
+    ['ክፍል', 'ብዛት', 'ወንድ', 'ሴት', 'ድምር'], ...SEC, [], ['ችግር', 'ስንት ሪፖርቶች'], ...PROB];
+  const csv = '﻿' + out.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `ሳሊተምህረት-${KIND}-ሪፖርት-${label.split(' (')[0].replace(/[ ,–]+/g, '-')}.csv`; a.click();
+}
+document.getElementById('xls').onclick = downloadCSV;
+document.getElementById('note').innerHTML = q.get('csv') ? '<b style="color:var(--primary)">የExcel ፋይሉ ወርዷል።</b> ከታች ያለው ደግሞ የሚታተመው ገጽ ነው።'
+  : 'ይህ የሚታተመው ገጽ ነው። «አትም / PDF አስቀምጥ» ሲጫኑ «Save as PDF» መምረጥ ይችላሉ።';
+if (q.get('csv')) downloadCSV();
+</script>
+</body>
+</html>

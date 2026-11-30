@@ -58,22 +58,46 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDialog(); });
 
   // ---- one export dialog for every page (SRS: exports show period and scope) ----
+  // PDF → opens export.html (A4 page like the paper form, "print / save as PDF"); Excel → downloads a .csv that Excel opens.
   const ex = document.createElement('div');
   ex.className = 'dialog'; ex.id = 'exportDlg'; ex.setAttribute('role', 'dialog');
-  const weeks = window.UNIT ? UNIT.WEEKS.slice(1).map(w => `<option>${w.label}, 2019</option>`).join('') : '';
+  const U = window.UNIT;
+  const OPTS = U ? {
+    week: U.WEEKS.map(w => [w.key, w.label + ', 2019' + (w.key === U.WEEKS[0].key ? ' (በሂደት ላይ)' : '')]),
+    month: [['m2', 'ጥቅምት 2019'], ['m3', 'ኅዳር 2019 (እስካሁን)']],
+    quarter: [['q1', '1ኛ ሩብ ዓመት 2019 (መስከረም – ኅዳር, እስካሁን)']],
+    year: [['y2019', '2019 ዓ.ም (እስካሁን)']],
+  } : {};
   ex.innerHTML = `<div class="flex items-center justify-between"><h3>ሪፖርት አውጣ</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
-    <p class="m-0 mt-1 t2 text-[13px]">የጸደቁ ሪፖርቶች ብቻ በይፋዊ ድምሩ ውስጥ ይካተታሉ። ፋይሉ ጊዜውን እና ማስተባበሪያውን ያሳያል።</p>
+    <p class="m-0 mt-1 t2 text-[13px] leading-relaxed">ለማተም፣ ለጽ/ቤት ለመላክ ወይም ለማስቀመጥ የሚሆን ፋይል። የጸደቁ ሪፖርቶች ብቻ በድምሩ ይቆጠራሉ።</p>
     <div class="flex flex-col gap-4 mt-4">
-      <div><span class="label">ጊዜ</span><div class="flex flex-wrap gap-2" data-pick><button class="chip on">ሳምንት</button><button class="chip">ወር</button><button class="chip">ሩብ ዓመት</button><button class="chip">ዓመት</button></div></div>
-      <div><span class="label">የትኛው</span><select class="input">${weeks}</select></div>
-      <div><span class="label">ግቢ ጉባኤ</span><select class="input"><option>ሁሉም (10)</option>${window.UNIT ? UNIT.GG.map(g => `<option>${g[1]}</option>`).join('') : ''}</select></div>
-      <div><span class="label">ቅርጸት</span><div class="grid grid-cols-2 gap-2" data-pick>
-        <button class="btn btn-line on"><span class="ms">picture_as_pdf</span>PDF</button><button class="btn btn-line"><span class="ms">table_view</span>Excel</button></div></div>
+      <div><span class="label">ጊዜ</span><div class="flex flex-wrap gap-2" id="exKind"><button class="chip on" data-k="week">ሳምንት</button><button class="chip" data-k="month">ወር</button><button class="chip" data-k="quarter">ሩብ ዓመት</button><button class="chip" data-k="year">ዓመት</button></div></div>
+      <div><span class="label">የትኛው</span><select class="input" id="exPer"></select></div>
+      <div><span class="label">ግቢ ጉባኤ</span><select class="input" id="exG"><option value="all">ሁሉም (10)</option>${U ? U.GG.map(g => `<option value="${g[0]}">${g[1]}</option>`).join('') : ''}</select></div>
+      <div><span class="label">ቅርጸት</span><div class="grid grid-cols-2 gap-2" id="exFmt">
+        <button class="btn btn-line on" data-f="pdf" style="border-color:var(--primary);color:var(--primary);height:auto;padding:10px;flex-direction:column;gap:2px"><span class="ms">picture_as_pdf</span>PDF<small class="t2" style="font-weight:400;font-size:11.5px">ለማተም / ለመላክ</small></button>
+        <button class="btn btn-line" data-f="xls" style="height:auto;padding:10px;flex-direction:column;gap:2px"><span class="ms">table_view</span>Excel<small class="t2" style="font-weight:400;font-size:11.5px">ቁጥሮቹን ለመስራት</small></button></div></div>
     </div>
-    <button class="btn btn-primary w-full mt-5" onclick="closeDialog();toast('ፋይሉ እየተዘጋጀ ነው…')"><span class="ms">download</span>አውርድ</button>`;
+    <button class="btn btn-primary w-full mt-5" id="exGo"><span class="ms">download</span>አውጣ</button>`;
   document.body.append(ex);
-  ex.querySelectorAll('[data-pick]').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (!b) return;
-    g.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); if (x.classList.contains('btn')) { x.style.borderColor = x === b ? 'var(--primary)' : ''; x.style.color = x === b ? 'var(--primary)' : ''; } }); });
-  ex.querySelector('.btn-line.on').style.cssText = 'border-color:var(--primary);color:var(--primary)';
+  let exKind = 'week', exFmt = 'pdf';
+  const fillPer = () => { ex.querySelector('#exPer').innerHTML = (OPTS[exKind] || []).map(([v, l], i) => `<option value="${v}" ${exKind === 'week' && i === 1 ? 'selected' : ''}>${l}</option>`).join(''); };
+  ex.querySelector('#exKind').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; exKind = b.dataset.k;
+    ex.querySelectorAll('#exKind .chip').forEach(x => x.classList.toggle('on', x === b)); fillPer(); };
+  ex.querySelector('#exFmt').onclick = e => { const b = e.target.closest('button'); if (!b) return; exFmt = b.dataset.f;
+    ex.querySelectorAll('#exFmt button').forEach(x => { const on = x === b; x.style.borderColor = on ? 'var(--primary)' : ''; x.style.color = on ? 'var(--primary)' : ''; }); };
+  fillPer();
+  ex.querySelector('#exGo').onclick = () => {
+    const url = `export.html?k=${exKind}&p=${ex.querySelector('#exPer').value}&g=${ex.querySelector('#exG').value}`;
+    closeDialog();
+    if (exFmt === 'pdf') window.open(url, '_blank');
+    else window.open(url + '&csv=1', '_blank');
+  };
+  // CSV with BOM so Excel shows Amharic correctly
+  window.downloadCSV = (name, rows) => {
+    const csv = '\ufeff' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
   window.openExport = () => openDialog('exportDlg');
 })();

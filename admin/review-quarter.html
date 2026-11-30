@@ -17,6 +17,7 @@
 .txt small{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 .p-card{padding:16px}
 .tl-i{display:flex;gap:10px;font-size:12.5px;padding:5px 0}.tl-i .ms{font-size:16px;color:var(--primary)}
+@media print{ .side,.top,.panel,.glow,.toast{display:none!important} .main{margin:0} .wrap{display:block} body{background:#fff} .card,.glass{box-shadow:none} @page{size:A4;margin:14mm} }
 @media (max-width: 1100px){ .wrap{grid-template-columns:minmax(0,1fr)} .panel{position:static} }
 </style>
 </head>
@@ -53,8 +54,8 @@
         <section class="card p-card" id="decide"></section>
         <section class="card p-card"><h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:var(--primary)">history</span>ታሪክ</h4><div id="tl"></div></section>
         <section class="card p-card flex items-center gap-2"><span class="t2 text-[13px] flex-1">አውርድ</span>
-          <button class="btn btn-line btn-sm" onclick="toast('PDF እየተዘጋጀ ነው…')"><span class="ms">picture_as_pdf</span>PDF</button>
-          <button class="btn btn-line btn-sm" onclick="toast('Excel እየተዘጋጀ ነው…')"><span class="ms">table_view</span>Excel</button></section>
+          <button class="btn btn-line btn-sm" onclick="print()"><span class="ms">picture_as_pdf</span>PDF</button>
+          <button class="btn btn-line btn-sm" onclick="downloadCSV('የሩብ-ዓመት-ሪፖርት-'+g[0]+'.csv', [[DATA.period, g[1]], [], ['ክፍል', 'መለኪያ', 'ዋናው (ራስ-ሰር)', 'የተላከው', 'ምክንያት'], ...DATA.rows.map(r => [r[0], r[1], r[2], r[3], r[4] || ''])])"><span class="ms">table_view</span>Excel</button></section>
       </aside>
     </div>
   </div>

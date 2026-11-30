@@ -57,6 +57,9 @@
   .mobile-bar .btn{flex:1;max-width:320px} .mobile-bar{justify-content:flex-end} .content{padding-bottom:96px} .decide-btns{display:none!important} }
 @media (max-width: 900px){ .mobile-bar{left:0} }
 @media (min-width: 901px) and (max-width: 1100px){ .mobile-bar:not(:empty){left:var(--side)} }
+/* PDF = print only the report, without menus and the decision panel */
+@media print{ .side,.top,.panel,.mobile-bar,.cbtn,.glow,.toast{display:none!important} .main{margin:0} .content{padding:0;max-width:none} .wrap{display:block}
+  .card,.glass{box-shadow:none;break-inside:avoid} body{background:#fff} @page{size:A4;margin:14mm} }
 @media (max-width: 560px){ .sum{grid-template-columns:repeat(2,minmax(0,1fr))} .mobile-bar .btn{max-width:none} }
 </style>
 </head>
@@ -85,8 +88,8 @@
         <section class="card p-card"><h4><span class="ms">history</span>ታሪክ</h4><div class="tl" id="tl"></div></section>
         <section class="card p-card flex items-center gap-2">
           <span class="t2 text-[13px] flex-1">ሪፖርቱን አውርድ</span>
-          <button class="btn btn-line btn-sm" onclick="toast('PDF እየተዘጋጀ ነው…')"><span class="ms">picture_as_pdf</span>PDF</button>
-          <button class="btn btn-line btn-sm" onclick="toast('Excel እየተዘጋጀ ነው…')"><span class="ms">table_view</span>Excel</button>
+          <button class="btn btn-line btn-sm" onclick="print()"><span class="ms">picture_as_pdf</span>PDF</button>
+          <button class="btn btn-line btn-sm" onclick="reportCSV()"><span class="ms">table_view</span>Excel</button>
         </section>
         <a class="card p-card no-underline flex items-center gap-3" id="next"></a>
       </aside>
@@ -282,6 +285,12 @@ function renderNext() {
     <b class="text-[13.5px] block truncate">${left[0].g} · ${left[0].week.label}</b></span><span class="ms muted">chevron_right</span>`;
 }
 function renderAll() { renderDecide(); renderTl(); renderNext(); }
+function reportCSV() {
+  const rows = [['ሳምንታዊ ሪፖርት', R.g], ['አስተባባሪ', R.who], ['ሳምንት', `${W.label}, 2019`], ['ሁኔታ', R.s.l], [], ['ክፍል', 'ተግባር', 'መለኪያ', 'ዋጋ']];
+  S.forEach(([, t, entries]) => (entries || [[ 'በዚህ ሳምንት አልነበረም', [] ]]).forEach(([et, kv]) =>
+    (kv.length ? kv : [['', '']]).forEach(([k, v]) => rows.push([t, et, k, typeof v === 'object' && v ? v.v : String(v).replace(/^wide:/, '').replace(/^att:(\d+):(\d+)$/, 'ወ $1 · ሴ $2').replace(/<[^>]+>/g, '')]))));
+  downloadCSV(`${R.g}-${W.label.replace(/[ –]+/g, '-')}.csv`, rows);
+}
 renderAll();
 </script>
 </body>
