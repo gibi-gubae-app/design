@@ -63,7 +63,7 @@
 
 <div class="dialog" id="okDlg" role="dialog" aria-modal="true">
   <div class="flex items-center justify-between"><h3>የሩብ ዓመት ሪፖርቱን ያጽድቁ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
-  <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">ከጸደቀ በኋላ አስተባባሪው መቀየር አይችልም፤ ቁጥሮቹም በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራሉ።</p>
+  <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">ከጸደቀ በኋላ አስተባባሪው መቀየር አይችልም (እርስዎ ጽድቁን ካላነሱ በስተቀር)፤ ቁጥሮቹም በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራሉ።</p>
   <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
     <button class="btn btn-primary" onclick="setSt('approved')"><span class="ms">verified</span>አጽድቅ</button></div>
 </div>
@@ -71,6 +71,7 @@
   <div class="flex items-center justify-between"><h3>ለማስተካከል ይመልሱ</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
   <label class="block mt-4"><span class="label">አስተያየት <span style="color:var(--err)">*</span></span>
     <textarea class="input" rows="3" id="retTxt" placeholder="ለምሳሌ፡ የስልጠና ቁጥሩ ለምን እንደተቀየረ ያብራሩ።"></textarea></label>
+  <label class="block mt-3"><span class="label">እንደገና የሚላክበት ቀን</span><select class="input"><option>ረቡዕ፣ ታኅሣሥ 14</option><option>ሐሙስ፣ ታኅሣሥ 15</option><option>ሰኞ፣ ታኅሣሥ 19</option></select></label>
   <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
     <button class="btn btn-warn" id="retBtn" disabled style="opacity:.5" onclick="setSt('returned')"><span class="ms">undo</span>መልስ</button></div>
 </div>
@@ -105,7 +106,7 @@ const DATA = approvedDemo ? {
   tl: [['auto_awesome', 'በራስ-ሰር ተዘጋጅቷል', 'ዓርብ፣ መስከረም 1, 2019'], ['send', 'ተልኳል', 'ቅዳሜ፣ መስከረም 2'], ['verified', 'ጸድቋል (እርስዎ)', 'እሑድ፣ መስከረም 10']],
 } : {
   period: '1ኛ ሩብ ዓመት · 2019 (መስከረም – ኅዳር) · ማሳያ፡ ታኅሣሥ 8', sent: 'የተላከው፡ ሐሙስ፣ ታኅሣሥ 8 · 4:10 ከቀኑ', att: '1,046',
-  basis: 'ቁጥሮቹ ከ12 የጸደቁ ሳምንታዊ ሪፖርቶች በራስ-ሰር ተሰልተዋል (1 ሳምንት አልገባም)። አስተባባሪው <b>3 ቁጥሮችን</b> አስተካክሏል፤ ዋናው ዋጋ እና ምክንያቱ ከታች ይታያል።',
+  basis: 'ቁጥሮቹ ከ13ቱ የጸደቁ ሳምንታዊ ሪፖርቶች በራስ-ሰር ተሰልተዋል። አስተባባሪው <b>3 ቁጥሮችን</b> አስተካክሏል፤ ዋናው ዋጋ እና ምክንያቱ ከታች ይታያል።',
   rows: [['መርሐ ግብር', 'መደበኛ / የአንድነት / ሌሎች', '13 / 8 / 3', '13 / 8 / 3'], ['መርሐ ግብር', 'ተሳትፎ (ወ / ሴ)', '520 / 526', '520 / 526'], ['መርሐ ግብር', 'መምህሩ ያልተገኙበት', '3', '3'],
     ['ኮርሶች', 'ተከታታይ / በሌሎች ቋንቋዎች', '11 / 2', '11 / 2'], ['ስልጠና', 'ስልጠናዎች', '6', '7', 'አንድ ስልጠና (ኅዳር 24) በሳምንታዊ ሪፖርቱ ውስጥ አልገባም ነበር።'],
     ['ስልጠና', 'ሠልጣኞች', '214', '236', 'የኅዳር 24 ስልጠና 22 ሠልጣኞች።'], ['አብነት', 'ተማሪዎች (በአማካይ)', '18', '18'], ['የመዝሙር ጥናት', 'ጥናቶች / መዝሙራት', '9 / 21', '9 / 21'],

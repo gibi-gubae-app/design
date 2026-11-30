@@ -41,12 +41,12 @@
             </div></div>
           <label><span class="label">ርዕስ</span><input class="input" id="subj" placeholder="ለምሳሌ፡ የአስተባባሪዎች ስልጠና"></label>
           <label><span class="label">መልእክት</span><textarea class="input" id="body" rows="5" placeholder="መልእክትዎን ይጻፉ…"></textarea></label>
-          <label class="flex items-center gap-2 text-[13px] t2 cursor-pointer"><input type="checkbox" checked>በኢሜይልም ላክ</label>
+          <label class="flex items-center gap-2 text-[13px] t2 cursor-pointer"><input type="checkbox" id="mailToo" checked>በኢሜይልም ላክ</label>
         </div>
         <div class="mt-4"><span class="label">በስልካቸው እንዲህ ይታያል</span>
           <div class="phone-prev"><div class="n"><span class="ms" style="color:var(--primary)">campaign</span>
             <div class="min-w-0"><b class="text-[13.5px] block" id="pvT">ከማስተባበሪያው መልእክት</b><span class="t2 text-[12.5px] leading-relaxed block" id="pvB">መልእክትዎ እዚህ ይታያል…</span></div></div></div></div>
-        <button class="btn btn-primary w-full mt-4" id="send" disabled onclick="toast(`መልእክቱ ለ${count()} አስተባባሪዎች ተልኳል`)"><span class="ms">send</span>ላክ</button>
+        <button class="btn btn-primary w-full mt-4" id="send" disabled onclick="ask('መልእክቱ ይላክ?', `«${subj.value}» ለ<b>${count()}</b> አስተባባሪዎች በማሳወቂያ${document.querySelector('#mailToo') && document.querySelector('#mailToo').checked ? ' እና በኢሜይል' : ''} ይላካል።`, `ላክ (${count()})`, () => toast(`መልእክቱ ለ${count()} አስተባባሪዎች ተልኳል`))"><span class="ms">send</span>ላክ</button>
       </section>
 
       <!-- history -->

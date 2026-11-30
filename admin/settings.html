@@ -33,7 +33,7 @@
       <div class="row"><span class="ic"><span class="ms">mail</span></span><div class="flex-1"><b>ዕለታዊ ማጠቃለያ በኢሜይል</b><small>ውሳኔ የሚጠብቁ እና ያልገቡ ሪፖርቶች · በየቀኑ 2:00 ጠዋት</small></div><button class="switch on" aria-label="ዕለታዊ ማጠቃለያ"></button></div>
       <div class="row"><span class="ic"><span class="ms">notifications</span></span><div class="flex-1"><b>አዲስ ሪፖርት ሲደርስ</b><small>በድረ-ገጹ ማሳወቂያ</small></div><button class="switch on" aria-label="አዲስ ሪፖርት"></button></div>
       <div class="row"><span class="ic"><span class="ms">alarm</span></span><div class="flex-1"><b>ሰኞ ማታ ያልገቡ ሪፖርቶች</b><small>ለአስተባባሪው እና ለእርስዎ ማሳወቂያ</small></div><button class="switch on" aria-label="ያልገቡ"></button></div>
-      <div class="row"><span class="ic"><span class="ms">lock_reset</span></span><div class="flex-1"><b>የይለፍ ቃል ቀይር</b></div><button class="btn btn-line btn-sm" onclick="toast('የይለፍ ቃል መቀየሪያ ሊንክ ተልኳል')">ቀይር</button></div>
+      <div class="row"><span class="ic"><span class="ms">lock_reset</span></span><div class="flex-1"><b>የይለፍ ቃል ቀይር</b></div><button class="btn btn-line btn-sm" onclick="ask('የይለፍ ቃል ይቀየር?', 'የይለፍ ቃል መቀየሪያ ሊንክ ወደ <b>tesfaye.a@example.com</b> ይላካል።', 'ሊንክ ላክ', () => toast('የይለፍ ቃል መቀየሪያ ሊንክ ተልኳል'), 'lock_reset')">ቀይር</button></div>
     </section>
     <p class="m-0 t2 text-[12.5px]">የሪፖርት መጨረሻ ቀን (ሰኞ ማታ) እና የማስታወሻ ሰዓቶች የሚወሰኑት በጽ/ቤቱ ነው።</p>
   </div></div></div>

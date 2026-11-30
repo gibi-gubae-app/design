@@ -17,7 +17,7 @@ An internet connection is needed (fonts and styles load online).
 | # | Screen | File |
 |---|---|---|
 | 0a–0c | Onboarding (welcome, language, notifications) | `onboarding.html?step=0..2` |
-| 0d–0f | Login, forgot password, first login (set own password) | `login.html`, `?state=forgot`, `?state=first` |
+| 0d–0g | Login, forgot password, first time: email + 6-digit code, then own password | `login.html`, `?state=forgot`, `?state=activate`, `?state=new` |
 | 1 | Home | `home.html` |
 | 2 | Reports (history, filters) | `reports.html`, `?state=new` |
 | 3 | This week's report (sections list) | `weekly-report.html`, `?state=complete`, `?state=returned` |
@@ -27,7 +27,7 @@ An internet connection is needed (fonts and styles load online).
 | 15 | Notifications | `notifications.html` |
 | 16 | Profile (read-only, set by admin) | `profile.html` |
 | 17 | Report detail (approved, under review, returned) | `report-detail.html?state=…` |
-| 18 | Quarterly report (summary so far, auto-made, approved) | `period-report.html?state=live\|ready\|approved` |
+| 18 | Quarterly report (summary so far, auto-made, sent, under review, returned, approved) | `period-report.html?state=live\|ready\|sent\|review\|returned\|approved` |
 | 19 | Yearly report | `period-report.html?type=year&state=…` |
 
 The report sections follow the official weekly report form (Excel):
@@ -41,14 +41,14 @@ Same colours and components as the mobile app. Open `admin/index.html`.
 
 | # | Page | File |
 |---|---|---|
-| A0 | Login and forgot password (leaders and Tsefet Bet) | `admin/login.html` |
+| A0 | Login, forgot password, first-time activation with email + 6-digit code | `admin/login.html` |
 | A1 | Dashboard: this week, reports waiting for a decision, missing reports, trend | `admin/index.html` |
 | A2 | Review a weekly report: approve, return with comments per section, undo approval (reason required) | `admin/review.html?r=<gibi-gubae>.<week>` |
 | A3 | All reports: list (waiting first) with filters, matrix (Gibi Gubae × week), quarterly | `admin/reports.html` |
 | A4 | Review a quarterly report: original vs sent, reason for each change | `admin/review-quarter.html` |
 | A5 | Summaries: month / quarter / year, approved reports only, per Gibi Gubae | `admin/summaries.html` |
 | A6 | One Gibi Gubae: Astebabari, on-time rate, all reports, attendance | `admin/gibi-gubae.html?g=…` |
-| A7 | Astebabari accounts: replace (temporary password), reset, deactivate | `admin/people.html` |
+| A7 | Astebabari accounts: replace (6-digit activation code), edit, reset, deactivate | `admin/people.html` |
 | A8 | Messages to Astebabari | `admin/messages.html` |
 | A9 | Notifications | `admin/notifications.html` |
 | A10 | My activity (audit trail) | `admin/activity.html` |
@@ -71,7 +71,7 @@ Totals for a ማስተባበሪያ are the sum of its Gibi Gubaes' reports (e.g.
 - **Quarterly and yearly reports:** on the first day after each quarter (ታኅሣሥ 1, መጋቢት 1, ሰኔ 1, መስከረም 1)
   the app adds up that quarter's weekly reports into a summary. The **original (auto) version is locked and always kept**.
   The Astebabari edits a copy ("my version"): fix numbers (the original value stays visible), add notes,
-  achievements and next quarter's plan, then sends it. The yearly report is made the same way from the 4 sent quarterly reports.
+  achievements and next quarter's plan, then sends it. The yearly report is made the same way from the 4 approved quarterly reports.
 - **Empty sections:** if an activity did not happen that week, the user switches on "በዚህ ሳምንት አልነበረም".
 
 ## Design system

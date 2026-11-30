@@ -24,6 +24,7 @@ body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,
 .code input{height:52px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:22px;font-weight:600;outline:none;background:#fff;min-width:0}
 .code input:focus{border-color:#9DB3D6;box-shadow:0 0 0 3px rgba(47,111,181,.12)}
 #codeErr{display:none}#codeErr.show{display:flex}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:-6px}.meter i{height:4px;border-radius:9px;background:#E3E8EF}
 .bad .err{display:flex}.err{display:none;align-items:center;gap:6px;font-size:12.5px;color:var(--err)}
 @media (max-width: 860px){ body{grid-template-columns:1fr} .brandside{padding:28px 24px;min-height:auto} .brandside .feats{display:none} }
 </style>
@@ -77,8 +78,11 @@ body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,
       <h1 class="m-0 mt-4 text-[24px] font-bold">የራስዎን የይለፍ ቃል ያዘጋጁ</h1>
       <p class="m-0 mt-1.5 t2 text-[14px]">ሰላም፡ <b style="color:var(--text)">መ/ር ተስፋዬ አበበ</b> · የሳሊተምህረት ማስተባበሪያ ኃላፊ</p>
       <form class="flex flex-col gap-4 mt-6" onsubmit="return false">
-        <label><span class="label">አዲስ የይለፍ ቃል</span><span class="input-i"><span class="ms">lock</span><input type="password" id="n1" placeholder="ቢያንስ 8 ፊደል"></span></label>
-        <label><span class="label">የይለፍ ቃሉን ይድገሙ</span><span class="input-i"><span class="ms">lock_reset</span><input type="password" id="n2" placeholder="እንደገና ያስገቡ"></span></label>
+        <label><span class="label">አዲስ የይለፍ ቃል</span><span class="input-i"><span class="ms">lock</span><input type="password" id="n1" placeholder="ቢያንስ 8 ፊደል">
+          <button type="button" class="x" style="width:30px;height:30px;background:none" data-eye="n1" aria-label="አሳይ"><span class="ms" style="font-size:19px">visibility</span></button></span></label>
+        <div class="meter" id="meter"><i></i><i></i><i></i></div>
+        <label><span class="label">የይለፍ ቃሉን ይድገሙ</span><span class="input-i"><span class="ms">lock_reset</span><input type="password" id="n2" placeholder="እንደገና ያስገቡ">
+          <button type="button" class="x" style="width:30px;height:30px;background:none" data-eye="n2" aria-label="አሳይ"><span class="ms" style="font-size:19px">visibility</span></button></span></label>
         <div class="flex flex-col gap-1.5 text-[12.5px]" id="rules">
           <span data-r="len" class="t2 flex items-center gap-2"><span class="ms" style="font-size:17px">radio_button_unchecked</span>ቢያንስ 8 ፊደል ወይም ቁጥር</span>
           <span data-r="num" class="t2 flex items-center gap-2"><span class="ms" style="font-size:17px">radio_button_unchecked</span>ቢያንስ አንድ ቁጥር</span>
@@ -122,7 +126,11 @@ const n1 = document.getElementById('n1'), n2 = document.getElementById('n2'), ne
 n1.oninput = n2.oninput = () => { const r = { len: n1.value.length >= 8, num: /\d/.test(n1.value), same: !!n1.value && n1.value === n2.value };
   document.querySelectorAll('#rules [data-r]').forEach(el => { const ok = r[el.dataset.r]; el.style.color = ok ? 'var(--primary)' : '';
     el.firstElementChild.textContent = ok ? 'check_circle' : 'radio_button_unchecked'; });
+  const v = n1.value, score = !v ? 0 : (v.length >= 8) + /\d/.test(v) + (/[A-Z]/.test(v) || /[^\w]/.test(v) || v.length >= 12);
+  document.querySelectorAll('#meter i').forEach((m, i) => m.style.background = i < score ? ['#E3E8EF', '#D9822B', '#2F6FB5', '#1D3A6B'][score] : '#E3E8EF');
   newGo.disabled = !(r.len && r.num && r.same); };
+document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = document.getElementById(b.dataset.eye), s = i.type === 'password';
+  i.type = s ? 'text' : 'password'; b.firstElementChild.textContent = s ? 'visibility_off' : 'visibility'; });
 newGo.onclick = () => location.href = 'index.html';
 const st = new URLSearchParams(location.search).get('state');
 if (st === 'forgot') show('pForgot'); if (st === 'activate') show('pAct'); if (st === 'new') show('pNew');

@@ -49,7 +49,8 @@ tr.total td{font-weight:700;background:#F8FAFC}
   <table><thead id="t1h"></thead><tbody id="t1"></tbody></table>
   <p class="basis" id="basis"></p>
 
-  <h2>2. ድምር በክፍል</h2>
+  <h2>2. ተሳትፎ በተግባር</h2>
+  <p class="basis" style="margin:-4px 0 8px">እያንዳንዱ ተግባር ለብቻው ተቆጥሯል፤ አንድ ሰው በብዙ ተግባር ሊገኝ ስለሚችል እነዚህን አንድ ላይ መደመር የሰው ብዛት አይሰጥም።</p>
   <table><thead><tr><th>ክፍል</th><th class="n">ብዛት</th><th class="n">ወንድ</th><th class="n">ሴት</th><th class="n">ድምር</th></tr></thead><tbody id="t2"></tbody></table>
 
   <h2>3. በብዛት የተነሱ ችግሮች</h2>
@@ -79,7 +80,7 @@ document.getElementById('meta').innerHTML = `<span>ማስተባበሪያ፡ <b>�
 const single = weeks.length === 1;
 const rows = gis.map(i => { const rs = weeks.map(wi => UNIT.rep(i, wi)), ok = rs.filter(r => r.s.done);
   const m = ok.reduce((a, r) => a + r.att[0], 0), f = ok.reduce((a, r) => a + r.att[1], 0);
-  return { g: UNIT.GG[i][1], who: UNIT.GG[i][2], status: single ? rs[0].s.l + (rs[0].s.late ? ' (ዘግይቶ)' : '') : `${ok.length} / ${rs.length} ጸድቋል`, m, f, ok: ok.length, n: rs.length }; });
+  return { g: UNIT.GG[i][1], who: single ? rs[0].who : UNIT.GG[i][2], status: single ? rs[0].s.l + (rs[0].s.late ? ' (ዘግይቶ)' : '') : `${ok.length} / ${rs.length} ጸድቋል`, m, f, ok: ok.length, n: rs.length }; });
 const T = rows.reduce((a, r) => ({ m: a.m + r.m, f: a.f + r.f, ok: a.ok + r.ok, n: a.n + r.n }), { m: 0, f: 0, ok: 0, n: 0 });
 document.getElementById('t1h').innerHTML = `<tr><th style="width:28px">#</th><th>ግቢ ጉባኤ</th><th>አስተባባሪ</th><th>${single ? 'ሁኔታ' : 'ሪፖርቶች'}</th><th class="n">ወንድ</th><th class="n">ሴት</th><th class="n">ድምር</th></tr>`;
 document.getElementById('t1').innerHTML = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.g}</td><td>${r.who}</td><td>${r.status}</td>
@@ -87,8 +88,9 @@ document.getElementById('t1').innerHTML = rows.map((r, i) => `<tr><td>${i + 1}</
   `<tr class="total"><td></td><td colspan="2">ድምር</td><td>${T.ok} / ${T.n} ጸድቋል</td><td class="n">${T.m}</td><td class="n">${T.f}</td><td class="n">${T.m + T.f}</td></tr>`;
 document.getElementById('basis').textContent = `የመርሐ ግብር ተሳትፎ · የጸደቁ ሪፖርቶች ብቻ ተቆጥረዋል (${T.ok} ከ${T.n})። ያልጸደቁ፣ የተመለሱ እና ያልገቡ ሪፖርቶች በድምሩ ውስጥ የሉም።`;
 const total = T.m + T.f;
-const SEC = [['መርሐ ግብሮች', 2, .55], ['ተከታታይ ኮርሶች', .45, .17], ['በሌሎች ቋንቋዎች ኮርሶች', .15, .05], ['ሳምንታዊ ስልጠና', .3, .1], ['አብነት እና ግዕዝ', .2, .03], ['የመዝሙር ጥናት', .5, .07], ['ስብሰባዎች', .95, .03]]
-  .map(([n, c, s]) => { const t = Math.round(total * s), mm = Math.round(t * .486); return [n, Math.round(T.ok * c), mm, t - mm, t]; });
+// መርሐ ግብሮች = the programme attendance above; other activities are counted on their own (one person can attend several)
+const SEC = [['መርሐ ግብሮች', 2, 1], ['ተከታታይ ኮርሶች', .45, .26], ['በሌሎች ቋንቋዎች ኮርሶች', .15, .05], ['ሳምንታዊ ስልጠና', .3, .17], ['አብነት እና ግዕዝ', .2, .07], ['የመዝሙር ጥናት', .5, .18], ['ስብሰባዎች', .95, .04]]
+  .map(([n, c, s], i) => { const t = i ? Math.round(total * s) : total, mm = i ? Math.round(t * .486) : T.m; return [n, Math.round(T.ok * c), mm, t - mm, t]; });
 document.getElementById('t2').innerHTML = SEC.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td class="n">${v}</td>`).join('')}</tr>`).join('');
 const PROB = [['የአዳራሽ እጥረት', .22], ['የፈተና ወቅት ተሳትፎ ቀንሷል', .17], ['ተተኪ መምህር ማግኘት አስቸጋሪ ነው', .12], ['ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም', .1]]
   .map(([pr, r]) => [pr, Math.max(1, Math.round(T.ok * r))]);

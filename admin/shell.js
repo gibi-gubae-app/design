@@ -101,6 +101,20 @@
   };
   window.openExport = () => openDialog('exportDlg');
 
+  // ---- any other "send" action: ask first, then do it ----
+  // ask('ኮድ ይላክ?', 'text…', 'ላክ', () => toast('…'))
+  const ak = document.createElement('div');
+  ak.className = 'dialog'; ak.id = 'askDlg'; ak.setAttribute('role', 'dialog');
+  document.body.append(ak);
+  window.ask = (title, text, okLabel, onOk, icon = 'send') => {
+    ak.innerHTML = `<div class="flex items-center justify-between"><h3>${title}</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+      <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">${text}</p>
+      <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
+        <button class="btn btn-primary" id="akGo"><span class="ms">${icon}</span>${okLabel}</button></div>`;
+    ak.querySelector('#akGo').onclick = () => { closeDialog(); onOk(); };
+    openDialog('askDlg');
+  };
+
   // ---- reminder: always ask first (a reminder goes straight to people's phones) ----
   // remind(['ስም', …], 'start' | 'missing' | 'returned', 'ኅዳር 12 – 18', 'optional note')
   const rm = document.createElement('div');

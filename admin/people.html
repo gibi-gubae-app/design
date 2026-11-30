@@ -42,12 +42,27 @@
         <button class="btn btn-primary" onclick="openAdd()"><span class="ms">swap_horiz</span>አስተባባሪ ቀይር</button>
       </div>
       <p class="m-0 t2 text-[13px] flex items-center gap-1.5"><span class="ms" style="font-size:17px">info</span>እያንዳንዱ ግቢ ጉባኤ አንድ አስተባባሪ አለው። አዲስ ግቢ ጉባኤ ለመጨመር ጽ/ቤቱን ያነጋግሩ።</p>
+      <div class="legend"><span class="t2">ያለፉት 6 ሳምንታት፡</span><span><i style="background:var(--ok)"></i>ጸድቋል</span><span><i style="background:var(--info)"></i>ውሳኔ የሚጠብቅ</span>
+        <span><i style="background:#E2A33B"></i>ተመልሷል</span><span><i style="background:var(--err)"></i>አልገባም</span><span><i style="background:#C3CAD4"></i>ረቂቅ</span></div>
       <div class="cards" id="cards"></div>
     </div>
   </div>
 </div>
 
 <div class="scrim" onclick="closeDialog()"></div>
+<!-- edit contact details -->
+<div class="dialog" id="editDlg" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-between"><h3>መረጃ አስተካክል</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+  <p class="m-0 mt-1 t2 text-[13px]" id="eG"></p>
+  <div class="flex flex-col gap-3.5 mt-4">
+    <label><span class="label">ሙሉ ስም</span><input class="input" id="eName"></label>
+    <div class="grid sm:grid-cols-2 gap-3"><label><span class="label">ኢሜይል</span><input class="input" id="eMail" type="email"></label>
+      <label><span class="label">ስልክ</span><input class="input" id="ePhone"></label></div>
+    <p class="m-0 t2 text-[12.5px] flex gap-1.5"><span class="ms" style="font-size:16px">info</span>ኢሜይሉ ከተቀየረ አዲስ የማግበሪያ ኮድ ወደ አዲሱ ኢሜይል ይላካል።</p>
+  </div>
+  <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
+    <button class="btn btn-primary" onclick="closeDialog();toast('መረጃው ተቀይሯል')"><span class="ms">save</span>አስቀምጥ</button></div>
+</div>
 <!-- add Astebabari -->
 <div class="dialog" id="addDlg" role="dialog" aria-modal="true">
   <div id="addForm">
@@ -84,7 +99,7 @@
 <!-- deactivate -->
 <div class="dialog" id="offDlg" role="dialog" aria-modal="true">
   <div class="flex items-center justify-between"><h3>መለያውን ያቦዝኑ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
-  <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed"><b id="offWho" style="color:var(--text)"></b> ከአሁን በኋላ መግባት አይችልም። የላካቸው ሪፖርቶች እና ታሪካቸው አይጠፉም። ያልተላከ ረቂቅ ካለ ለአዲሱ አስተባባሪ ይተላለፋል።</p>
+  <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed"><b id="offWho" style="color:var(--text)"></b> ከአሁን በኋላ መግባት አይችልም። የላካቸው ሪፖርቶች እና ታሪካቸው አይጠፉም። ያልተላከ ረቂቅ ካለ ይቀመጣል፤ አዲስ አስተባባሪ ሲመደብ ያገኘዋል። ለዚህ ግቢ ጉባኤ አዲስ አስተባባሪ መመደብ አይርሱ።</p>
   <label class="block mt-4"><span class="label">ምክንያት <span style="color:var(--err)">*</span></span><select class="input" id="offWhy"><option value="">ይምረጡ…</option><option>ከግቢ ጉባኤው ተመርቋል / ለቋል</option><option>ወደ ሌላ አገልግሎት ተዛውሯል</option><option>ሌላ</option></select></label>
   <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
     <button class="btn" style="background:var(--err);color:#fff;opacity:.5" id="offBtn" disabled onclick="closeDialog();toast('መለያው ተቦዝኗል')"><span class="ms">person_off</span>አቦዝን</button></div>
@@ -94,8 +109,7 @@
 <script src="shell.js"></script>
 <script>
 const COLORS = { ok: 'var(--ok)', info: 'var(--info)', warn: '#E2A33B', err: 'var(--err)', draft: '#C3CAD4', none: '#E3E8EF' };
-const mail = who => ({ 'ዳዊት ተክሌ': 'dawit.tekle', 'ሳምራዊት ገብሬ': 'samrawit.g', 'ዮናስ ታደሰ': 'yonas.t', 'ቤተልሔም አለሙ': 'betty.alemu', 'ናትናኤል ኃይሉ': 'natnael.h',
-  'ሩት መኮንን': 'ruth.m', 'ሚካኤል አበራ': 'michael.a', 'ሕይወት ወልዴ': 'hiwot.w', 'ኤርሚያስ ደምሴ': 'ermias.d', 'ማርታ ሰለሞን': 'marta.s' })[who] + '@example.com';
+const mail = UNIT.mail;
 const LAST = ['ዛሬ', 'ዛሬ', 'ትናንት', 'ዛሬ', 'ዛሬ', 'ዛሬ', 'ከ9 ቀን በፊት', 'ትናንት', 'ከ2 ቀን በፊት', '—'];
 
 function render() {
@@ -109,9 +123,9 @@ function render() {
       <div class="g"><span class="ms">school</span><a class="truncate flex-1 no-underline" href="gibi-gubae.html?g=${gid}">${g}</a>
         <button class="x" style="width:32px;height:32px" data-menu="${i}" aria-label="ተጨማሪ"><span class="ms" style="font-size:19px">more_vert</span></button></div>
       <div class="menu" id="m${i}">
-        ${invited ? `<button onclick="toast('አዲስ የማግበሪያ ኮድ ለ${who} ተልኳል')"><span class="ms">forward_to_inbox</span>የማግበሪያ ኮድ እንደገና ላክ</button>`
-                  : `<button onclick="toast('የይለፍ ቃል ማዘጋጃ ሊንክ ለ${who} ተልኳል')"><span class="ms">lock_reset</span>የይለፍ ቃል ዳግም አስጀምር</button>`}
-        <button onclick="toast('መረጃው ለማስተካከል ተከፍቷል')"><span class="ms">edit</span>መረጃ አስተካክል</button>
+        ${invited ? `<button onclick="ask('የማግበሪያ ኮድ ይላክ?', 'ለ<b>${who}</b> አዲስ ባለ 6 አሃዝ ኮድ በኢሜይል ይላካል (ለ7 ቀን ያገለግላል)። የቀድሞው ኮድ መስራት ያቆማል።', 'ኮድ ላክ', () => toast('አዲስ የማግበሪያ ኮድ ለ${who} ተልኳል'))"><span class="ms">forward_to_inbox</span>የማግበሪያ ኮድ እንደገና ላክ</button>`
+                  : `<button onclick="ask('የይለፍ ቃሉ ዳግም ይጀመር?', '<b>${who}</b> አዲስ የይለፍ ቃል የሚያዘጋጁበት ሊንክ በኢሜይል ይደርሳቸዋል። እስኪያዘጋጁ ድረስ በአሮጌው የይለፍ ቃል መግባት ይችላሉ።', 'ሊንክ ላክ', () => toast('የይለፍ ቃል ማዘጋጃ ሊንክ ለ${who} ተልኳል'), 'lock_reset')"><span class="ms">lock_reset</span>የይለፍ ቃል ዳግም አስጀምር</button>`}
+        <button onclick="openEdit(${i})"><span class="ms">edit</span>መረጃ አስተካክል</button>
         <button onclick="openAdd('${gid}')"><span class="ms">swap_horiz</span>አስተባባሪውን ቀይር</button>
         <div class="divider my-1"></div>
         <button class="danger" onclick="openOff('${who}')"><span class="ms">person_off</span>መለያ አቦዝን</button>
@@ -150,6 +164,10 @@ document.getElementById('aGG').onchange = () => { noteGG(); check(); };
 const check = () => { const ok = !!document.getElementById('aGG').value && document.getElementById('aName').value.trim().length > 2 && /\S+@\S+\.\S+/.test(document.getElementById('aMail').value);
   const b = document.getElementById('addBtn'); b.disabled = !ok; };
 ['aName', 'aMail'].forEach(id => document.getElementById(id).oninput = check);
+function openEdit(i) { const g = UNIT.GG[i];
+  document.getElementById('eG').textContent = g[1]; document.getElementById('eName').value = g[2];
+  document.getElementById('eMail').value = UNIT.mail(g[2]); document.getElementById('ePhone').value = `09${(11 + i * 7) % 89}${(234567 + i * 1111).toString().slice(0, 6)}`;
+  openDialog('editDlg'); }
 function askConfirm() { const g = UNIT.GG.find(x => x[0] === document.getElementById('aGG').value);
   document.getElementById('cfTxt').textContent = `${g[2]} ከ${g[1]} ይነሳሉ፤ ${document.getElementById('aName').value.trim()} አዲሱ አስተባባሪ ይሆናሉ። ይቀጥሉ?`;
   document.getElementById('confirmBox').classList.remove('hidden'); }

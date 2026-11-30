@@ -39,7 +39,7 @@ N.forEach(([grp, ic, c, t, p, when, un, href]) => { if (grp !== g) { html += `<d
 document.getElementById('list').innerHTML = html;
 const markRead = () => { localStorage.setItem('adm-read', '1'); document.querySelectorAll('.n.unread').forEach(n => n.classList.remove('unread')); document.querySelector('.top .dot')?.remove(); };
 if (localStorage.getItem('adm-read') === '1') markRead();
-document.getElementById('readAll').onclick = () => { markRead(); toast('ሁሉም ተነበዋል'); };
+document.getElementById('readAll').onclick = () => { markRead(); toast('ሁሉም ተነብበዋል'); };
 document.querySelectorAll('.n').forEach(n => n.addEventListener('click', () => n.classList.remove('unread')));
 </script>
 </body>

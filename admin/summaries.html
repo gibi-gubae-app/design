@@ -55,7 +55,8 @@
       </div>
 
       <section class="card overflow-hidden">
-        <div class="card-h"><span class="ms" style="color:var(--primary)">summarize</span><h3>በክፍል</h3></div>
+        <div class="card-h"><span class="ms" style="color:var(--primary)">summarize</span><h3>ተሳትፎ በተግባር</h3></div>
+        <p class="m-0 px-[18px] pt-1 t2 text-[12.5px]">እያንዳንዱ ተግባር ለብቻው ተቆጥሯል፤ አንድ ሰው በብዙ ተግባር ሊገኝ ስለሚችል አንድ ላይ መደመር የሰው ብዛት አይሰጥም።</p>
         <div class="tbl-wrap mt-2"><table class="tbl sec-t"><thead><tr><th>ክፍል</th><th>ብዛት</th><th>ወንድ</th><th>ሴት</th><th>ድምር ተሳትፎ</th></tr></thead><tbody id="secRows"></tbody></table></div>
       </section>
 
@@ -112,7 +113,7 @@ function render() {
   const d = compute(), total = d.per.reduce((a, p) => a + p[1], 0), m = Math.round(total * .486), f = total - m, k = d.approved / 40;
   document.getElementById('basis').innerHTML = `<span class="ms" style="font-size:17px">verified</span>${d.label} · ${d.weeks} ሳምንታት · ${d.approved} ከ${d.expected} ሪፖርቶች ጸድቀዋል · <b style="color:var(--text)">የጸደቁ ሪፖርቶች ብቻ ይቆጠራሉ</b>`;
   document.getElementById('kpis').innerHTML = [
-    ['groups', 'ጠቅላላ ተሳትፎ', fmt(total), `ወ ${fmt(m)} · ሴ ${fmt(f)}`],
+    ['groups', 'የመርሐ ግብር ተሳትፎ', fmt(total), `ወ ${fmt(m)} · ሴ ${fmt(f)}`],
     ['calendar_month', 'መርሐ ግብሮች', fmt(d.approved * 2), 'በአማካይ በሳምንት 2'],
     ['school', 'ኮርስ፣ ስልጠና እና አብነት', fmt(d.approved * 1.1), 'ክፍለ ጊዜዎች'],
     ['schedule', 'በሰዓቱ የገቡ ሪፖርቶች', d.onTime + '%', 'ከሰኞ ማታ በፊት'],
@@ -130,8 +131,9 @@ function render() {
   bars.setAttribute('aria-label', (d.perWeek || d.per).map(p => `${p[0]} ${p[1]}`).join('፣ '));
   document.getElementById('probs').innerHTML = [['የአዳራሽ እጥረት', .22], ['የፈተና ወቅት ተሳትፎ ቀንሷል', .17], ['ተተኪ መምህር ማግኘት አስቸጋሪ ነው', .12], ['ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም', .1], ['የመዝሙር መሣሪያ እጥረት', .05]]
     .map(([p, r]) => `<div class="prob"><span class="n">${Math.max(1, Math.round(d.approved * r))}</span><span class="flex-1">${p}</span></div>`).join('');
-  const S = [['መርሐ ግብሮች', 2, .55], ['ተከታታይ ኮርሶች', .45, .17], ['በሌሎች ቋንቋዎች ኮርሶች', .15, .05], ['ሳምንታዊ ስልጠና', .3, .1], ['አብነት እና ግዕዝ', .2, .03], ['የመዝሙር ጥናት', .5, .07], ['ስብሰባዎች', .95, .03]];
-  document.getElementById('secRows').innerHTML = S.map(([n, c, share]) => { const t = Math.round(total * share), mm = Math.round(t * .486);
+  // መርሐ ግብሮች = the KPI above; other activities are counted on their own
+  const S = [['መርሐ ግብሮች', 2, 1], ['ተከታታይ ኮርሶች', .45, .26], ['በሌሎች ቋንቋዎች ኮርሶች', .15, .05], ['ሳምንታዊ ስልጠና', .3, .17], ['አብነት እና ግዕዝ', .2, .07], ['የመዝሙር ጥናት', .5, .18], ['ስብሰባዎች', .95, .04]];
+  document.getElementById('secRows').innerHTML = S.map(([n, c, share], i) => { const t = Math.round(total * share), mm = i ? Math.round(t * .486) : m;
     return `<tr><td>${n}</td><td>${fmt(d.approved * c)}</td><td>${fmt(mm)}</td><td>${fmt(t - mm)}</td><td><b style="font-weight:600">${fmt(t)}</b></td></tr>`; }).join('');
 }
 function fillPeriods() { document.getElementById('period').innerHTML = PERIODS[kind].map((p, i) => `<option value="${i}">${p[0]}</option>`).join(''); pi = 0; }

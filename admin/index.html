@@ -84,7 +84,7 @@
           </section>
           <a href="reports.html?tab=quarter" class="card no-underline flex items-center gap-3" style="padding:14px 16px">
             <span style="width:38px;height:38px;border-radius:12px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center"><span class="ms">date_range</span></span>
-            <div class="min-w-0 flex-1"><b class="block text-[14px]">1ኛ ሩብ ዓመት · 2019</b><span class="t2 text-[12.5px]">ታኅሣሥ 1 በራስ-ሰር ይዘጋጃል · 11/13 ሳምንታት</span></div>
+            <div class="min-w-0 flex-1"><b class="block text-[14px]">1ኛ ሩብ ዓመት · 2019</b><span class="t2 text-[12.5px]">ታኅሣሥ 1 በራስ-ሰር ይዘጋጃል · 10/13 ሳምንታት</span></div>
             <span class="ms muted">chevron_right</span></a>
         </div>
       </div>
@@ -93,7 +93,7 @@
         <div class="card-h"><span class="ms" style="color:var(--primary)">table_rows</span><h3>ግቢ ጉባኤያት</h3>
           <div class="ml-auto flex gap-2 flex-wrap justify-end" id="tFilter"></div></div>
         <div class="tbl-wrap mt-3">
-          <table class="tbl"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th id="thW0"></th><th id="thW1"></th><th>በሰዓቱ</th><th></th></tr></thead>
+          <table class="tbl resp"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th id="thW0"></th><th id="thW1"></th><th>በሰዓቱ</th><th></th></tr></thead>
             <tbody id="rows"></tbody></table>
         </div>
       </section>
@@ -116,7 +116,7 @@ wb.setAttribute('aria-label', `ተልኳል ${sentN}፣ ረቂቅ ${draftN}፣ �
 wb.innerHTML = [[sentN, 'var(--primary)'], [draftN, '#9DB3D6'], [noneN, '#E3E8EF']].map(([n, c]) => n ? `<i style="flex:${n};background:${c}"></i>` : '').join('');
 document.getElementById('weekLegend').innerHTML = `<span><i style="background:var(--primary)"></i>ተልኳል · ${sentN}</span><span><i style="background:#9DB3D6"></i>ረቂቅ · ${draftN}</span>
   <span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px #C3CAD4"></i>ያልጀመሩ · ${noneN}</span>`;
-// reminders only go to people who can log in; a new Astebabari gets the temporary password again instead
+// reminders only go to people who can log in; a new Astebabari gets the activation code again instead
 const canRemind = now.filter(r => r.s.k === 'n' && UNIT.GG[r.gi][3] === 'active'), newcomer = now.filter(r => r.s.k === 'n' && UNIT.GG[r.gi][3] === 'invited');
 const rb = document.getElementById('remindBtn');
 rb.innerHTML = `<span class="ms">notifications_active</span>አስታውስ (${canRemind.length})`;
@@ -190,13 +190,13 @@ const rows = document.getElementById('rows');
 rows.innerHTML = UNIT.GG.map((g, gi) => { const r = now[gi], l = last[gi], invited = g[3] === 'invited', ot = UNIT.onTime(gi);
   return `<tr data-k="${kindOf(r)}">
   <td><a class="who no-underline" href="gibi-gubae.html?g=${g[0]}"><span class="av"><span class="ms">school</span></span><span class="min-w-0"><b>${g[1]}</b><small>${g[2]}${invited ? ' · አዲስ' : ''}</small></span></a></td>
-  <td><span class="st-cell">${r.s.hasReport ? `<a class="pill info no-underline" style="align-self:flex-start" href="review.html?r=${r.id}"><span class="ms">send</span>ተልኳል · ${r.sent.split(' · ')[1]}</a>`
+  <td data-l="${W0.label}"><span class="st-cell">${r.s.hasReport ? `<a class="pill info no-underline" style="align-self:flex-start" href="review.html?r=${r.id}"><span class="ms">send</span>ተልኳል · ${r.sent.split(' · ')[1]}</a>`
       : r.s.k === 'n' ? `<span class="pill none" style="align-self:flex-start">${invited ? 'ገና አልገቡም' : 'አልጀመረም'}</span>`
       : `<span class="t2 text-[12.5px]">ረቂቅ · ${r.s.p}/8 ክፍሎች</span><span class="track"><i style="width:${r.s.p / 8 * 100}%"></i></span>`}</span></td>
-  <td>${l.s.hasReport ? `<a class="pill ${l.s.c} no-underline" href="review.html?r=${l.id}">${l.s.l}</a>` : `<span class="pill ${l.s.c}">${l.s.l}</span>`}</td>
-  <td><span style="${ot < 70 ? 'color:var(--err);font-weight:600' : 'color:var(--text-2)'}">${ot}%</span></td>
-  <td class="text-right"><span class="inline-flex gap-1.5">
-    ${r.s.k === 'n' ? (invited ? `<button class="btn btn-line btn-sm" onclick="toast('አዲስ የማግበሪያ ኮድ ለ${g[2]} ተልኳል')"><span class="ms">forward_to_inbox</span>ኮድ ላክ</button>`
+  <td data-l="${W1.label}">${l.s.hasReport ? `<a class="pill ${l.s.c} no-underline" href="review.html?r=${l.id}">${l.s.l}</a>` : `<span class="pill ${l.s.c}">${l.s.l}</span>`}</td>
+  <td data-l="በሰዓቱ"><span style="${ot < 70 ? 'color:var(--err);font-weight:600' : 'color:var(--text-2)'}">${ot}%</span></td>
+  <td class="c-act text-right"><span class="inline-flex gap-1.5">
+    ${r.s.k === 'n' ? (invited ? `<button class="btn btn-line btn-sm" onclick="ask('የማግበሪያ ኮድ ይላክ?', 'ለ<b>${g[2]}</b> አዲስ ባለ 6 አሃዝ ኮድ በኢሜይል ይላካል (ለ7 ቀን ያገለግላል)። የቀድሞው ኮድ መስራት ያቆማል።', 'ኮድ ላክ', () => toast('አዲስ የማግበሪያ ኮድ ለ${g[2]} ተልኳል'))"><span class="ms">forward_to_inbox</span>ኮድ ላክ</button>`
       : `<button class="btn btn-line btn-sm" onclick="remind(['${g[2]}'], 'start', '${W0.label}')"><span class="ms">notifications</span>አስታውስ</button>`) : ''}
     <a class="btn btn-line btn-sm" href="gibi-gubae.html?g=${g[0]}" aria-label="ዝርዝር"><span class="ms">chevron_right</span></a></span></td></tr>`; }).join('');
 document.getElementById('tFilter').onclick = e => { const c = e.target.closest('.chip'); if (!c) return;

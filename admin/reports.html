@@ -158,10 +158,10 @@ if (q.get('view') === 'matrix') document.querySelector('#view [data-v="matrix"]'
 // ---- quarterly ----
 // Q1 2019 so far: weeks in this demo that belong to Q1 (all of them)
 document.getElementById('q1Rows').innerHTML = UNIT.GG.map((g, gi) => { const rs = UNIT.WEEKS.slice(1).map((w, i) => UNIT.rep(gi, i + 1));
-  const ok = rs.filter(r => r.s.done).length + 5, miss = rs.filter(r => r.s.k === 'm').length, wait = rs.filter(r => r.s.waiting || r.s.k === 'r').length;
+  const ok = rs.filter(r => r.s.done).length + UNIT.EARLY, miss = rs.filter(r => r.s.k === 'm').length, wait = rs.filter(r => r.s.waiting || r.s.k === 'r').length;
   return `<tr><td><a class="who no-underline" href="gibi-gubae.html?g=${g[0]}"><span class="av"><span class="ms">school</span></span><span class="min-w-0"><b>${g[1]}</b><small>${g[2]}</small></span></a></td>
-    <td><b style="font-weight:600">${ok}</b><span class="t2"> / 11</span></td><td style="${miss ? 'color:var(--err);font-weight:600' : ''}">${miss || '—'}</td>
-    <td>${wait ? `<span class="pill info">${wait} ውሳኔ የሚጠብቅ</span>` : '<span class="pill soft">ዝግጁ</span>'}</td>
+    <td><b style="font-weight:600">${ok}</b><span class="t2"> / 10</span></td><td style="${miss ? 'color:var(--err);font-weight:600' : ''}">${miss || '—'}</td>
+    <td>${wait ? `<span class="pill info">${wait} ውሳኔ የሚጠብቅ</span>` : '<span class="pill soft">ምንም የሚጠብቅ የለም</span>'}</td>
     <td class="text-right"><a class="btn btn-line btn-sm" href="gibi-gubae.html?g=${g[0]}">ይመልከቱ</a></td></tr>`; }).join('');
 // Q4 2018: approved quarterly reports (same numbers as review-quarter.html)
 const Q4 = [[1, 600], [0, 540], [2, 610], [0, 480], [3, 390], [1, 455], [0, 210], [0, 330], [2, 420], [1, 760]];

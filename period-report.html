@@ -13,6 +13,7 @@
 .weeks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:8px}
 .weeks i{height:8px;border-radius:3px;background:var(--primary)}
 .weeks i.miss{background:#fff;box-shadow:inset 0 0 0 1.5px #E9A39B}
+.weeks i.late{background:#D9962B}
 .weeks i.todo{background:#DDE4EE}
 /* version switch */
 .ver{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#EEF1F5;border:1px solid var(--border)}
@@ -135,11 +136,11 @@
 /* Demo states:
    ?state=ready (default)  quarter just closed: auto report made on ታኅሣሥ 1, user can edit "my version"
    ?state=live             quarter still running: summary so far, not editable yet
-   ?state=sent             sent, leader has not opened it yet: the user can take it back and edit
-   ?state=review           leader is reviewing: locked
+   ?state=sent             sent, not approved yet: can still be edited and sent again
+   ?state=review           leader is reviewing, not approved yet: can still be edited
    ?state=returned         leader sent it back with a comment: edit and send again
    ?state=approved         approved: final, both versions can be read, nothing can be changed
-   &type=year              the yearly report (made from the 4 quarterly reports) */
+   &type=year              the yearly report (made from the 4 approved quarterly reports) */
 const q = new URLSearchParams(location.search);
 const st = q.get('state') || 'ready', year = q.get('type') === 'year';
 const ready = st === 'ready', live = st === 'live', approved = st === 'approved';
@@ -152,7 +153,7 @@ const ORIG = {
   programs: 24, att: 1046, m: 520, f: 526, courses: 11, trainings: 6, mezmur: 9, meetings: 10,
   regular: 13, unity: 8, other: 3, absent: 3, langs: 2, trainees: 214, abinet: 18, songs: 21, decisions: 27,
 };
-const YEAR = { programs: 92, att: 3980, m: 1950, f: 2030, courses: 40, trainings: 21, mezmur: 33, meetings: 38,
+const YEAR = { programs: 92, att: 2460, m: 1196, f: 1264, courses: 40, trainings: 21, mezmur: 33, meetings: 38,
   regular: 50, unity: 30, other: 12, absent: 9, langs: 8, trainees: 790, abinet: 20, songs: 70, decisions: 101 };
 const LIVE = { programs: 20, att: 868, m: 430, f: 438, courses: 9, trainings: 5, mezmur: 8, meetings: 8,
   regular: 11, unity: 7, other: 2, absent: 2, langs: 2, trainees: 182, abinet: 18, songs: 18, decisions: 22 };
@@ -182,15 +183,15 @@ const T = year
       cov: ['የሩብ ዓመት ሪፖርቶች', live ? '0/4' : '4/4'], weeks: live ? 'todo,todo,todo,todo' : 'ok,ok,ok,ok', title: 'ዓመታዊ ሪፖርት' }
   : { eyebrow: 'የሩብ ዓመት ሪፖርት', h2: approved ? '4ኛ ሩብ ዓመት · 2018 ዓ.ም' : '1ኛ ሩብ ዓመት · 2019 ዓ.ም',
       range: approved ? 'ሰኔ 1 – ጳጉሜ 5, 2018 · ከ14 ሳምንታዊ ሪፖርቶች' : 'መስከረም 1 – ኅዳር 30, 2019 · ከ13 ሳምንታዊ ሪፖርቶች',
-      cov: ['የተካተቱ ሳምንታዊ ሪፖርቶች', live ? '11/13' : approved ? '14/14' : '12/13'],
-      weeks: live ? 'ok,ok,ok,ok,ok,ok,miss,ok,ok,ok,ok,todo,todo' : approved ? 'ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok' : 'ok,ok,ok,ok,ok,ok,miss,ok,ok,ok,ok,ok,ok', title: 'የሩብ ዓመት ሪፖርት' };
+      cov: ['የተካተቱ ሳምንታዊ ሪፖርቶች', live ? '10/13' : approved ? '14/14' : '13/13'],
+      weeks: live ? 'ok,ok,ok,ok,ok,ok,late,ok,ok,ok,todo,todo,todo' : approved ? 'ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok,ok' : 'ok,ok,ok,ok,ok,ok,late,ok,ok,ok,ok,ok,ok', title: 'የሩብ ዓመት ሪፖርት' };
 document.getElementById('title').textContent = T.title;
 document.getElementById('eyebrow').innerHTML = `<span class="ms">${year ? 'event_repeat' : 'date_range'}</span>${T.eyebrow}`;
 document.getElementById('h2').textContent = T.h2;
 document.getElementById('range').textContent = T.range;
 document.getElementById('covLabel').textContent = T.cov[0];
 document.getElementById('covNum').textContent = T.cov[1];
-document.getElementById('weeks').innerHTML = T.weeks.split(',').map(w => `<i class="${w === 'ok' ? '' : w}" title="${w === 'miss' ? 'ሪፖርት አልገባም' : ''}"></i>`).join('');
+document.getElementById('weeks').innerHTML = T.weeks.split(',').map(w => `<i class="${w === 'ok' ? '' : w}" title="${w === 'late' ? 'ዘግይቶ ገብቷል' : w === 'todo' ? 'ገና ያልደረሰ ሳምንት' : 'ገብቷል'}"></i>`).join('');
 document.getElementById('back').href = year ? 'reports.html?tab=year' : 'reports.html?tab=quarter';
 const PILL = live ? ['info', 'በሂደት ላይ'] : approved ? ['ok', 'ጸድቋል'] : sent ? ['info', 'ተልኳል'] : review ? ['info', 'በግምገማ ላይ'] : returned ? ['warn', 'ተመልሷል'] : ['draft', 'ረቂቅ'];
 document.getElementById('pill').outerHTML = `<span class="pill ${PILL[0]}">${PILL[1]}</span>`;
@@ -207,7 +208,7 @@ document.getElementById('when').innerHTML = live
   ? `<span class="ms" style="font-size:18px;color:#B26A00">undo</span><span style="color:#8A5200"><b class="font-semibold">የኃላፊ አስተያየት፡</b> የስልጠና ቁጥሩ ከሳምንታዊ ሪፖርቶች ጋር ለምን እንደሚለያይ ያብራሩ። · እስከ ታኅሣሥ 20 እንደገና ይላኩ</span>`
   : `<span class="ms" style="font-size:18px;color:var(--primary)">auto_awesome</span><span>ታኅሣሥ 1 በራስ-ሰር ተዘጋጅቷል · <b class="font-semibold">እስከ ታኅሣሥ 15 ይላኩ</b></span>`;
 document.querySelector('.weeks').parentElement.querySelector('#covLabel').insertAdjacentHTML('beforeend',
-  !year && !approved ? ' <span style="color:var(--err)">· 1 ሳምንት አልገባም</span>' : '');
+  !year && !approved ? ' <span style="color:#B26A00">· 1 ሳምንት ዘግይቶ ገብቷል</span>' : '');
 
 // ---- version switch ----
 const verBox = document.getElementById('verBox');
@@ -252,7 +253,7 @@ function renderKpis() {
 
 function renderBars() {
   const data = year
-    ? (live ? [['1ኛ ሩብ', 868], ['2ኛ ሩብ', 0], ['3ኛ ሩብ', 0], ['4ኛ ሩብ', 0]] : [['1ኛ ሩብ', 1046], ['2ኛ ሩብ', 1120], ['3ኛ ሩብ', 1214], ['4ኛ ሩብ', 600]])
+    ? (live ? [['1ኛ ሩብ', 868], ['2ኛ ሩብ', 0], ['3ኛ ሩብ', 0], ['4ኛ ሩብ', 0]] : [['1ኛ ሩብ', 560], ['2ኛ ሩብ', 640], ['3ኛ ሩብ', 660], ['4ኛ ሩብ', 600]])
     : live ? [['መስከረም', 212], ['ጥቅምት', 398], ['ኅዳር', 258]] : approved ? [['ሰኔ', 240], ['ሐምሌ', 150], ['ነሐሴ', 210]] : [['መስከረም', 212], ['ጥቅምት', 398], ['ኅዳር', 436]];
   document.getElementById('barsTitle').textContent = year ? 'የመርሐ ግብር ተሳትፎ በሩብ ዓመት' : 'የመርሐ ግብር ተሳትፎ በወር';
   const max = Math.max(...data.map(d => d[1]));

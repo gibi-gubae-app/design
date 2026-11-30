@@ -63,7 +63,7 @@ document.title = G[1] + ' · ማስተባበሪያ';
 document.querySelector('.top h1').textContent = G[1];
 document.getElementById('gName').textContent = G[1];
 document.getElementById('facts').innerHTML = `<span><span class="ms">person</span>${G[2]} · አስተባባሪ${G[3] === 'invited' ? ` <span class="pill warn">ገና አልገቡም</span>` : ''}</span>
-  <span><span class="ms">mail</span>${G[3] === 'invited' ? 'marta.s' : 'astebabari.' + G[0]}@example.com</span><span><span class="ms">hub</span>ሳሊተምህረት ማስተባበሪያ</span>
+  <span><span class="ms">mail</span>${UNIT.mail(G[2])}</span><span><span class="ms">hub</span>ሳሊተምህረት ማስተባበሪያ</span>
   ${G[6] ? `<span><span class="ms">history</span>የቀድሞ አስተባባሪ፡ ${G[6]} (እስከ ${G[7]})</span>` : ''}`;
 const past = reps.slice(1), sent = past.filter(r => r.s.hasReport), ok = past.filter(r => r.s.done);
 const tot = sent.reduce((a, r) => a + r.att[0] + r.att[1], 0);
