@@ -16,6 +16,10 @@
 .form.bad .err{display:flex}
 .form.bad .pw{border-color:#E9A39B}
 .panel{display:none}.panel.on{display:block;animation:fi .35s both}
+.code{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.code input{height:50px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:21px;font-weight:600;outline:none;background:#fff;min-width:0;width:100%}
+.code input:focus{border-color:#9DB3D6;box-shadow:0 0 0 3px rgba(47,111,181,.12)}
+#codeErr{display:none}#codeErr.show{display:flex}
 @keyframes fi{from{opacity:0;transform:translateY(8px)}}
 .rules{display:flex;flex-direction:column;gap:7px;padding:2px 2px 0}
 .rule{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);transition:color .15s}
@@ -55,10 +59,10 @@
         <button class="btn btn-primary mt-1" id="signIn" type="submit">ግባ <span class="ms" style="font-size:19px">login</span></button>
       </form>
 
-      <div class="mt-5 flex items-start gap-2.5 rounded-[14px] px-3.5 py-3 text-[12.5px] leading-relaxed" style="background:var(--primary-tint);color:var(--primary)">
-        <span class="ms" style="font-size:18px">info</span>
-        <span>መለያ የሚከፍተው ኃላፊዎ ነው። ለመጀመሪያ ጊዜ የተላከልዎትን ጊዜያዊ የይለፍ ቃል ይጠቀሙ፤ ለ7 ቀን ብቻ ያገለግላል።</span>
-      </div>
+      <button type="button" class="mt-5 w-full flex items-center gap-3 rounded-[14px] px-3.5 py-3 text-left" style="background:var(--primary-tint);color:var(--primary);border:0;cursor:pointer" id="toCode">
+        <span class="ms" style="font-size:20px">key</span>
+        <span class="flex-1"><b class="block text-[13.5px]">የመጀመሪያ ጊዜዎ ነው?</b><span class="text-[12px]">ኃላፊዎ በላከልዎ ባለ 6 አሃዝ ኮድ መለያዎን ያግብሩ</span></span>
+        <span class="ms" style="font-size:20px">chevron_right</span></button>
     </div>
 
     <!-- forgot password -->
@@ -82,12 +86,29 @@
       <p class="m-0 mt-4 text-center text-[12.5px] text-[#8A94A3]">ኢሜይል አልደረሰዎትም? <button type="button" class="font-semibold text-[#1D3A6B]" style="background:none;border:0;cursor:pointer" id="resend">እንደገና ላክ</button></p>
     </div>
 
-    <!-- first sign-in: replace the temporary password -->
+    <!-- first time: email + 6-digit code from the unit leader (same as the leaders' website) -->
+    <div class="panel" id="pCode">
+      <div class="steps"><span class="on flex items-center gap-1.5"><b>1</b>ኮድ</span><span class="ln"></span><span class="flex items-center gap-1.5"><b>2</b>የይለፍ ቃል</span></div>
+      <h1 class="m-0 mt-4 text-center text-[22px] font-bold">መለያዎን ያግብሩ</h1>
+      <p class="m-0 mt-1.5 text-center text-[13px] text-[#5B6675] px-2 leading-relaxed">ኃላፊዎ መለያዎን ሲከፍት ባለ 6 አሃዝ ኮድ በኢሜይል ልኮልዎታል። ኮዱ ለ7 ቀን፣ አንድ ጊዜ ብቻ ያገለግላል።</p>
+      <form class="glass mt-6 flex flex-col gap-3.5" style="padding:18px" onsubmit="return false">
+        <label class="field"><span class="label">ኢሜይል</span>
+          <span class="input lg"><span class="ms">mail</span><input type="email" value="dawit.tekle@example.com"></span></label>
+        <div class="field"><span class="label">የማግበሪያ ኮድ</span>
+          <div class="code" id="code"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 1"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 2"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 3"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 4"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 5"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 6"></div>
+          <span class="err" id="codeErr"><span class="ms" style="font-size:16px">error</span>ኮዱ ትክክል አይደለም ወይም ጊዜው አልፏል</span></div>
+        <button class="btn btn-primary mt-1" id="codeGo" type="button" disabled>ቀጥል <span class="ms" style="font-size:19px">arrow_forward</span></button>
+      </form>
+      <p class="m-0 mt-4 text-center text-[12.5px] text-[#8A94A3] px-2">ኮድ አልደረሰዎትም ወይም ጊዜው አልፏል? ኃላፊዎን ያነጋግሩ፤ አዲስ ኮድ ይልኩልዎታል።</p>
+      <button type="button" class="btn mt-2" style="background:transparent;color:var(--primary);height:44px" data-back><span class="ms" style="font-size:19px">arrow_back</span>ወደ መግቢያ ተመለስ</button>
+    </div>
+
+    <!-- set own password -->
     <div class="panel" id="pNew">
-      <div class="steps"><span class="done flex items-center gap-1.5"><b><span class="ms" style="font-size:14px">check</span></b>ግባ</span><span class="ln"></span>
+      <div class="steps"><span class="done flex items-center gap-1.5"><b><span class="ms" style="font-size:14px">check</span></b>ኮድ</span><span class="ln"></span>
         <span class="on flex items-center gap-1.5"><b>2</b>የይለፍ ቃል</span></div>
       <h1 class="m-0 mt-4 text-center text-[22px] font-bold">የራስዎን የይለፍ ቃል ያዘጋጁ</h1>
-      <p class="m-0 mt-1.5 text-center text-[13px] text-[#5B6675] px-2 leading-relaxed">ይህ የመጀመሪያ መግቢያዎ ነው። ጊዜያዊው የይለፍ ቃል ለ7 ቀን ብቻ ያገለግላል፤ አሁን በራስዎ ይቀይሩት። ከዚህ በኋላ የሚያውቁት እርስዎ ብቻ ይሆናሉ።</p>
+      <p class="m-0 mt-1.5 text-center text-[13px] text-[#5B6675] px-2 leading-relaxed">ሰላም፡ <b class="text-[#1E2633]">ዳዊት ተክሌ</b> · የአዲስ አበባ ዩኒቨርሲቲ ግቢ ጉባኤ አስተባባሪ። የራስዎን የይለፍ ቃል ያዘጋጁ፤ የሚያውቁት እርስዎ ብቻ ይሆናሉ።</p>
       <form class="glass mt-6 flex flex-col gap-3.5" style="padding:18px" onsubmit="return false">
         <label class="field"><span class="label">አዲስ የይለፍ ቃል</span>
           <span class="input lg"><span class="ms">lock</span><input type="password" id="np1" placeholder="ቢያንስ 8 ፊደል" autocomplete="new-password">
@@ -128,13 +149,24 @@ const pw = document.getElementById('pw');
 const eye = (inp, btn) => { const s = inp.type === 'password'; inp.type = s ? 'text' : 'password'; btn.firstElementChild.textContent = s ? 'visibility_off' : 'visibility'; };
 document.getElementById('eye').onclick = e => eye(pw, e.currentTarget);
 document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => eye(document.getElementById(b.dataset.eye), b));
-// demo: empty password shows the error state; otherwise this demo user signs in for the first time
-// (real app: the server says if the password is the temporary one, then asks for a new one)
+// demo: empty password shows the error state; anything else signs in
 document.getElementById('signIn').onclick = () => {
   const f = document.getElementById('loginForm');
   if (!pw.value) { f.classList.add('bad'); pw.focus(); return; }
-  f.classList.remove('bad'); show('pNew');
+  f.classList.remove('bad'); location.href = 'home.html';
 };
+// first time: 6 code boxes that move to the next box by themselves (demo: 000000 shows the error)
+document.getElementById('toCode').onclick = () => show('pCode');
+const boxes = [...document.querySelectorAll('#code input')], codeGo = document.getElementById('codeGo');
+const codeVal = () => boxes.map(b => b.value).join('');
+boxes.forEach((b, i) => {
+  b.oninput = () => { b.value = b.value.replace(/\D/g, '').slice(0, 1); if (b.value && boxes[i + 1]) boxes[i + 1].focus();
+    document.getElementById('codeErr').classList.remove('show'); codeGo.disabled = codeVal().length < 6; };
+  b.onkeydown = e => { if (e.key === 'Backspace' && !b.value && boxes[i - 1]) boxes[i - 1].focus(); };
+  b.onpaste = e => { const d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!d) return; e.preventDefault();
+    boxes.forEach((x, j) => x.value = d[j] || ''); codeGo.disabled = d.length < 6; };
+});
+codeGo.onclick = () => { if (codeVal() === '000000') { document.getElementById('codeErr').classList.add('show'); return; } show('pNew'); };
 pw.oninput = () => document.getElementById('loginForm').classList.remove('bad');
 const np1 = document.getElementById('np1'), np2 = document.getElementById('np2'), saveNew = document.getElementById('saveNew');
 function check() {
@@ -148,7 +180,7 @@ function check() {
 np1.oninput = np2.oninput = check;
 saveNew.onclick = () => show('pDone');
 const st = new URLSearchParams(location.search).get('state');
-if (st === 'first') show('pNew'); if (st === 'done') show('pDone');
+if (st === 'first' || st === 'activate') show('pCode'); if (st === 'new') show('pNew'); if (st === 'done') show('pDone');
 if (st === 'forgot') show('pForgot'); if (st === 'sent') show('pSent');
 </script>
 </body>

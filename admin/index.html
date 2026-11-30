@@ -122,7 +122,7 @@ const rb = document.getElementById('remindBtn');
 rb.innerHTML = `<span class="ms">notifications_active</span>አስታውስ (${canRemind.length})`;
 rb.title = 'ላልጀመሩ ማስታወሻ ላክ';
 document.getElementById('weekBtn').innerHTML = `<span class="ms">description</span>የዚህ ሳምንት ሪፖርቶች (${sentN})`;
-rb.onclick = () => remind(canRemind.map(r => r.who), 'start', W0.label, newcomer.length ? `${newcomer[0].who} ገና ስላልገቡ አልተካተቱም፤ ጊዜያዊ የይለፍ ቃላቸውን እንደገና መላክ ይችላሉ።` : '');
+rb.onclick = () => remind(canRemind.map(r => r.who), 'start', W0.label, newcomer.length ? `${newcomer[0].who} ገና ስላልገቡ አልተካተቱም፤ የማግበሪያ ኮዳቸውን እንደገና መላክ ይችላሉ።` : '');
 
 // ---- headline numbers ----
 const Q = UNIT.waiting(), missLast = last.filter(r => r.s.k === 'm'), okLast = last.filter(r => r.s.done);
@@ -196,7 +196,7 @@ rows.innerHTML = UNIT.GG.map((g, gi) => { const r = now[gi], l = last[gi], invit
   <td>${l.s.hasReport ? `<a class="pill ${l.s.c} no-underline" href="review.html?r=${l.id}">${l.s.l}</a>` : `<span class="pill ${l.s.c}">${l.s.l}</span>`}</td>
   <td><span style="${ot < 70 ? 'color:var(--err);font-weight:600' : 'color:var(--text-2)'}">${ot}%</span></td>
   <td class="text-right"><span class="inline-flex gap-1.5">
-    ${r.s.k === 'n' ? (invited ? `<button class="btn btn-line btn-sm" onclick="toast('ጊዜያዊ የይለፍ ቃል ለ${g[2]} እንደገና ተልኳል')"><span class="ms">forward_to_inbox</span>የይለፍ ቃል ላክ</button>`
+    ${r.s.k === 'n' ? (invited ? `<button class="btn btn-line btn-sm" onclick="toast('አዲስ የማግበሪያ ኮድ ለ${g[2]} ተልኳል')"><span class="ms">forward_to_inbox</span>ኮድ ላክ</button>`
       : `<button class="btn btn-line btn-sm" onclick="remind(['${g[2]}'], 'start', '${W0.label}')"><span class="ms">notifications</span>አስታውስ</button>`) : ''}
     <a class="btn btn-line btn-sm" href="gibi-gubae.html?g=${g[0]}" aria-label="ዝርዝር"><span class="ms">chevron_right</span></a></span></td></tr>`; }).join('');
 document.getElementById('tFilter').onclick = e => { const c = e.target.closest('.chip'); if (!c) return;

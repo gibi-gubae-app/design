@@ -62,8 +62,8 @@
       </div>
     </div>
     <div class="steps">
-      <div><b>1</b>ጊዜያዊ የይለፍ ቃል ወደ ኢሜይሉ ይላካል (ለ7 ቀን ያገለግላል)።</div>
-      <div><b>2</b>አስተባባሪው መተግበሪያውን ከፍቶ በኢሜይሉ እና በጊዜያዊ የይለፍ ቃሉ ይገባል።</div>
+      <div><b>1</b>ባለ 6 አሃዝ የማግበሪያ ኮድ ወደ ኢሜይሉ ይላካል (ለ7 ቀን፣ አንድ ጊዜ ብቻ)።</div>
+      <div><b>2</b>አስተባባሪው መተግበሪያውን ከፍቶ «የመጀመሪያ ጊዜዎ ነው?» ይጫናል፤ ኢሜይሉን እና ኮዱን ያስገባል።</div>
       <div><b>3</b>በመጀመሪያ መግቢያ የራሱን የይለፍ ቃል ያዘጋጃል።</div>
     </div>
     <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
@@ -76,8 +76,8 @@
     <span class="mx-auto mt-2 w-14 h-14 rounded-full flex items-center justify-center" style="background:var(--primary-tint);color:var(--primary)"><span class="ms" style="font-size:30px">mark_email_read</span></span>
     <h3 class="mt-3">መለያው ተፈጥሯል</h3>
     <p class="m-0 mt-1.5 t2 text-[13.5px] leading-relaxed" id="doneTxt"></p>
-    <div class="pwbox mt-4 justify-center"><span id="tmpPw">K7M-29QX</span><button class="x" style="width:30px;height:30px" title="ቅዳ" onclick="toast('ተቀድቷል')"><span class="ms" style="font-size:16px">content_copy</span></button></div>
-    <p class="m-0 mt-2 t2 text-[12px]">ኢሜይሉ ካልደረሰ ይህን ጊዜያዊ የይለፍ ቃል በስልክ መንገር ይችላሉ። · እስከ ኅዳር 25 ያገለግላል</p>
+    <div class="pwbox mt-4 justify-center"><span id="tmpPw">482 917</span><button class="x" style="width:30px;height:30px" title="ቅዳ" onclick="toast('ተቀድቷል')"><span class="ms" style="font-size:16px">content_copy</span></button></div>
+    <p class="m-0 mt-2 t2 text-[12px]">ኢሜይሉ ካልደረሰ ይህን ኮድ በስልክ መንገር ይችላሉ። · እስከ ኅዳር 25 ያገለግላል</p>
     <button class="btn btn-primary w-full mt-5" onclick="closeDialog()">ጨርሻለሁ</button>
   </div>
 </div>
@@ -109,7 +109,7 @@ function render() {
       <div class="g"><span class="ms">school</span><a class="truncate flex-1 no-underline" href="gibi-gubae.html?g=${gid}">${g}</a>
         <button class="x" style="width:32px;height:32px" data-menu="${i}" aria-label="ተጨማሪ"><span class="ms" style="font-size:19px">more_vert</span></button></div>
       <div class="menu" id="m${i}">
-        ${invited ? `<button onclick="toast('ጊዜያዊ የይለፍ ቃል ለ${who} እንደገና ተልኳል')"><span class="ms">forward_to_inbox</span>ጊዜያዊ የይለፍ ቃል እንደገና ላክ</button>`
+        ${invited ? `<button onclick="toast('አዲስ የማግበሪያ ኮድ ለ${who} ተልኳል')"><span class="ms">forward_to_inbox</span>የማግበሪያ ኮድ እንደገና ላክ</button>`
                   : `<button onclick="toast('የይለፍ ቃል ማዘጋጃ ሊንክ ለ${who} ተልኳል')"><span class="ms">lock_reset</span>የይለፍ ቃል ዳግም አስጀምር</button>`}
         <button onclick="toast('መረጃው ለማስተካከል ተከፍቷል')"><span class="ms">edit</span>መረጃ አስተካክል</button>
         <button onclick="openAdd('${gid}')"><span class="ms">swap_horiz</span>አስተባባሪውን ቀይር</button>
@@ -118,7 +118,7 @@ function render() {
       </div>
       <a class="person no-underline" href="gibi-gubae.html?g=${gid}"><span class="avatar" style="width:44px;height:44px"><span class="ms" style="font-size:26px">person</span></span>
         <div class="min-w-0"><b>${who}</b>${invited
-          ? `<span class="t2 text-[12px] block">ከ${since} ጀምሮ · የቀድሞ፡ ${prev}</span><span class="pill warn" style="margin-top:4px"><span class="ms">hourglass_top</span>ገና አልገቡም · ጊዜያዊ የይለፍ ቃሉ 5 ቀን ቀርቶታል</span>`
+          ? `<span class="t2 text-[12px] block">ከ${since} ጀምሮ · የቀድሞ፡ ${prev}</span><span class="pill warn" style="margin-top:4px"><span class="ms">hourglass_top</span>ገና አልገቡም · ኮዱ 5 ቀን ቀርቶታል</span>`
           : `<span class="t2 text-[12px]">አስተባባሪ · መጨረሻ የገባው ${LAST[i]}</span>`}</div></a>
       <div class="contact"><span><span class="ms">mail</span><span class="truncate">${mail(who)}</span></span><span><span class="ms">call</span>09${(11 + i * 7) % 89}${(234567 + i * 1111).toString().slice(0, 6)}</span></div>
       <div class="foot">
@@ -155,7 +155,7 @@ function askConfirm() { const g = UNIT.GG.find(x => x[0] === document.getElement
   document.getElementById('confirmBox').classList.remove('hidden'); }
 function createAccount() {
   const name = document.getElementById('aName').value.trim(), mailv = document.getElementById('aMail').value.trim();
-  document.getElementById('doneTxt').innerHTML = `ጊዜያዊ የይለፍ ቃል ወደ <b style="color:var(--text)">${mailv}</b> ተልኳል። <b style="color:var(--text)">${name}</b> በመጀመሪያ መግቢያ የራሱን የይለፍ ቃል ያዘጋጃል።`;
+  document.getElementById('doneTxt').innerHTML = `የማግበሪያ ኮድ ወደ <b style="color:var(--text)">${mailv}</b> ተልኳል። <b style="color:var(--text)">${name}</b> በመጀመሪያ መግቢያ የራሱን የይለፍ ቃል ያዘጋጃል።`;
   document.getElementById('addForm').classList.add('hidden'); document.getElementById('addDone').classList.remove('hidden');
 }
 function openOff(who) { document.getElementById('offWho').textContent = who; document.getElementById('offWhy').value = ''; const b = document.getElementById('offBtn'); b.disabled = true; b.style.opacity = '.5'; openDialog('offDlg'); }
