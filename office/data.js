@@ -24,7 +24,7 @@ window.OFFICE = (() => {
     { id: 'tekle',   name: 'አቡነ ተክለ ሃይማኖት ማስተባበሪያ', leader: 'ወ/ሮ ብርሃን ተፈራ',  acc: 'active',  phone: '0913 776 201', n: 12, wk: [6, 4, 2], lw: [11, 1, 0, 0], old: {},             late: 17 },
     { id: 'giorgis', name: 'ቅዱስ ጊዮርጊስ ማስተባበሪያ',       leader: 'አቶ ዮሐንስ መንግሥቱ', acc: 'active',  phone: '0914 302 557', n: 10, wk: [1, 6, 3], lw: [2, 6, 0, 2],  old: { 2: 4, 3: 1 }, late: 4 },
     { id: 'arsema',  name: 'ቅድስት አርሴማ ማስተባበሪያ',       leader: 'ወ/ት ሐና ጥላሁን',   acc: 'invited', phone: '0915 118 940', n: 11, wk: [3, 6, 2], lw: [8, 1, 1, 1],  old: { 2: 1 },       late: 6,
-      prev: 'አቶ ግርማ ወልዴ', since: 'ኅዳር 14' },
+      prev: 'አቶ ግርማ ወልዴ', since: 'ኅዳር 17' },
     { id: 'michael', name: 'ቅዱስ ሚካኤል ማስተባበሪያ',        leader: 'አቶ ኤፍሬም ካሣ',    acc: 'active',  phone: '0916 640 335', n: 11, wk: [5, 5, 1], lw: [10, 1, 0, 0], old: {},             late: 13 },
   ];
 
