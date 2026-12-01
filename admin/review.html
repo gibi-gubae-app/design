@@ -9,14 +9,14 @@
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 .panel{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px}
 .head{padding:18px 20px}
-.sum{margin-top:14px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--divider)}
+.sum{margin-top:14px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--divider);overflow-x:auto}
 /* this week's attendance per activity: one series (navy), value on top, ወ/ሴ under it */
-.wk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;height:150px;border-bottom:1px solid var(--border);margin-top:12px}
+.wk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(40px,62px);justify-content:start;gap:8px;align-items:end;height:112px;border-bottom:1px solid var(--border);margin-top:12px;width:max-content;max-width:100%}
 .wk .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
-.wk i{display:block;width:100%;max-width:38px;border-radius:4px 4px 0 0;background:var(--primary)}
-.wk b{font-size:13px;color:var(--text)}
+.wk i{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:var(--primary)}
+.wk b{font-size:12.5px;color:var(--text)}
 .wk .none{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.2}
-.wkx{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;padding-top:6px;text-align:center}
+.wkx{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(40px,62px);justify-content:start;gap:8px;padding-top:6px;text-align:center;width:max-content;max-width:100%}
 .wkx span{font-size:11.5px;color:var(--text-2);line-height:1.25}
 .wkx small{display:block;font-size:10.5px;color:var(--muted)}
 .facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--text-2)}
@@ -230,7 +230,7 @@ if (R.s.hasReport) {
     <p class="m-0 mt-1 t2 text-[12.5px] leading-relaxed">የ${R.g} ብቻ፣ ${W.label}። እያንዳንዱ አምድ አንድ ተግባር ነው፤ አንድ ሰው በብዙ ተግባር ሊገኝ ስለሚችል አምዶቹ አይደመሩም።</p>
     <p class="m-0 mt-2 text-[13px]">የመርሐ ግብር ተሳትፎ <b>${prog.t}</b> ነው (ወ ${prog.m} · ሴ ${prog.f})${ch === null || prev.wi === R.wi ? '' : `፤ ከቀደመው ሳምንት (${pT}) ጋር ሲነጻጸር <b style="color:${ch < 0 ? 'var(--warn)' : 'var(--primary)'}">${ch === 0 ? 'ምንም ለውጥ የለም' : Math.abs(ch) + '% ' + (ch < 0 ? 'ቀንሷል' : 'ጨምሯል')}</b>`}።</p>
     <div class="wk" role="img" aria-label="${acts.map(a => `${a.name} ${a.t || 'አልነበረም'}`).join('፣ ')}">${acts.map(a => `<div class="col" title="${a.name}: ${a.t ? `${a.t} (ወ ${a.m} · ሴ ${a.f})` : 'በዚህ ሳምንት አልነበረም'}">
-      ${a.t ? `<b>${a.t}</b><i style="height:${a.t / max * 78}%"></i>` : '<span class="none">አልነበረም</span>'}</div>`).join('')}</div>
+      ${a.t ? `<b>${a.t}</b><i style="height:${a.t / max * 72}%"></i>` : '<span class="none">አልነበረም</span>'}</div>`).join('')}</div>
     <div class="wkx">${acts.map(a => `<span>${a.name}${a.t ? `<small>ወ ${a.m} · ሴ ${a.f}</small>` : ''}</span>`).join('')}</div>
     <div class="facts"><span><span class="ms">calendar_month</span>${prog.n} መርሐ ግብሮች</span><span><span class="ms">task_alt</span>8/8 ክፍሎች ተሞልተዋል</span>
       <span><span class="ms">school</span>${acts.filter(a => a.t && a.name !== 'መርሐ ግብር' && a.name !== 'ስብሰባ' && a.name !== 'ተጨማሪ').length} ትምህርት እና ስልጠና</span></div>`;

@@ -55,7 +55,7 @@ a.cell:hover{filter:brightness(.95)}
       <div id="t-week" class="flex flex-col gap-4">
         <div class="bar">
           <div class="tabs" id="view"><button class="on" data-v="list"><span class="ms">view_list</span>ዝርዝር</button><button data-v="matrix"><span class="ms">grid_view</span>ሰንጠረዥ</button></div>
-          <label class="select" data-f><span class="ms">calendar_month</span><select id="per"></select></label>
+          <button type="button" class="pp-btn" data-f id="per"><span class="ms">calendar_month</span><span id="perL">ሁሉም ጊዜ</span><span class="ms" style="font-size:18px;color:var(--muted)">expand_more</span></button>
           <label class="select" data-f><span class="ms">school</span><select id="ggSel"></select></label>
           <span id="qTag"></span>
         </div>
@@ -103,18 +103,19 @@ const FILTERS = [
   ['wait', 'ውሳኔ የሚጠብቁ', r => r.s.waiting], ['all', 'ሁሉም', () => true], ['r', 'ተመልሷል', r => r.s.k === 'r'],
   ['m', 'ያልገቡ', r => r.s.k === 'm'], ['late', 'የዘገዩ', r => r.s.late || r.s.k === 'm'], ['ok', 'ጸድቋል', r => r.s.done], ['d', 'ረቂቅ', r => r.s.k === 'd' || r.s.k === 'n'],
 ];
-let f = FILTERS.some(x => x[0] === q.get('f')) ? q.get('f') : 'wait', per = q.get('w') || 'all', gsel = q.get('g') || 'all', search = (q.get('q') || '').trim();
-const MONTHS = [...new Set(UNIT.WEEKS.map(w => w.month))];
-document.getElementById('per').innerHTML = '<option value="all">ሁሉም ጊዜ</option>' +
-  `<optgroup label="ወር">${MONTHS.map(m => `<option value="m${m}">${UNIT.M[m - 1]} 2019</option>`).join('')}</optgroup>` +
-  `<optgroup label="ሳምንት">${UNIT.WEEKS.map(w => `<option value="${w.key}">${w.label}</option>`).join('')}</optgroup>`;
-document.getElementById('per').value = per;
+let f = FILTERS.some(x => x[0] === q.get('f')) ? q.get('f') : 'wait', gsel = q.get('g') || 'all', search = (q.get('q') || '').trim();
+// period: null = all time; a week from the dashboard links arrives as ?w=<week key>
+let per = null;
+if (q.get('w')) { const w = UNIT.WEEKS.find(x => x.key === q.get('w')); if (w) per = { kind: 'week', y: 2019, start: w.start }; }
+const perBtn = document.getElementById('per');
+const showPer = () => { document.getElementById('perL').textContent = periodLabel(per); perBtn.classList.toggle('on', !!per); };
+perBtn.onclick = () => periodPicker(perBtn, per, p => { per = p; showPer(); render(); });
+showPer();
 document.getElementById('ggSel').innerHTML = '<option value="all">ሁሉም ግቢ ጉባኤያት (10)</option>' + UNIT.GG.map(g => `<option value="${g[0]}">${g[1]}</option>`).join('');
 document.getElementById('ggSel').value = gsel;
-document.getElementById('per').onchange = e => { per = e.target.value; render(); };
 document.getElementById('ggSel').onchange = e => { gsel = e.target.value; render(); };
 if (search) { f = 'all'; document.getElementById('qTag').innerHTML = `<span class="qtag"><span class="ms" style="font-size:17px">search</span>«${search}»<a class="x" style="width:24px;height:24px" href="reports.html" aria-label="አጽዳ"><span class="ms" style="font-size:15px">close</span></a></span>`; }
-const inPer = r => per === 'all' || (per[0] === 'm' ? r.week.month === +per.slice(1) : r.week.key === per);
+const inPer = r => inPeriod(per, r.week.start);
 const action = r => r.s.waiting ? `<a class="btn btn-soft btn-sm" href="review.html?r=${r.id}">ገምግም</a>`
   : r.s.k === 'm' || r.s.k === 'n' || r.s.k === 'r' ? `<button class="btn btn-line btn-sm" onclick="remind(['${r.who}'], '${r.s.k === 'm' ? 'missing' : r.s.k === 'r' ? 'returned' : 'start'}', '${r.week.label}')"><span class="ms">notifications</span>አስታውስ</button>`
   : r.s.k === 'd' ? '<span class="t2 text-[12.5px]">እየተሞላ ነው</span>'

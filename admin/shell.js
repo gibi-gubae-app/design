@@ -101,6 +101,80 @@
   };
   window.openExport = () => openDialog('exportDlg');
 
+  // ---- Ethiopian calendar period picker: week / month / quarter / year, any year ----
+  // periodPicker(button, current, onPick); current/pick = null (all time) or {kind, y, m?, q?, start?}
+  const EM = ['መስከረም', 'ጥቅምት', 'ኅዳር', 'ታኅሣሥ', 'ጥር', 'የካቲት', 'መጋቢት', 'ሚያዝያ', 'ግንቦት', 'ሰኔ', 'ሐምሌ', 'ነሐሴ', 'ጳጉሜ'];
+  const yLen = y => (y % 4 === 3 ? 366 : 365);                       // ጳጉሜ 6 when year % 4 = 3
+  const firstWd = y => { let d = 4; for (let k = 2019; k < y; k++) d += yLen(k); for (let k = y; k < 2019; k++) d -= yLen(k); return ((d % 7) + 7) % 7; }; // Monday = 0; 2019 starts Friday
+  const dim = (y, m) => (m < 13 ? 30 : (y % 4 === 3 ? 6 : 5));
+  const dIdx = (m, d) => (m - 1) * 30 + d;
+  const satCol = (y, i) => ((firstWd(y) + i - 1) % 7 + 2) % 7;      // Saturday = column 0
+  const dLabel = i => { const m = Math.floor((i - 1) / 30) + 1, d = (i - 1) % 30 + 1; return `${EM[m - 1]} ${d}`; };
+  const TODAY_Y = 2019, TODAY_I = window.UNIT ? UNIT.TODAY : dIdx(3, 18);
+  const future = (y, i) => y > TODAY_Y || (y === TODAY_Y && i > TODAY_I);
+  const QM = [[1, 3], [4, 6], [7, 9], [10, 13]];
+  window.periodLabel = p => !p ? 'ሁሉም ጊዜ'
+    : p.kind === 'week' ? `${dLabel(p.start)} – ${dLabel(Math.min(p.start + 6, 365 + (p.y % 4 === 3)))}, ${p.y}`.replace(/^(\S+) (\d+) – \1 /, '$1 $2 – ')
+    : p.kind === 'month' ? `${EM[p.m - 1]} ${p.y}` : p.kind === 'quarter' ? `${p.q}ኛ ሩብ ዓመት ${p.y}` : `${p.y} ዓ.ም`;
+  // does a report week (2019 day number) fall in the chosen period?
+  window.inPeriod = (p, start, year = 2019) => { if (!p) return true; if (p.y !== year) return false;
+    const end = start + 6, m = Math.floor((Math.min(end, 365) - 1) / 30) + 1;          // a week belongs to the month it ends in
+    return p.kind === 'week' ? p.start === start : p.kind === 'month' ? p.m === m : p.kind === 'quarter' ? m >= QM[p.q - 1][0] && m <= QM[p.q - 1][1] : true; };
+  const pp = document.createElement('div'); pp.className = 'pp'; document.body.append(pp);
+  let ppAnchor = null;
+  document.addEventListener('click', e => { if (ppAnchor && !pp.contains(e.target) && !ppAnchor.contains(e.target)) { pp.classList.remove('open'); ppAnchor = null; } });
+  window.periodPicker = (btn, cur, onPick) => {
+    if (ppAnchor === btn) { pp.classList.remove('open'); ppAnchor = null; return; }
+    ppAnchor = btn;
+    const hasWeek = new Set(window.UNIT ? UNIT.WEEKS.map(w => w.start) : []);
+    let y = cur ? cur.y : TODAY_Y, kind = cur ? cur.kind : 'week', m = cur && cur.m ? cur.m : cur && cur.start ? Math.floor((cur.start - 1) / 30) + 1 : 3;
+    const pick = p => { pp.classList.remove('open'); ppAnchor = null; onPick(p); };
+    const render = () => {
+      let body = '';
+      if (kind === 'week') {
+        const lead = satCol(y, dIdx(m, 1)), days = dim(y, m);
+        body = `<div class="pp-head" style="margin-bottom:6px"><button class="pp-nav" data-mn="-1" ${m === 1 ? 'disabled' : ''}><span class="ms">chevron_left</span></button><b style="font-size:14px">${EM[m - 1]}</b>
+          <button class="pp-nav" data-mn="1" ${m === 13 ? 'disabled' : ''}><span class="ms">chevron_right</span></button></div>
+          <div class="pp-grid">${['ቅዳ', 'እሑ', 'ሰኞ', 'ማክ', 'ረቡ', 'ሐሙ', 'ዓር'].map(w => `<span class="wd">${w}</span>`).join('')}${'<span></span>'.repeat(lead)}`;
+        for (let d = 1; d <= days; d++) {
+          const i = dIdx(m, d), col = satCol(y, i), start = i - col, sel = cur && cur.kind === 'week' && cur.y === y && cur.start === start;
+          const has = y === 2019 && hasWeek.has(start) && col === 0;
+          body += `<button data-d="${i}" class="${sel ? 'sel' : ''} ${col === 0 ? 'first' : ''} ${col === 6 ? 'last' : ''} ${has ? 'has' : ''}" ${future(y, i) ? 'disabled' : ''}>${d}</button>`;
+        }
+        body += '</div>';
+      } else if (kind === 'month') {
+        body = `<div class="pp-list">${EM.map((n, k) => { const mm = k + 1, sel = cur && cur.kind === 'month' && cur.y === y && cur.m === mm;
+          const has = y === 2019 && [...hasWeek].some(st => Math.floor((Math.min(st + 6, 365) - 1) / 30) + 1 === mm);
+          return `<button data-m="${mm}" class="${sel ? 'sel' : ''} ${has ? 'has' : ''}" ${future(y, dIdx(mm, 1)) ? 'disabled' : ''}>${n}</button>`; }).join('')}</div>`;
+      } else if (kind === 'quarter') {
+        body = `<div class="pp-list q">${QM.map(([a, b], k) => { const sel = cur && cur.kind === 'quarter' && cur.y === y && cur.q === k + 1, has = y === 2019 && k === 0;
+          return `<button data-q="${k + 1}" class="${sel ? 'sel' : ''} ${has ? 'has' : ''}" ${future(y, dIdx(a, 1)) ? 'disabled' : ''}>${k + 1}ኛ ሩብ ዓመት<small>${EM[a - 1]} – ${EM[b - 1]}</small></button>`; }).join('')}</div>`;
+      } else {
+        body = `<div class="pp-list q"><button data-y="${y}" class="${cur && cur.kind === 'year' && cur.y === y ? 'sel' : ''} ${y === 2019 ? 'has' : ''}" style="grid-column:1/-1">${y} ዓ.ም<small>መስከረም 1 – ጳጉሜ ${dim(y, 13)}</small></button></div>`;
+      }
+      pp.innerHTML = `<div class="pp-head"><button class="pp-nav" data-y="-1"><span class="ms">chevron_left</span></button><b>${y} ዓ.ም</b>
+          <button class="pp-nav" data-y="1" ${y >= TODAY_Y ? 'disabled' : ''}><span class="ms">chevron_right</span></button></div>
+        <div class="pp-kinds">${[['week', 'ሳምንት'], ['month', 'ወር'], ['quarter', 'ሩብ ዓመት'], ['year', 'ዓመት']].map(([k, l]) => `<button data-k="${k}" class="${k === kind ? 'on' : ''}">${l}</button>`).join('')}</div>
+        ${body}
+        <div class="pp-foot"><span>${kind === 'week' ? 'ቀን ሲነኩ ሳምንቱ (ቅዳሜ–ዓርብ) ይመረጣል' : ''}<span style="color:var(--gold)"> ●</span> ሪፖርት ያለበት</span><button data-all>ሁሉም ጊዜ</button></div>`;
+      pp.querySelectorAll('.pp-head [data-y]').forEach(b => b.onclick = () => { y = Math.min(TODAY_Y, y + +b.dataset.y); render(); });
+      pp.querySelectorAll('[data-mn]').forEach(b => b.onclick = () => { m = Math.min(13, Math.max(1, m + +b.dataset.mn)); render(); });
+      pp.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { kind = b.dataset.k; render(); });
+      pp.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const i = +b.dataset.d; pick({ kind: 'week', y, start: Math.max(1, i - satCol(y, i)) }); });
+      pp.querySelectorAll('[data-m]').forEach(b => b.onclick = () => pick({ kind: 'month', y, m: +b.dataset.m }));
+      pp.querySelectorAll('[data-q]').forEach(b => b.onclick = () => pick({ kind: 'quarter', y, q: +b.dataset.q }));
+      pp.querySelectorAll('.pp-list [data-y]').forEach(b => b.onclick = () => pick({ kind: 'year', y }));
+      pp.querySelector('[data-all]').onclick = () => pick(null);
+      // highlight the hovered week row
+      pp.querySelectorAll('.pp-grid [data-d]').forEach(b => b.onmouseenter = () => { const i = +b.dataset.d, st = i - satCol(y, i);
+        pp.querySelectorAll('.pp-grid [data-d]').forEach(x => { const j = +x.dataset.d; x.classList.toggle('wk', !x.classList.contains('sel') && j >= st && j < st + 7); }); });
+      const r = btn.getBoundingClientRect();
+      pp.style.top = (r.bottom + scrollY + 6) + 'px';
+      pp.style.left = Math.max(12, Math.min(r.left + scrollX, innerWidth - pp.offsetWidth - 12)) + 'px';
+    };
+    pp.classList.add('open'); render();
+  };
+
   // ---- any other "send" action: ask first, then do it ----
   // ask('ኮድ ይላክ?', 'text…', 'ላክ', () => toast('…'))
   const ak = document.createElement('div');
