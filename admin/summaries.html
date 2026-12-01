@@ -21,8 +21,6 @@
 .prob .n{min-width:44px;height:24px;border-radius:99px;background:var(--primary-tint);color:var(--primary);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
 .sec-t td:first-child{font-weight:500}
 .sec-t td{white-space:nowrap}
-#ggTbl th[data-s]{cursor:pointer;user-select:none}#ggTbl th[data-s]:hover{color:var(--primary)}#ggTbl th.on{color:var(--primary)}
-#ggTbl td.n,#ggTbl th.n{text-align:right}#ggTbl tbody tr{cursor:pointer}#ggTbl tr.total td{font-weight:700;background:#F8FAFC;cursor:default}
 .zero{color:#C3CAD4}
 .note-box{padding:16px 18px}
 </style>
@@ -62,13 +60,6 @@
         </section>
       </div>
 
-      <!-- every Gibi Gubae: how many of each activity were held -->
-      <section class="card overflow-hidden">
-        <div class="card-h"><span class="ms" style="color:var(--primary)">table_chart</span><h3>በግቢ ጉባኤ · ዝርዝር</h3></div>
-        <p class="m-0 px-[18px] pt-1 t2 text-[12.5px]">እያንዳንዱ ግቢ ጉባኤ በዚህ ጊዜ ስንት መርሐ ግብር፣ ኮርስ፣ ስልጠና… እንዳካሄደ (ከጸደቁ ሪፖርቶች)። ለመደርደር የአምዱን ርዕስ ይንኩ፤ ለዝርዝር ረድፉን ይንኩ።</p>
-        <div class="tbl-wrap mt-2"><table class="tbl" id="ggTbl" style="min-width:860px"><thead id="ggHead"></thead><tbody id="ggRows"></tbody></table></div>
-      </section>
-
       <section class="card overflow-hidden">
         <div class="card-h"><span class="ms" style="color:var(--primary)">summarize</span><h3>ተሳትፎ በተግባር</h3></div>
         <p class="m-0 px-[18px] pt-1 t2 text-[12.5px]">እያንዳንዱ ተግባር ለብቻው ተቆጥሯል፤ አንድ ሰው በብዙ ተግባር ሊገኝ ስለሚችል አንድ ላይ መደመር የሰው ብዛት አይሰጥም።</p>
@@ -103,7 +94,7 @@ const PERIODS = {
   quarter: [['1ኛ ሩብ ዓመት 2019 (እስካሁን)', wIdx(() => true), EARLY], ['4ኛ ሩብ ዓመት 2018', null, 1]],
   year: [['2019 ዓ.ም (እስካሁን)', wIdx(() => true), EARLY], ['2018 ዓ.ም', null, 4.1]],
 };
-let kind = 'month', pi = 0, gsel = 'all', measure = 'att', act = 'prog', sortBy = 'prog';
+let kind = 'month', pi = 0, gsel = 'all', measure = 'att', act = 'prog';
 // activities: [key, name, held per approved report week (one value per Gibi Gubae), attendance as a share of programme attendance]
 const ACTS = [
   ['prog', 'መርሐ ግብር', [2, 2, 2, 1, 2, 1, 1, 2, 2, 3], 1],
@@ -143,8 +134,8 @@ function render() {
   document.getElementById('basis').innerHTML = `<span class="ms" style="font-size:17px">verified</span>${d.label} · ${d.weeks} ሳምንታት · ${d.approved} ከ${d.expected} ሪፖርቶች ጸድቀዋል · <b style="color:var(--text)">የጸደቁ ሪፖርቶች ብቻ ይቆጠራሉ</b>`;
   document.getElementById('kpis').innerHTML = [
     ['groups', 'የመርሐ ግብር ተሳትፎ', fmt(total), `ወ ${fmt(m)} · ሴ ${fmt(f)}`],
-    ['calendar_month', 'የተካሄዱ መርሐ ግብሮች', fmt(d.gis.reduce((a, gi, k) => a + stat(d, k, 'prog').cnt, 0)), 'ከጸደቁ ሪፖርቶች'],
-    ['school', 'ኮርስ፣ ስልጠና እና አብነት', fmt(d.gis.reduce((a, gi, k) => a + ['course', 'lang', 'train', 'abinet'].reduce((b, key) => b + stat(d, k, key).cnt, 0), 0)), 'የተካሄዱ ክፍለ ጊዜዎች'],
+    ['calendar_month', 'መርሐ ግብሮች', fmt(d.approved * 2), 'በአማካይ በሳምንት 2'],
+    ['school', 'ኮርስ፣ ስልጠና እና አብነት', fmt(d.approved * 1.1), 'ክፍለ ጊዜዎች'],
     ['schedule', 'በሰዓቱ የገቡ ሪፖርቶች', d.onTime + '%', 'ከሰኞ ማታ በፊት'],
   ].map(([ic, l, v, sub]) => `<div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">${ic}</span></span>${l}</div><b>${v}</b><span class="k-sub">${sub}</span></div>`).join('');
   // ---- chart: one activity, people or how many held ----
@@ -169,24 +160,12 @@ function render() {
     bars.innerHTML = per.map(([n, v]) => `<div class="hbar" title="${n}: ${fmt(v)}"><span class="nm">${n}</span><span class="tr">${v ? `<i style="width:${v / max * 100}%"></i>` : ''}</span><b class="${v ? '' : 'zero'}">${v ? fmt(v) : 'የለም'}</b></div>`).join('');
     bars.setAttribute('aria-label', per.map(p => `${p[0]} ${p[1]}`).join('፣ '));
   }
-  // ---- table: every Gibi Gubae × every activity (how many held) ----
-  const COLS = [['ok', 'የጸደቁ ሪፖርቶች'], ...ACTS.map(a => [a[0], a[1]]), ['att', 'የመርሐ ግብር ተሳትፎ']];
-  const rows = d.gis.map((gi, k) => { const r = { gi, name: UNIT.GG[gi][1], who: UNIT.GG[gi][2], ok: d.nOk[k], att: d.per[k][1] };
-    ACTS.forEach(a => r[a[0]] = stat(d, k, a[0]).cnt); return r; }).sort((a, b) => b[sortBy] - a[sortBy]);
-  document.getElementById('ggHead').innerHTML = `<tr><th>ግቢ ጉባኤ</th>${COLS.map(([k, l]) => `<th class="n ${k === sortBy ? 'on' : ''}" data-s="${k}">${l}${k === sortBy ? ' ↓' : ''}</th>`).join('')}</tr>`;
-  const tot = k => rows.reduce((a, r) => a + r[k], 0);
-  document.getElementById('ggRows').innerHTML = rows.map(r => `<tr onclick="location.href='gibi-gubae.html?g=${UNIT.GG[r.gi][0]}'">
-    <td><span class="who"><span class="min-w-0"><b>${r.name}</b><small>${r.who}</small></span></span></td>
-    ${COLS.map(([k]) => `<td class="n ${r[k] ? '' : 'zero'}">${r[k] ? fmt(r[k]) : '—'}</td>`).join('')}</tr>`).join('') +
-    (rows.length > 1 ? `<tr class="total"><td>ድምር</td>${COLS.map(([k]) => `<td class="n">${fmt(tot(k))}</td>`).join('')}</tr>` : '');
-  document.querySelectorAll('#ggHead [data-s]').forEach(h => h.onclick = () => { sortBy = h.dataset.s; render(); });
   document.getElementById('probs').innerHTML = [['የአዳራሽ እጥረት', .22], ['የፈተና ወቅት ተሳትፎ ቀንሷል', .17], ['ተተኪ መምህር ማግኘት አስቸጋሪ ነው', .12], ['ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም', .1], ['የመዝሙር መሣሪያ እጥረት', .05]]
     .map(([p, r]) => `<div class="prob"><span class="n">${Math.max(1, Math.round(d.approved * r))}</span><span class="flex-1">${p}</span></div>`).join('');
   // መርሐ ግብሮች = the KPI above; other activities are counted on their own
   const S = [['መርሐ ግብሮች', 2, 1], ['ተከታታይ ኮርሶች', .45, .26], ['በሌሎች ቋንቋዎች ኮርሶች', .15, .05], ['ሳምንታዊ ስልጠና', .3, .17], ['አብነት እና ግዕዝ', .2, .07], ['የመዝሙር ጥናት', .5, .18], ['ስብሰባዎች', .95, .04]];
-  const held = ['prog', 'course', 'lang', 'train', 'abinet', 'mezmur', 'meet'].map(key => d.gis.reduce((a, gi, k) => a + stat(d, k, key).cnt, 0));
   document.getElementById('secRows').innerHTML = S.map(([n, c, share], i) => { const t = Math.round(total * share), mm = i ? Math.round(t * .486) : m;
-    return `<tr><td>${n}</td><td>${fmt(held[i])}</td><td>${fmt(mm)}</td><td>${fmt(t - mm)}</td><td><b style="font-weight:600">${fmt(t)}</b></td></tr>`; }).join('');
+    return `<tr><td>${n}</td><td>${fmt(d.approved * c)}</td><td>${fmt(mm)}</td><td>${fmt(t - mm)}</td><td><b style="font-weight:600">${fmt(t)}</b></td></tr>`; }).join('');
 }
 function fillPeriods() { document.getElementById('period').innerHTML = PERIODS[kind].map((p, i) => `<option value="${i}">${p[0]}</option>`).join(''); pi = 0; }
 document.getElementById('kind').onclick = e => { const b = e.target.closest('button'); if (!b) return;
