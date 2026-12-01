@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>የውሳኔዎች መዝገብ · ጽ/ቤት</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+.a{display:flex;gap:14px;padding:13px 18px;text-decoration:none;color:inherit}
+.a + .a{border-top:1px solid var(--divider)}
+a.a:hover{background:#F9FBFD}
+.a .ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary-tint);color:var(--primary)}
+.a .ic.ok{background:var(--ok-bg);color:var(--ok)}.a .ic.warn{background:var(--warn-bg);color:#B26A00}.a .ic.err{background:var(--err-bg);color:var(--err)}
+.a b{font-size:13.5px;font-weight:600}.a p{margin:2px 0 0;font-size:12.5px;color:var(--text-2);line-height:1.5}
+.a small{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;padding-left:10px}
+.grp{font-size:12px;font-weight:600;color:var(--muted);padding:14px 18px 4px}
+.select select{border:0;background:transparent;outline:none;max-width:240px}
+</style>
+</head>
+<body data-role="office" data-page="activity" data-title="የውሳኔዎች መዝገብ">
+<div class="main"><div class="content"><div class="glow"></div>
+  <div class="layer flex flex-col gap-4" style="max-width:900px">
+    <p class="m-0 t2 text-[13px] flex items-center gap-1.5"><span class="ms" style="font-size:17px">shield</span>የኃላፊዎች እና የጽ/ቤቱ ውሳኔዎች፡ ማን፣ መቼ እና ለምን። መሰረዝ አይቻልም።</p>
+    <div class="flex flex-wrap gap-2 items-center"><label class="select"><span class="ms">hub</span><select id="uSel"></select></label><div class="flex flex-wrap gap-2" id="chips"></div></div>
+    <section class="card overflow-hidden" id="list"></section>
+  </div></div></div>
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script src="../admin/shell.js"></script>
+<script>
+// [day, unit id, kind, icon, colour, title, detail, who, time, link]
+const A = [
+  ['ዛሬ', 'office', 'team', 'group_add', '', 'የቡድን አባል ጥያቄ', 'ወ/ሮ ሰላማዊት ኃይሉ «አቶ ቴዎድሮስ ገብሩ» እንዲጨመሩ ጠይቀዋል · ሁለተኛ አባል ማጽደቅ ይጠበቃል', 'ጽ/ቤት', '9:40 ጠዋት', 'settings.html'],
+  ['ሐሙስ፣ ኅዳር 17', 'sali', 'return', 'undo', 'warn', 'ሪፖርት መለሱ', 'አዲስ አበባ ዩኒቨርሲቲ · ኅዳር 5 – 11 · «በመርሐ ግብር 2 ላይ የተሳታፊ ቁጥር በወ/ሴ ይለይ…»', 'መ/ር ተስፋዬ አበበ', '4:30 ከቀኑ', 'report.html?r=aau.w05'],
+  ['ሐሙስ፣ ኅዳር 17', 'yared', 'structure', 'add_home_work', '', 'ግቢ ጉባኤ ጨመሩ', 'የካቲት 12 ሆስፒታል ሜዲካል ኮሌጅ', 'ዲ/ን ሳሙኤል ግርማ', '11:15 ጠዋት', 'structure.html?tab=gg&u=yared'],
+  ['ረቡዕ፣ ኅዳር 16', 'sali', 'account', 'person_add', '', 'አስተባባሪ ቀየሩ', 'ኢትዮጵያ ሲቪል ሰርቪስ ዩኒቨርሲቲ · ሰላም ተስፋዬ → ማርታ ሰለሞን', 'መ/ር ተስፋዬ አበበ', '10:20 ጠዋት', 'gibi-gubae.html?g=ecsu'],
+  ['ማክሰኞ፣ ኅዳር 15', 'sali', 'undo', 'lock_open', 'warn', 'ጽድቁን አነሱ', 'ኮተቤ ትምህርት ዩኒቨርሲቲ · ጥቅምት 28 – ኅዳር 4 · ምክንያት፡ «የሴት ተሳታፊ ቁጥር ስህተት» · ከተስተካከለ በኋላ እንደገና ጸድቋል', 'መ/ር ተስፋዬ አበበ', '2:00 ከቀኑ', 'report.html?r=kotebe.w28'],
+  ['ማክሰኞ፣ ኅዳር 15', 'tekle', 'approve', 'verified', 'ok', '11 ሪፖርቶችን አጸደቁ', 'ኅዳር 5 – 11', 'ወ/ሮ ብርሃን ተፈራ', '8:10 ማታ', 'reports.html?u=tekle'],
+  ['ሰኞ፣ ኅዳር 14', 'arsema', 'structure', 'swap_horiz', '', 'ኃላፊ ተቀየረ (ጽ/ቤት)', 'ቅድስት አርሴማ ማስተባበሪያ · አቶ ግርማ ወልዴ → ወ/ት ሐና ጥላሁን · የማግበሪያ ኮድ ተልኳል', 'ዲ/ን ዘላለም ታደሰ', '3:00 ከቀኑ', 'structure.html'],
+  ['ሰኞ፣ ኅዳር 14', 'office', 'msg', 'campaign', '', 'መልእክት ተላከ (ጽ/ቤት)', '«የአስተባባሪዎች ስልጠና» ለሁሉም ኃላፊዎች (6)', 'ዲ/ን ዘላለም ታደሰ', '10:00 ጠዋት', 'messages.html'],
+  ['ዓርብ፣ ኅዳር 11', 'giorgis', 'msg', 'notifications', '', 'ኃላፊ ተታወሱ (ጽ/ቤት)', 'አቶ ዮሐንስ መንግሥቱ · 9 ሪፖርቶች ውሳኔ ይጠብቃሉ', 'ወ/ሮ ሰላማዊት ኃይሉ', '5:30 ከቀኑ', 'unit.html?u=giorgis'],
+];
+const KINDS = [['all', 'ሁሉም'], ['approve', 'ማጽደቅ'], ['return', 'መመለስ'], ['undo', 'ጽድቅ ማንሳት'], ['structure', 'መዋቅር'], ['account', 'መለያዎች'], ['msg', 'መልእክቶች'], ['team', 'የጽ/ቤት ቡድን']];
+let k = 'all', uf = 'all';
+document.getElementById('uSel').innerHTML = '<option value="all">ሁሉም</option><option value="office">ጽ/ቤት</option>' + OFFICE.UNITS.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+document.getElementById('uSel').onchange = e => { uf = e.target.value; render(); };
+function render() {
+  const base = A.filter(a => uf === 'all' || a[1] === uf);
+  document.getElementById('chips').innerHTML = KINDS.map(([id, l]) => `<button class="chip ${id === k ? 'on' : ''}" data-k="${id}">${l} <b>${base.filter(a => id === 'all' || a[2] === id).length}</b></button>`).join('');
+  let html = '', grp = '';
+  base.filter(a => k === 'all' || a[2] === k).forEach(([g, uid, , ic, c, t, d, who, when, href]) => {
+    if (g !== grp) { html += `<div class="grp">${g}</div>`; grp = g; }
+    const un = uid === 'office' ? 'ጽ/ቤት' : OFFICE.byId(uid).name;
+    html += `<a class="a" href="${href}"><span class="ic ${c}"><span class="ms" style="font-size:18px">${ic}</span></span><div class="min-w-0"><b>${t}</b><p>${d}</p><p style="color:var(--muted)">${who} · ${un}</p></div><small>${when}</small></a>`; });
+  document.getElementById('list').innerHTML = html || '<p class="t2 text-center p-6 m-0">ምንም የለም</p>';
+  document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { k = c.dataset.k; render(); });
+}
+render();
+</script>
+</body>
+</html>

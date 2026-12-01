@@ -58,6 +58,35 @@ All admin pages read the same demo data (`admin/data.js`), so numbers and status
 
 Totals for a ማስተባበሪያ are the sum of its Gibi Gubaes' reports (e.g. last week ወ 351 + ሴ 366 = 717). Official totals count approved reports only (394 of the 717).
 
+## Tsefet Bet website (ጽሕፈት ቤት)
+
+For the office team (about 3 people), in `office/`. Same look and shared code as the leader website (`admin/admin.css`, `admin/shell.js`).
+Open `office/index.html`.
+
+| # | Page | File |
+|---|---|---|
+| T0 | Login, first-time activation with email + 6-digit code | `office/login.html` |
+| T1 | Dashboard: all 6 units together, needs attention (slow leaders, missing reports), merged chart | `office/index.html` |
+| T2 | Compare units for a week / month / quarter / year | `office/units.html` |
+| T3 | One unit: merged numbers, leader (remind / call), its Gibi Gubaes | `office/unit.html?u=…` |
+| T4 | One Gibi Gubae and its reports | `office/gibi-gubae.html?g=…` |
+| T5 | A weekly report, read only | `office/report.html?r=…` |
+| T6 | All reports, filters by unit, status, period | `office/reports.html` |
+| T7 | Summaries (month / quarter / year), export PDF / Excel | `office/summaries.html`, `office/export.html` |
+| T8 | Structure: units and leaders; Gibi Gubaes (add, edit, move, close) and Astebabari | `office/structure.html` |
+| T9 | Messages to leaders | `office/messages.html` |
+| T10 | Decisions log | `office/activity.html` |
+| T11 | Notifications | `office/notifications.html` |
+| T12 | Team and settings | `office/settings.html` |
+
+Rules for Tsefet Bet:
+- **Read only for reports.** Tsefet Bet never approves or returns; it sees unapproved reports marked "not final". Official totals = approved only.
+- **Everything is automatic.** Leaders send nothing to Tsefet Bet; unit and office summaries (weekly, monthly, quarterly, yearly) are calculated from the approved reports of each unit's Gibi Gubaes.
+- **Merged first.** The dashboard shows all units together; details open only when chosen (unit → Gibi Gubae → report).
+- **Reminders and messages go to leaders only.** Every send asks for confirmation.
+- **Team of 3, two-person rule.** Adding or removing a Tsefet Bet member needs one member to ask and a second member to approve.
+  The removed person is signed out everywhere and gets an email. Anyone can sign out their own devices. The system administrator helps if only one member is left.
+
 ## Main rules
 
 - **Leader accounts:** Tsefet Bet adds the leader (name, email, phone, ማስተባበሪያ). The system emails a 6-digit activation

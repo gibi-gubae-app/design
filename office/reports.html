@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ሪፖርቶች · ጽ/ቤት</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.select select{border:0;background:transparent;outline:none;max-width:240px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.qtag{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 6px 0 12px;border-radius:99px;background:var(--primary-tint);color:var(--primary);font-size:13px}
+</style>
+</head>
+<body data-role="office" data-page="reports" data-title="ሪፖርቶች">
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer flex flex-col gap-4">
+      <p class="m-0 t2 text-[13px] flex items-center gap-1.5 pt-1"><span class="ms" style="font-size:17px">visibility</span>የሁሉም ማስተባበሪያዎች ሳምንታዊ ሪፖርቶች · ለንባብ ብቻ። ያልጸደቁ ሪፖርቶች «ገና አልጸደቀም» ተብለው ይታያሉ፤ በይፋዊ ድምር ውስጥ አይቆጠሩም።</p>
+      <div class="bar">
+        <button type="button" class="pp-btn" id="per"><span class="ms">calendar_month</span><span id="perL"></span><span class="ms" style="font-size:18px;color:var(--muted)">expand_more</span></button>
+        <label class="select"><span class="ms">hub</span><select id="uSel"></select></label>
+        <span id="qTag"></span>
+        <button class="btn btn-line ml-auto" onclick="openExport()"><span class="ms">download</span>አውጣ</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <section class="card overflow-hidden">
+        <div class="tbl-wrap"><table class="tbl resp"><thead><tr><th>ሳምንት</th><th>ግቢ ጉባኤ እና ማስተባበሪያ</th><th>ሁኔታ</th><th>ተሳትፎ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div class="p-6 text-center t2 hidden" id="empty"><span class="ms" style="font-size:34px;color:#B7C2D3">task_alt</span><p class="m-0 mt-1">በዚህ ማጣሪያ ምንም ሪፖርት የለም።</p></div>
+        <div class="p-3 text-center hidden" id="moreBox" style="border-top:1px solid var(--divider)"><button class="btn btn-line" id="moreBtn"></button></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script src="../admin/shell.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const ALL = OFFICE.reports();
+const FILTERS = [['all', 'ሁሉም', () => true], ['ok', 'ጸድቋል', r => r.s.done], ['wait', 'ኃላፊው ጋ የሚጠብቁ', r => r.s.waiting], ['r', 'ተመልሷል', r => r.s.k === 'r'],
+  ['m', 'ያልገቡ', r => r.s.k === 'm'], ['late', 'የዘገዩ', r => r.s.late], ['open', 'ገና ያልተላኩ (ይህ ሳምንት)', r => r.s.k === 'd' || r.s.k === 'n']];
+let f = FILTERS.some(x => x[0] === q.get('f')) ? q.get('f') : 'all', usel = q.get('u') || 'all', search = (q.get('q') || '').trim(), limit = 40;
+// start with ONE finished week (not every report at once); a ?w=<week> link opens that week
+const wk = UNIT.WEEKS.find(w => w.key === q.get('w')) || UNIT.WEEKS[1];
+let per = search || q.get('u') ? null : { kind: 'week', y: 2019, start: wk.start };
+const perBtn = document.getElementById('per');
+perBtn.onclick = () => periodPicker(perBtn, per, p => { per = p; limit = 40; render(); });
+document.getElementById('uSel').innerHTML = '<option value="all">ሁሉም ማስተባበሪያዎች (6)</option>' + OFFICE.UNITS.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+document.getElementById('uSel').value = usel;
+document.getElementById('uSel').onchange = e => { usel = e.target.value; limit = 40; render(); };
+if (search) document.getElementById('qTag').innerHTML = `<span class="qtag"><span class="ms" style="font-size:17px">search</span>«${search}»<a class="x" style="width:24px;height:24px" href="reports.html" aria-label="አጽዳ"><span class="ms" style="font-size:15px">close</span></a></span>`;
+document.getElementById('moreBtn').onclick = () => { limit += 40; render(); };
+
+function render() {
+  document.getElementById('perL').textContent = periodLabel(per); perBtn.classList.toggle('on', !!per);
+  const base = ALL.filter(r => inPeriod(per, r.week.start) && (usel === 'all' || r.unit.id === usel) && (!search || (r.g + r.who + r.unit.name + r.unit.leader).includes(search)));
+  document.getElementById('chips').innerHTML = FILTERS.map(([k, l, fn]) => `<button class="chip ${k === f ? 'on' : ''}" data-k="${k}">${l} <b>${base.filter(fn).length}</b></button>`).join('');
+  document.querySelectorAll('#chips .chip').forEach(c => c.onclick = () => { f = c.dataset.k; limit = 40; render(); });
+  const list = base.filter(FILTERS.find(x => x[0] === f)[2]);
+  if (f === 'wait') list.sort((a, b) => a.sentDay - b.sentDay);
+  document.getElementById('empty').classList.toggle('hidden', list.length > 0);
+  document.getElementById('moreBox').classList.toggle('hidden', list.length <= limit);
+  document.getElementById('moreBtn').textContent = `ተጨማሪ አሳይ (${list.length - limit} ይቀራሉ)`;
+  document.getElementById('rows').innerHTML = list.slice(0, limit).map(r => { const t = r.att[0] + r.att[1];
+    return `<tr><td class="whitespace-nowrap">${r.week.label}</td>
+      <td><a class="who no-underline" href="${r.s.hasReport ? `report.html?r=${r.id}` : `gibi-gubae.html?g=${r.gid}`}"><span class="av hide-sm"><span class="ms">school</span></span><span class="min-w-0"><b>${r.g}</b><small>${r.unit.name} · ${r.who}</small></span></a></td>
+      <td><span class="inline-flex flex-wrap gap-1"><span class="pill ${r.s.c}"><span class="ms">${r.s.ic}</span>${r.s.k === 'd' ? `ረቂቅ · ${r.s.p}/8` : r.s.l}</span>${r.s.late ? '<span class="pill err">ዘግይቶ ገብቷል</span>' : ''}${r.s.waiting && UNIT.TODAY - r.sentDay > 7 ? `<span class="pill warn">${UNIT.TODAY - r.sentDay} ቀን</span>` : ''}</span></td>
+      <td class="c-att">${t ? `<b style="font-weight:600">${t}</b> <span class="t2 text-[12px]">${r.s.done ? 'ጸድቋል' : 'ገና አልጸደቀም'}</span>` : '<span class="muted">—</span>'}</td>
+      <td class="c-act text-right whitespace-nowrap">${r.s.hasReport ? `<a class="btn btn-line btn-sm" href="report.html?r=${r.id}">ክፈት</a>` : ''}</td></tr>`; }).join('');
+}
+render();
+</script>
+</body>
+</html>

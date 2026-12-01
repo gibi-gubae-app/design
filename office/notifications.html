@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ማሳወቂያዎች · ማስተባበሪያ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+.n{display:flex;gap:14px;padding:14px 18px;text-decoration:none;position:relative}
+.n + .n{border-top:1px solid var(--divider)}
+.n.unread{background:#FAFCFF}
+.n.unread::after{content:'';position:absolute;right:18px;top:20px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.n .ic{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary-tint);color:var(--primary)}
+.n .ic.err{background:var(--err-bg);color:var(--err)}.n .ic.warn{background:var(--warn-bg);color:#B26A00}
+.n b{display:block;font-size:14px;padding-right:20px}.n p{margin:3px 0 0;font-size:13px;color:var(--text-2);line-height:1.55}
+.n small{font-size:12px;color:var(--muted)}
+.grp{font-size:12px;font-weight:600;color:var(--muted);padding:14px 18px 4px}
+</style>
+</head>
+<body data-role="office" data-page="" data-title="ማሳወቂያዎች">
+<div class="main"><div class="content"><div class="glow"></div>
+  <div class="layer flex flex-col gap-3" style="max-width:760px">
+    <div class="flex justify-end"><button class="btn btn-line btn-sm" id="readAll"><span class="ms">done_all</span>ሁሉንም እንደተነበቡ ምልክት አድርግ</button></div>
+    <section class="card overflow-hidden" id="list"></section>
+  </div></div></div>
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script src="../admin/shell.js"></script>
+<script>
+const N = [
+  ['ዛሬ', 'group_add', '', 'የቡድን አባል ጥያቄ', 'ወ/ሮ ሰላማዊት ኃይሉ «አቶ ቴዎድሮስ ገብሩ» እንዲጨመሩ ጠይቀዋል፤ ሁለተኛ አባል ማጽደቅ አለበት።', '9:40 ጠዋት', 1, 'settings.html'],
+  ['ዛሬ', 'hourglass_bottom', 'warn', 'ውሳኔ የሚጠብቁ ሪፖርቶች ቆይተዋል', 'ቅዱስ ጊዮርጊስ ማስተባበሪያ፡ 12 ሪፖርቶች ውሳኔ ይጠብቃሉ፤ የቆየው ከ19 ቀን በፊት ተልኳል።', '8:00 ጠዋት', 1, 'unit.html?u=giorgis'],
+  ['ትናንት', 'add_home_work', '', 'አዲስ ግቢ ጉባኤ ተጨመረ', 'ዲ/ን ሳሙኤል ግርማ «የካቲት 12 ሆስፒታል ሜዲካል ኮሌጅ»ን በቅዱስ ያሬድ ማስተባበሪያ ጨምረዋል።', 'ሐሙስ · 11:15 ጠዋት', 1, 'structure.html?tab=gg&u=yared'],
+  ['ቀደም ብሎ', 'lock_open', 'warn', 'ጽድቅ ተነስቷል', 'መ/ር ተስፋዬ አበበ የኮተቤ ትምህርት ዩኒቨርሲቲን የጥቅምት 28 – ኅዳር 4 ሪፖርት ጽድቅ አንስተዋል (ምክንያቱ ተመዝግቧል)።', 'ማክሰኞ፣ ኅዳር 15', 0, 'activity.html'],
+  ['ቀደም ብሎ', 'error', 'err', 'ያልገቡ ሪፖርቶች', 'የኅዳር 5 – 11፡ 5 ሪፖርቶች እስከ ሰኞ ማታ አልገቡም (4 ማስተባበሪያዎች)።', 'ማክሰኞ፣ ኅዳር 15', 0, 'reports.html?f=m&w=w05'],
+  ['ቀደም ብሎ', 'hourglass_top', 'warn', 'አዲሱ ኃላፊ ገና አልገቡም', 'ወ/ት ሐና ጥላሁን (ቅድስት አርሴማ) ኮዱ ከተላከላቸው ከ4 ቀን በኋላም ገና አልገቡም።', 'ሰኞ፣ ኅዳር 18', 0, 'structure.html'],
+];
+let html = '', g = '';
+N.forEach(([grp, ic, c, t, p, when, un, href]) => { if (grp !== g) { html += `<div class="grp">${grp}</div>`; g = grp; }
+  html += `<a class="n ${un ? 'unread' : ''}" href="${href}"><span class="ic ${c}"><span class="ms">${ic}</span></span><div class="min-w-0"><b>${t}</b><p>${p}</p><small>${when}</small></div></a>`; });
+document.getElementById('list').innerHTML = html;
+const markRead = () => { localStorage.setItem('off-read', '1'); document.querySelectorAll('.n.unread').forEach(n => n.classList.remove('unread')); document.querySelector('.top .dot')?.remove(); };
+if (localStorage.getItem('off-read') === '1') markRead();
+document.getElementById('readAll').onclick = () => { markRead(); toast('ሁሉም ተነብበዋል'); };
+document.querySelectorAll('.n').forEach(n => n.addEventListener('click', () => n.classList.remove('unread')));
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ማጠቃለያዎች · ጽ/ቤት</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+.tabs{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;border-radius:14px;background:#EEF1F5;border:1px solid var(--border)}
+.tabs button{height:36px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--text-2);font-weight:500;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(14,22,38,.12)}
+.act{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.act div{padding:12px 14px;border-radius:14px;background:#F6F8FB;border:1px solid var(--border)}
+.act b{display:block;font-size:20px;color:var(--primary)} .act span{font-size:12px;color:var(--text-2)}
+.st{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#EEF1F5;min-width:120px}
+.st i{display:block;height:100%}
+.tot td{background:#F6F8FB;font-weight:600}
+@media (max-width: 900px){ .act{grid-template-columns:repeat(2,minmax(0,1fr))} }
+</style>
+</head>
+<body data-role="office" data-page="periods" data-title="ማጠቃለያዎች">
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer flex flex-col gap-4">
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        <div class="tabs" id="kind"><button data-k="month">ወር</button><button data-k="quarter" class="on">ሩብ ዓመት</button><button data-k="year">ዓመት</button></div>
+        <button type="button" class="pp-btn on" id="per"><span class="ms">calendar_month</span><span id="perL"></span><span class="ms" style="font-size:18px;color:var(--muted)">expand_more</span></button>
+        <button class="btn btn-line ml-auto" onclick="openExport()"><span class="ms">download</span>አውጣ</button>
+      </div>
+      <p class="m-0 t2 text-[13px] flex items-center gap-1.5"><span class="ms" style="font-size:17px">auto_awesome</span>
+        በራስ-ሰር ከ6ቱ ማስተባበሪያዎች የጸደቁ ሪፖርቶች ይሰላል። ኃላፊዎች ምንም ሪፖርት አይልኩም። <span id="partial"></span></p>
+
+      <section class="glass" style="padding:18px 20px">
+        <span class="t2 text-[12.5px] font-semibold" id="hEyebrow"></span>
+        <div class="flex flex-wrap items-end gap-x-8 gap-y-3 mt-1">
+          <div><b class="text-[30px] font-bold" style="color:var(--primary)" id="hAtt"></b><div class="t2 text-[13px]" id="hAttSub"></div></div>
+          <div><b class="text-[20px] font-bold" id="hRep"></b><div class="t2 text-[13px]">የጸደቁ ሳምንታዊ ሪፖርቶች</div></div>
+          <div><b class="text-[20px] font-bold" id="hOt"></b><div class="t2 text-[13px]">በሰዓቱ የገቡ</div></div>
+        </div>
+        <div class="act mt-4" id="acts"></div>
+        <p class="m-0 mt-2 t2 text-[12px]">እያንዳንዱ ቁጥር የተግባሩ ተሳትፎ ነው፤ አንድ ሰው ከአንድ በላይ ተግባር ላይ ሊገኝ ይችላል፤ ስለዚህ አይደመሩም።</p>
+      </section>
+
+      <section class="card overflow-hidden">
+        <div class="card-h"><span class="ms" style="color:var(--primary)">compare</span><h3>ማስተባበሪያዎች ጎን ለጎን</h3></div>
+        <div class="legend px-[18px] pt-1"><span><i style="background:var(--ok)"></i>ጸድቋል</span><span><i style="background:var(--info)"></i>ኃላፊው ጋ</span><span><i style="background:#E2A33B"></i>ተመልሷል</span><span><i style="background:var(--err)"></i>አልገባም</span></div>
+        <div class="tbl-wrap mt-2"><table class="tbl resp"><thead><tr><th>ማስተባበሪያ</th><th>ሪፖርቶች</th><th>በሰዓቱ</th><th>ተሳትፎ (የጸደቀ)</th><th>ወ / ሴ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      </section>
+
+      <section class="card overflow-hidden">
+        <div class="card-h"><span class="ms" style="color:var(--primary)">date_range</span><h3>የማስተባበሪያዎች የሩብ ዓመት እና ዓመታዊ ማጠቃለያ</h3></div>
+        <p class="m-0 px-[18px] pt-1 pb-4 t2 text-[13px] leading-relaxed">ሩብ ዓመቱ ሲያልቅ (ታኅሣሥ 1፣ መጋቢት 1፣ ሰኔ 1፣ መስከረም 1) የእያንዳንዱ ማስተባበሪያ ማጠቃለያ ከግቢ ጉባኤዎቹ የጸደቁ የሩብ ዓመት ሪፖርቶች በራስ-ሰር ይዘጋጃል።
+          ኃላፊው መጻፍም መላክም አያስፈልጋቸውም። ከላይ «ሩብ ዓመት» ወይም «ዓመት» ይምረጡ።</p>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script src="../admin/shell.js"></script>
+<script>
+let per = { kind: 'quarter', y: 2019, q: 1 };
+const DEF = { month: { kind: 'month', y: 2019, m: 3 }, quarter: { kind: 'quarter', y: 2019, q: 1 }, year: { kind: 'year', y: 2019 } };
+const perBtn = document.getElementById('per');
+perBtn.onclick = () => periodPicker(perBtn, per, p => { per = p; render(); });
+document.getElementById('kind').onclick = e => { const b = e.target.closest('button'); if (!b) return; per = DEF[b.dataset.k]; render(); };
+const fmt = n => n.toLocaleString('en-US');
+// other activities = a share of the programme numbers in this demo (same shares as the dashboards)
+const ACTS = [['መርሐ ግብር', 1], ['ኮርስ', .26], ['ስልጠና', .17], ['አብነት', .07], ['መዝሙር ጥናት', .18]];
+
+function render() {
+  document.querySelectorAll('#kind button').forEach(b => b.classList.toggle('on', b.dataset.k === per.kind || (per.kind === 'week' && b.dataset.k === 'month')));
+  document.getElementById('perL').textContent = periodLabel(per);
+  const S = OFFICE.UNITS.map(u => ({ u, s: OFFICE.stats(u, per) }));
+  const T = S.reduce((a, { s }) => { Object.keys(s).forEach(k => a[k] = (a[k] || 0) + s[k]); return a; }, {});
+  T.onTime = T.exp ? Math.round(S.reduce((a, { s }) => a + s.onTime * s.exp, 0) / T.exp) : 0;
+  const open = per.kind !== 'week' && !(per.kind === 'month' && per.m < 3 && per.y === 2019) && per.y >= 2019;
+  document.getElementById('partial').innerHTML = open ? '<b style="color:var(--warn)">ጊዜው ገና አላለቀም፤ ቁጥሮቹ ሊጨምሩ ይችላሉ።</b>' : '';
+  document.getElementById('hEyebrow').textContent = `${periodLabel(per)} · ሁሉም ማስተባበሪያዎች (${OFFICE.total.n} ግቢ ጉባኤያት)`;
+  document.getElementById('hAtt').textContent = fmt(T.att);
+  document.getElementById('hAttSub').innerHTML = `የመርሐ ግብር ተሳትፎ · ወ ${fmt(T.m)} · ሴ ${fmt(T.f)}${T.attAll > T.att ? ` · <span title="ገና ያልጸደቁ">ያልጸደቁትን ጨምሮ ${fmt(T.attAll)}</span>` : ''}`;
+  document.getElementById('hRep').innerHTML = `${T.ok}<span class="t2 text-[14px] font-normal"> / ${T.exp}</span>`;
+  document.getElementById('hOt').textContent = T.onTime + '%';
+  document.getElementById('acts').innerHTML = ACTS.map(([l, k]) => `<div><b>${fmt(Math.round(T.att * k))}</b><span>${l}</span></div>`).join('');
+  const seg = s => s.exp ? [[s.ok, 'var(--ok)'], [s.wait, 'var(--info)'], [s.ret, '#E2A33B'], [s.miss, 'var(--err)']].map(([n, c]) => n ? `<i style="width:${n / s.exp * 100}%;background:${c}" title="${n}"></i>` : '').join('') : '';
+  const row = (u, s, tot) => `<tr class="${tot ? 'tot' : ''}">
+    <td>${tot ? '<b>ድምር</b>' : `<a class="who no-underline" href="unit.html?u=${u.id}"><span class="min-w-0"><b>${u.name}</b><small>${u.n} ግቢ ጉባኤያት</small></span></a>`}</td>
+    <td data-l="ሪፖርቶች"><div class="flex items-center gap-2"><span class="st">${seg(s)}</span><span class="t2 text-[12px] whitespace-nowrap">${s.ok}/${s.exp}</span></div></td>
+    <td data-l="በሰዓቱ" style="${s.onTime < 80 ? 'color:var(--err);font-weight:600' : ''}">${s.onTime}%</td>
+    <td data-l="ተሳትፎ (የጸደቀ)"><b style="font-weight:600">${fmt(s.att)}</b></td>
+    <td data-l="ወ / ሴ" class="t2">${fmt(s.m)} / ${fmt(s.f)}</td>
+    <td class="c-act text-right">${tot ? '' : `<a class="btn btn-line btn-sm" href="unit.html?u=${u.id}" aria-label="ክፈት"><span class="ms">chevron_right</span></a>`}</td></tr>`;
+  document.getElementById('rows').innerHTML = S.map(({ u, s }) => row(u, s)).join('') + row(null, T, true);
+}
+render();
+</script>
+</body>
+</html>

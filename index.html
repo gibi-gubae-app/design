@@ -39,6 +39,9 @@ h2.part{margin:56px 0 4px;font-size:20px}
 <h2 class="part">የማስተባበሪያ ኃላፊ · Administration website</h2>
 <p class="lead">Responsive website for the unit leader (desktop, tablet and phone). Open a page in a new tab to use it full size.</p>
 <div class="grid" id="adminGrid"></div>
+<h2 class="part">ጽሕፈት ቤት · Tsefet Bet website</h2>
+<p class="lead">For the office (about 3 people): all 6 ማስተባበሪያዎች together first, then one unit → one Gibi Gubae → one report (read only). Everything is calculated from the reports; leaders send nothing.</p>
+<div class="grid" id="officeGrid"></div>
 <script>
 const screens = [
   ['onboarding.html', '0a · እንኳን በደህና መጡ', 'Onboarding 1 – welcome'],
@@ -117,6 +120,25 @@ const admin = [
   ['admin/activity.html', 'A10 · የእኔ እንቅስቃሴ', 'Audit trail – every approval, return, undo and account change'],
   ['admin/settings.html', 'A11 · ቅንብሮች', 'Language, email digest, notifications, password'],
 ];
+const office = [
+  ['office/login.html', 'T0 · ግባ', 'Tsefet Bet login; first time: email + 6-digit code'],
+  ['office/index.html', 'T1 · ዳሽቦርድ', 'All units together: this week, waiting with leaders, missing, attendance; needs attention'],
+  ['office/units.html', 'T2 · ማስተባበሪያዎች', 'Compare units side by side for a week / month / quarter / year'],
+  ['office/unit.html?u=giorgis', 'T3 · አንድ ማስተባበሪያ', 'One unit merged, its leader (remind / call), its Gibi Gubaes'],
+  ['office/gibi-gubae.html?g=giorgis3', 'T4 · አንድ ግቢ ጉባኤ', 'One Gibi Gubae and its weekly reports'],
+  ['office/report.html?r=giorgis3.w28', 'T5 · ሪፖርት (ለንባብ)', 'A weekly report, read only (no approve / return)'],
+  ['office/reports.html', 'T6 · ሪፖርቶች', 'All reports of all units, one week at a time, with filters'],
+  ['office/summaries.html', 'T7 · ማጠቃለያዎች', 'Month / quarter / year for all units, made automatically, export'],
+  ['office/structure.html', 'T8 · መዋቅር እና ኃላፊዎች', 'Add / rename units; assign, replace, deactivate leaders (6-digit code)'],
+  ['office/structure.html?tab=gg', 'T8b · ግቢ ጉባኤያት', 'Add, edit, move or close a Gibi Gubae; assign or replace an Astebabari'],
+  ['office/messages.html', 'T9 · መልእክት ለኃላፊዎች', 'Messages and reminders go to unit leaders only'],
+  ['office/activity.html', 'T10 · የውሳኔዎች መዝገብ', 'Every decision by leaders and the office: who, when, why'],
+  ['office/notifications.html', 'T11 · ማሳወቂያዎች', 'Slow leaders, new Gibi Gubaes, undone approvals, team requests'],
+  ['office/settings.html', 'T12 · ቡድን እና ቅንብሮች', 'Team of 3: adding or removing a member needs a second member; my devices'],
+];
+document.getElementById('officeGrid').innerHTML = office.map(([src, am, en]) =>
+  `<div class="screen"><div class="browser"><div class="bar"><i></i><i></i><i></i></div><div class="view"><iframe src="${src}" loading="lazy"></iframe></div></div>
+   <div class="cap"><a href="${src}" target="_blank">${am}</a><small>${en}</small></div></div>`).join('');
 document.getElementById('adminGrid').innerHTML = admin.map(([src, am, en]) =>
   `<div class="screen"><div class="browser"><div class="bar"><i></i><i></i><i></i></div><div class="view"><iframe src="${src}" loading="lazy"></iframe></div></div>
    <div class="cap"><a href="${src}" target="_blank">${am}</a><small>${en}</small></div></div>`).join('');

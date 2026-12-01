@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ማስተባበሪያ · ጽ/ቤት</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;align-items:end;height:140px;padding:8px 4px 0;border-bottom:1px solid var(--border)}
+.chart .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.chart .col i{display:block;width:100%;max-width:34px;border-radius:4px 4px 0 0;background:var(--primary)}
+.chart .col.pending i{background:#9DB3D6}
+.chart .col span{font-size:11px;color:var(--text-2);font-weight:600}
+.chart-x{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;padding:6px 4px 0;font-size:11px;color:var(--muted);text-align:center}
+.lead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body data-role="office" data-page="units" data-title="ማስተባበሪያ" data-crumb='<a href="units.html" style="text-decoration:none">ማስተባበሪያዎች</a>'>
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer flex flex-col gap-4">
+      <section class="glass" style="padding:18px 20px">
+        <div class="lead">
+          <span style="width:46px;height:46px;border-radius:14px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center"><span class="ms" style="font-size:26px">hub</span></span>
+          <div class="min-w-0 flex-1"><h2 class="m-0 text-[20px] font-bold" id="uName"></h2><p class="m-0 mt-0.5 t2 text-[13px]" id="uMeta"></p></div>
+          <div class="flex gap-2 flex-wrap" id="uActs"></div>
+        </div>
+        <div id="uNote"></div>
+      </section>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+        <section class="card" style="padding:16px 18px">
+          <h3 class="m-0 text-[15px] font-semibold">በመርሐ ግብር የተገኙ ሰዎች · በሳምንት</h3>
+          <p class="m-0 mt-1 t2 text-[12.5px]" id="chDesc"></p>
+          <div class="chart mt-3" id="chart" role="img"></div>
+          <div class="chart-x" id="chartX"></div>
+          <div class="legend mt-3"><span><i style="background:var(--primary)"></i>ሁሉም ጸድቀዋል</span><span><i style="background:#9DB3D6"></i>ገና ያልጸደቁ አሉ</span></div>
+        </section>
+        <section class="card overflow-hidden">
+          <div class="card-h"><span class="ms" style="color:var(--primary)">school</span><h3 id="ggTitle"></h3>
+            <a class="more" id="allRep">ሪፖርቶቹ<span class="ms" style="font-size:18px">chevron_right</span></a></div>
+          <div class="tbl-wrap mt-2"><table class="tbl resp"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th id="thW0"></th><th id="thW1"></th><th>በሰዓቱ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script src="../admin/shell.js"></script>
+<script>
+const u = OFFICE.byId(new URLSearchParams(location.search).get('u')), U = u.U, W0 = U.WEEKS[0], W1 = U.WEEKS[1];
+document.title = `${u.name} · ጽ/ቤት`;
+document.querySelector('.top h1').textContent = u.name;
+document.getElementById('uName').textContent = u.name;
+document.getElementById('uMeta').innerHTML = `ኃላፊ፡ <b style="color:var(--text);font-weight:600">${u.leader}</b> · ${u.phone} · ${u.n} ግቢ ጉባኤያት`;
+const remindJs = `remind(['${u.leader}'], 'leader', 'በ${u.name} ${u.wait[0]} ሪፖርቶች የእርስዎን ውሳኔ እየጠበቁ ነው${u.wait[1] ? `፤ የቆየው ከ${u.wait[1]} ቀን በፊት ተልኳል` : ''}።')`;
+document.getElementById('uActs').innerHTML = `<a class="btn btn-line" href="tel:+251${u.phone.replace(/\s/g, '').slice(1)}"><span class="ms">call</span><span class="hide-sm">ደውል</span></a>
+  ${u.wait[0] ? `<button class="btn btn-soft" onclick="${remindJs}"><span class="ms">notifications</span>ኃላፊውን አስታውስ</button>` : ''}
+  <a class="btn btn-line" href="structure.html?u=${u.id}"><span class="ms">account_tree</span><span class="hide-sm">አደረጃጀት</span></a>`;
+if (u.acc === 'invited') document.getElementById('uNote').innerHTML = `<div class="mt-3 rounded-[14px] p-3 text-[13px] flex gap-2 items-center" style="background:var(--warn-bg);color:#6B4300">
+  <span class="ms" style="font-size:19px">hourglass_top</span><span>አዲስ ኃላፊ ከ${u.since} ጀምሮ (የቀድሞ፡ ${u.prev})። <b>ገና አልገቡም</b>፤ እስኪገቡ ድረስ ሪፖርቶች ውሳኔ ይጠብቃሉ።</span>
+  <button class="btn btn-line btn-sm ml-auto" onclick="ask('የማግበሪያ ኮድ ይላክ?', 'ለ<b>${u.leader}</b> አዲስ ባለ 6 አሃዝ ኮድ በኢሜይል ይላካል (ለ7 ቀን)። የቀድሞው ኮድ መስራት ያቆማል።', 'ኮድ ላክ', () => toast('የማግበሪያ ኮድ ተልኳል'))">ኮድ እንደገና ላክ</button></div>`;
+
+// ---- this unit, merged ----
+const fmt = n => n.toLocaleString('en-US');
+document.getElementById('kpis').innerHTML = `
+  <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">send</span></span>ይህ ሳምንት ተልኳል</div><b>${u.wk[0]}<small> / ${u.n}</small></b><span class="k-sub">ረቂቅ ${u.wk[1]} · ያልጀመሩ ${u.wk[2]}</span></div>
+  <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">hourglass_top</span></span>ኃላፊው ጋ የሚጠብቁ</div><b>${u.wait[0]}</b><span class="k-sub" style="${u.wait[1] > 7 ? 'color:var(--warn)' : ''}">${u.wait[0] ? `የቆየው ከ${u.wait[1]} ቀን በፊት` : 'ምንም የለም'}</span></div>
+  <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">verified</span></span>ያለፈው ሳምንት ጸድቋል</div><b>${u.lw[0]}<small> / ${u.n}</small></b><span class="k-sub">${u.lw[3] ? `${u.lw[3]} አልገባም` : W1.label}</span></div>
+  <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">groups</span></span>ያለፈው ሳምንት ተሳትፎ (የጸደቀ)</div><b>${fmt(u.att[0])}</b><span class="k-sub">ያልጸደቁትን ጨምሮ ${fmt(u.att[1])}</span></div>`;
+
+const wks = U.WEEKS.slice(1, 7).reverse().map(w => { const wi = U.WEEKS.indexOf(w), rs = U.GG.map((g, gi) => U.rep(gi, wi));
+  return [rs.reduce((a, r) => a + r.att[0] + r.att[1], 0), rs.some(r => r.s.hasReport && !r.s.done), w.label]; });
+const max = Math.max(...wks.map(w => w[0]));
+document.getElementById('chDesc').textContent = `የ${u.n}ቱ ግቢ ጉባኤያት ድምር፣ ያለፉት 6 ሳምንታት።`;
+document.getElementById('chart').innerHTML = wks.map(([n, p, l]) => `<div class="col ${p ? 'pending' : ''}" title="${l}: ${n}"><span>${n}</span><i style="height:${n / max * 78}%"></i></div>`).join('');
+document.getElementById('chartX').innerHTML = wks.map(w => `<span>${w[2].replace(/(ጥቅምት|ኅዳር|መስከረም) /g, (m, x) => x.slice(0, 2) + ' ').replace(' – ', '–')}</span>`).join('');
+
+// ---- its Gibi Gubaes (only when asked: this list is the drill-down) ----
+document.getElementById('ggTitle').textContent = `ግቢ ጉባኤያት (${u.n})`;
+document.getElementById('allRep').href = `reports.html?u=${u.id}`;
+document.getElementById('thW0').textContent = `${W0.label} (ይህ ሳምንት)`;
+document.getElementById('thW1').textContent = W1.label;
+document.getElementById('rows').innerHTML = U.GG.map((g, gi) => { const r = U.rep(gi, 0), l = U.rep(gi, 1), ot = U.onTime(gi);
+  return `<tr><td><a class="who no-underline" href="gibi-gubae.html?g=${g[0]}"><span class="av hide-sm"><span class="ms">school</span></span><span class="min-w-0"><b>${g[1]}</b><small>${g[2]}</small></span></a></td>
+    <td data-l="${W0.label}">${r.s.hasReport ? '<span class="pill info"><span class="ms">send</span>ተልኳል</span>' : r.s.k === 'd' ? `<span class="t2 text-[12.5px]">ረቂቅ · ${r.s.p}/8</span>` : '<span class="pill none">አልጀመረም</span>'}</td>
+    <td data-l="${W1.label}"><span class="inline-flex flex-wrap gap-1">${l.s.hasReport ? `<a class="pill ${l.s.c} no-underline" href="report.html?r=${l.id}">${l.s.l}</a>` : `<span class="pill ${l.s.c}">${l.s.l}</span>`}${l.s.late ? '<span class="pill err">ዘግይቷል</span>' : ''}</span></td>
+    <td data-l="በሰዓቱ"><span style="${ot < 80 ? 'color:var(--err);font-weight:600' : 'color:var(--text-2)'}">${ot}%</span></td>
+    <td class="c-act text-right"><a class="btn btn-line btn-sm" href="gibi-gubae.html?g=${g[0]}" aria-label="ክፈት"><span class="ms">chevron_right</span></a></td></tr>`; }).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ሪፖርት · ጽ/ቤት</title>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+body{background:#E9EDF3;padding:24px 16px 60px}
+.tools{max-width:794px;margin:0 auto 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools .note{flex:1;min-width:220px;font-size:13px;color:var(--text-2)}
+.sheet{max-width:794px;margin:0 auto;background:#fff;padding:44px 48px;box-shadow:0 10px 40px rgba(14,22,38,.15);border-radius:6px;color:#111827}
+.doc-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--primary);padding-bottom:14px}
+.doc-head img{width:58px;height:58px;border-radius:50%}
+.doc-head h1{margin:0;font-size:18px}.doc-head p{margin:2px 0 0;font-size:12.5px;color:#4B5563}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 24px;font-size:12.5px;margin:14px 0 4px}
+.meta b{font-weight:600}
+h2{font-size:14px;margin:22px 0 8px;color:var(--primary)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid #CBD5E1;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#EEF2F8;font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.total td{font-weight:700;background:#F8FAFC}
+.basis{font-size:11.5px;color:#4B5563;margin-top:6px}
+.sign{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:36px;font-size:12px}
+.sign div{border-top:1px solid #94A3B8;padding-top:6px}
+.foot{margin-top:24px;font-size:10.5px;color:#6B7280;display:flex;justify-content:space-between}
+@media print{ body{background:#fff;padding:0} .tools{display:none} .sheet{box-shadow:none;border-radius:0;padding:0;max-width:none} @page{size:A4;margin:16mm} }
+@media (max-width:600px){ .sheet{padding:24px 18px} .meta{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="tools">
+  <span class="note">የጸደቁ ሪፖርቶች ብቻ በድምሩ ይቆጠራሉ። «አትም» ሲጫኑ PDF አድርገው ማስቀመጥ ይችላሉ።</span>
+  <button class="btn btn-line" onclick="history.length > 1 ? history.back() : close()"><span class="ms">arrow_back</span>ተመለስ</button>
+  <button class="btn btn-line" id="xls"><span class="ms">table_view</span>Excel አውርድ</button>
+  <button class="btn btn-primary" onclick="print()"><span class="ms">print</span>አትም / PDF አስቀምጥ</button>
+</div>
+<article class="sheet">
+  <header class="doc-head"><img src="../assets/logo-round.png" alt="">
+    <div><h1 id="title"></h1><p>ማኅበረ ቅዱሳን · ግቢ ጉባኤያት አገልግሎት · ጽሕፈት ቤት</p></div></header>
+  <div class="meta" id="meta"></div>
+  <h2 id="h1"></h2>
+  <table><thead id="th"></thead><tbody id="tb"></tbody></table>
+  <p class="basis" id="basis"></p>
+  <h2>2. ተሳትፎ በተግባር (ሁሉም በአንድ ላይ)</h2>
+  <p class="basis" style="margin:-4px 0 8px">እያንዳንዱ ተግባር ለብቻው ተቆጥሯል፤ አንድ ሰው በብዙ ተግባር ሊገኝ ስለሚችል አይደመሩም።</p>
+  <table><thead><tr><th>ተግባር</th><th class="n">ተሳትፎ</th></tr></thead><tbody id="t2"></tbody></table>
+  <div class="sign"><div>ያዘጋጀው፡ ጽሕፈት ቤት<br>ፊርማ፡</div><div>ቀን፡ ዓርብ፣ ኅዳር 18, 2019</div></div>
+  <div class="foot"><span>በራስ-ሰር ከግቢ ጉባኤ ሳምንታዊ ሪፖርት ሥርዓት የወጣ</span><span>ዓርብ፣ ኅዳር 18, 2019</span></div>
+</article>
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script>
+// same period rules as the website (a week belongs to the month it ends in; Q1 = መስከረም–ኅዳር)
+window.inPeriod = (p, start) => { if (!p) return true; const m = Math.floor((start + 6 - 1) / 30) + 1;
+  return p.kind === 'week' ? p.start === start : p.kind === 'month' ? p.m === m : p.kind === 'quarter' ? m >= p.q * 3 - 2 && m <= p.q * 3 : true; };
+const q = new URLSearchParams(location.search), kind = q.get('k') || 'month', p = q.get('p') || 'm3', sel = q.get('g') || 'all';
+const W = UNIT.WEEKS.find(w => w.key === p);
+const per = kind === 'week' ? { kind, start: (W || UNIT.WEEKS[1]).start } : kind === 'month' ? { kind, m: +p.slice(1) } : kind === 'quarter' ? { kind, q: +p.slice(1) || 1 } : { kind: 'year' };
+const label = kind === 'week' ? `${(W || UNIT.WEEKS[1]).label}, 2019` : kind === 'month' ? `${UNIT.M[per.m - 1]} 2019` : kind === 'quarter' ? `${per.q}ኛ ሩብ ዓመት 2019` : '2019 ዓ.ም';
+const KIND = { week: 'ሳምንታዊ', month: 'ወርሃዊ', quarter: 'የሩብ ዓመት', year: 'ዓመታዊ' }[kind];
+const one = sel !== 'all' && sel !== 'cmp' ? OFFICE.byId(sel) : null;
+const fmt = n => n.toLocaleString('en-US');
+document.title = document.getElementById('title').textContent = `${KIND} ማጠቃለያ · ${label}`;
+document.getElementById('meta').innerHTML = `<span>ወሰን፡ <b>${one ? one.name : 'ሁሉም ማስተባበሪያዎች (6)'}</b></span><span>ጊዜ፡ <b>${label}</b></span>
+  <span>ግቢ ጉባኤያት፡ <b>${one ? one.n : OFFICE.total.n}</b></span><span>የወጣበት፡ <b>ዓርብ፣ ኅዳር 18, 2019</b></span>`;
+let rows;
+if (one) {   // one unit → its Gibi Gubaes
+  document.getElementById('h1').textContent = `1. ${one.name} · በግቢ ጉባኤ`;
+  rows = one.U.GG.map((g, gi) => { const rs = one.U.WEEKS.map((w, wi) => one.U.rep(gi, wi)).filter(r => r.wi > 0 && inPeriod(per, r.week.start)), ok = rs.filter(r => r.s.done);
+    const m = ok.reduce((a, r) => a + r.att[0], 0), f = ok.reduce((a, r) => a + r.att[1], 0);
+    return [g[1], `${ok.length} / ${rs.length}`, rs.filter(r => r.s.k === 'm').length, m, f, m + f]; });
+} else {     // all units, side by side
+  document.getElementById('h1').textContent = '1. ማስተባበሪያዎች ጎን ለጎን';
+  rows = OFFICE.UNITS.map(u => { const s = OFFICE.stats(u, per); return [u.name, `${s.ok} / ${s.exp}`, s.miss, s.m, s.f, s.att]; });
+}
+const T = rows.reduce((a, r) => [a[0] + +r[1].split(' / ')[0], a[1] + +r[1].split(' / ')[1], a[2] + r[2], a[3] + r[3], a[4] + r[4], a[5] + r[5]], [0, 0, 0, 0, 0, 0]);
+const HEAD = ['#', one ? 'ግቢ ጉባኤ' : 'ማስተባበሪያ', 'የጸደቁ ሪፖርቶች', 'ያልገቡ', 'ወንድ', 'ሴት', 'ድምር'];
+document.getElementById('th').innerHTML = `<tr>${HEAD.map((h, i) => `<th class="${i > 2 ? 'n' : ''}">${h}</th>`).join('')}</tr>`;
+document.getElementById('tb').innerHTML = rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r[0]}</td><td>${r[1]}</td><td class="n">${r[2] || '—'}</td><td class="n">${fmt(r[3])}</td><td class="n">${fmt(r[4])}</td><td class="n">${fmt(r[5])}</td></tr>`).join('')
+  + `<tr class="total"><td></td><td>ድምር</td><td>${T[0]} / ${T[1]}</td><td class="n">${T[2]}</td><td class="n">${fmt(T[3])}</td><td class="n">${fmt(T[4])}</td><td class="n">${fmt(T[5])}</td></tr>`;
+document.getElementById('basis').textContent = `የመርሐ ግብር ተሳትፎ · የጸደቁ ሪፖርቶች ብቻ (${T[0]} ከ${T[1]})። የተጠናቀቁ ሳምንታት ብቻ ተቆጥረዋል።`;
+const ACTS = [['መርሐ ግብር', 1], ['ኮርስ', .26], ['ስልጠና', .17], ['አብነት', .07], ['መዝሙር ጥናት', .18]];
+document.getElementById('t2').innerHTML = ACTS.map(([l, k]) => `<tr><td>${l}</td><td class="n">${fmt(Math.round(T[5] * k))}</td></tr>`).join('');
+const csv = () => { const all = [[document.title], [], HEAD.slice(1), ...rows, ['ድምር', `${T[0]} / ${T[1]}`, T[2], T[3], T[4], T[5]]];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + all.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = document.title.replace(/[ ·]+/g, '-') + '.csv'; a.click(); };
+document.getElementById('xls').onclick = csv;
+if (q.get('csv')) csv();
+</script>
+</body>
+</html>

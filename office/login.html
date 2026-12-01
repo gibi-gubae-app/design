@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ግባ · ጽ/ቤት</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.brandside{position:relative;overflow:hidden;background:linear-gradient(160deg,#2A4F8A,#1D3A6B 60%,#16305A);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+.brandside::before{content:'';position:absolute;width:520px;height:520px;border-radius:50%;right:-180px;top:-160px;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 65%)}
+.brandside::after{content:'';position:absolute;width:420px;height:420px;border-radius:50%;left:-160px;bottom:-180px;background:radial-gradient(circle,rgba(201,150,43,.22),transparent 65%)}
+.brandside img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
+.feat{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.5;color:rgba(255,255,255,.9)}
+.feat .ms{font-size:20px;color:#E9C77D}
+.formside{display:flex;align-items:center;justify-content:center;padding:40px 24px;position:relative}
+.box{width:100%;max-width:400px}
+.input-i{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--border);background:#fff}
+.input-i:focus-within{border-color:#9DB3D6;box-shadow:0 0 0 3px rgba(47,111,181,.12)}
+.input-i input{border:0;outline:none;flex:1;min-width:0;background:transparent}
+.input-i .ms{font-size:20px;color:var(--muted)}
+.panel{display:none}.panel.on{display:block}
+.code{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.code input{height:52px;border-radius:12px;border:1px solid var(--border);text-align:center;font-size:22px;font-weight:600;outline:none;background:#fff;min-width:0}
+.code input:focus{border-color:#9DB3D6;box-shadow:0 0 0 3px rgba(47,111,181,.12)}
+#codeErr{display:none}#codeErr.show{display:flex}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:-6px}.meter i{height:4px;border-radius:9px;background:#E3E8EF}
+.bad .err{display:flex}.err{display:none;align-items:center;gap:6px;font-size:12.5px;color:var(--err)}
+@media (max-width: 860px){ body{grid-template-columns:1fr} .brandside{padding:28px 24px;min-height:auto} .brandside .feats{display:none} }
+</style>
+</head>
+<body>
+<aside class="brandside">
+  <div class="relative z-[1] flex items-center gap-3"><img src="../assets/logo-round.png" alt=""><div><b class="text-[18px] block">ግቢ ጉባኤ</b><span class="text-[13px] opacity-80">ሳምንታዊ ሪፖርት · አስተዳደር</span></div></div>
+  <div class="relative z-[1] feats flex flex-col gap-4 my-10">
+    <h2 class="m-0 text-[26px] font-bold leading-snug">የሁሉንም ማስተባበሪያዎች ሪፖርቶች<br>በአንድ ቦታ ይከታተሉ</h2>
+    <div class="feat"><span class="ms">rate_review</span>የደረሱ ሪፖርቶችን ይገምግሙ፣ ያጽድቁ ወይም አስተያየት ሰጥተው ይመልሱ</div>
+    <div class="feat"><span class="ms">monitoring</span>በየሳምንቱ፣ በወር፣ በሩብ ዓመት እና በዓመት ማጠቃለያ ይመልከቱ</div>
+    <div class="feat"><span class="ms">groups</span>የአስተባባሪዎችን መለያ ያስተዳድሩ</div>
+  </div>
+  <span class="relative z-[1] text-[12px] opacity-70">ማኅበረ ቅዱሳን · ግቢ ጉባኤያት አገልግሎት</span>
+</aside>
+<main class="formside">
+  <div class="box">
+    <div class="panel on" id="pLogin">
+      <h1 class="m-0 text-[24px] font-bold">እንኳን በደህና መጡ</h1>
+      <p class="m-0 mt-1.5 t2 text-[14px]">ለጽሕፈት ቤት (ጽ/ቤት)</p>
+      <div id="okNew" class="hidden mt-5 rounded-[14px] p-3.5 flex items-start gap-2.5 text-[13.5px] leading-relaxed" style="background:var(--primary-tint);color:var(--primary)">
+        <span class="ms" style="font-size:20px">verified_user</span><span><b>የይለፍ ቃልዎ ተቀምጧል።</b> አሁን በኢሜይልዎ እና በአዲሱ የይለፍ ቃል ይግቡ።</span></div>
+      <form class="flex flex-col gap-4 mt-7" id="f" onsubmit="return false">
+        <label><span class="label">ኢሜይል</span><span class="input-i"><span class="ms">mail</span><input type="email" value="tesfaye.a@example.com" autocomplete="username"></span></label>
+        <label><span class="label">የይለፍ ቃል</span><span class="input-i"><span class="ms">lock</span><input type="password" id="pw" placeholder="••••••••" autocomplete="current-password">
+          <button type="button" class="x" style="width:30px;height:30px;background:none" id="eye" aria-label="አሳይ"><span class="ms" style="font-size:19px">visibility</span></button></span></label>
+        <span class="err"><span class="ms" style="font-size:16px">error</span>ኢሜይል ወይም የይለፍ ቃል ትክክል አይደለም</span>
+        <div class="flex items-center justify-between text-[13px]"><label class="flex items-center gap-2 t2 cursor-pointer"><input type="checkbox" checked>አስታውሰኝ</label>
+          <button type="button" class="font-semibold" style="background:none;border:0;color:var(--primary);cursor:pointer" onclick="show('pForgot')">የይለፍ ቃል ረሱ?</button></div>
+        <button class="btn btn-primary w-full" style="height:48px" id="go"><span class="ms">login</span>ግባ</button>
+      </form>
+      <button type="button" class="w-full mt-4 rounded-[14px] p-3.5 flex items-center gap-3 text-left" style="background:var(--primary-tint);border:0;cursor:pointer;color:var(--primary)" onclick="show('pAct')">
+        <span class="ms">key</span><span class="flex-1"><b class="block text-[14px]">የመጀመሪያ ጊዜዎ ነው?</b><span class="text-[12.5px]">ሌላ የጽ/ቤት አባል ሲጨምርዎ በኢሜይል በተላከልዎ ኮድ ያግብሩ</span></span><span class="ms">chevron_right</span></button>
+      <p class="m-0 mt-5 t2 text-[12.5px] leading-relaxed flex gap-2"><span class="ms" style="font-size:17px">info</span>የጽ/ቤት መለያ የሚከፈተው ሁለት የጽ/ቤት አባላት ሲያጸድቁ ነው። ኃላፊ ከሆኑ የኃላፊዎችን ገጽ፣ አስተባባሪ ከሆኑ የሞባይል መተግበሪያውን ይጠቀሙ።</p>
+    </div>
+
+    <!-- first time: activate with email + code from Tsefet Bet -->
+    <div class="panel" id="pAct">
+      <div class="flex items-center gap-2 t2 text-[12.5px]"><span class="pill soft">1</span>ኮድ<span style="width:22px;height:1.5px;background:#D6DDE7"></span><span class="pill none">2</span>የይለፍ ቃል</div>
+      <h1 class="m-0 mt-4 text-[24px] font-bold">መለያዎን ያግብሩ</h1>
+      <p class="m-0 mt-1.5 t2 text-[14px] leading-relaxed">ጽ/ቤቱ መለያዎን ሲከፍት ባለ 6 አሃዝ ኮድ በኢሜይል ልኮልዎታል (ለ7 ቀን፣ አንድ ጊዜ ብቻ ያገለግላል)።</p>
+      <form class="flex flex-col gap-4 mt-6" onsubmit="return false">
+        <label><span class="label">ኢሜይል</span><span class="input-i"><span class="ms">mail</span><input type="email" id="aMail" value="tesfaye.a@example.com"></span></label>
+        <div><span class="label">የማግበሪያ ኮድ</span><div class="code" id="code"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 1"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 2"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 3"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 4"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 5"><input inputmode="numeric" maxlength="1" aria-label="አሃዝ 6"></div>
+          <span class="err" id="codeErr" style="margin-top:6px"><span class="ms" style="font-size:16px">error</span>ኮዱ ትክክል አይደለም ወይም ጊዜው አልፏል</span></div>
+        <button class="btn btn-primary w-full" style="height:48px" id="actGo" disabled>ቀጥል <span class="ms">arrow_forward</span></button>
+      </form>
+      <p class="m-0 mt-4 t2 text-[12.5px] leading-relaxed">ኮድ አልደረሰዎትም ወይም ጊዜው አልፏል? ጽ/ቤቱን ይደውሉ፤ አዲስ ኮድ ይልኩልዎታል።</p>
+      <button class="btn w-full mt-2" style="background:none;color:var(--primary)" onclick="show('pLogin')"><span class="ms">arrow_back</span>ወደ መግቢያ ተመለስ</button>
+    </div>
+    <div class="panel" id="pNew">
+      <div class="flex items-center gap-2 t2 text-[12.5px]"><span class="pill soft"><span class="ms">check</span></span>ኮድ<span style="width:22px;height:1.5px;background:#D6DDE7"></span><span class="pill soft">2</span>የይለፍ ቃል</div>
+      <h1 class="m-0 mt-4 text-[24px] font-bold">የራስዎን የይለፍ ቃል ያዘጋጁ</h1>
+      <p class="m-0 mt-1.5 t2 text-[14px]">ሰላም፡ <b style="color:var(--text)">ዲ/ን ዘላለም ታደሰ</b> · ጽሕፈት ቤት</p>
+      <form class="flex flex-col gap-4 mt-6" onsubmit="return false">
+        <label><span class="label">አዲስ የይለፍ ቃል</span><span class="input-i"><span class="ms">lock</span><input type="password" id="n1" placeholder="ቢያንስ 8 ፊደል">
+          <button type="button" class="x" style="width:30px;height:30px;background:none" data-eye="n1" aria-label="አሳይ"><span class="ms" style="font-size:19px">visibility</span></button></span></label>
+        <div class="meter" id="meter"><i></i><i></i><i></i></div>
+        <label><span class="label">የይለፍ ቃሉን ይድገሙ</span><span class="input-i"><span class="ms">lock_reset</span><input type="password" id="n2" placeholder="እንደገና ያስገቡ">
+          <button type="button" class="x" style="width:30px;height:30px;background:none" data-eye="n2" aria-label="አሳይ"><span class="ms" style="font-size:19px">visibility</span></button></span></label>
+        <div class="flex flex-col gap-1.5 text-[12.5px]" id="rules">
+          <span data-r="len" class="t2 flex items-center gap-2"><span class="ms" style="font-size:17px">radio_button_unchecked</span>ቢያንስ 8 ፊደል ወይም ቁጥር</span>
+          <span data-r="num" class="t2 flex items-center gap-2"><span class="ms" style="font-size:17px">radio_button_unchecked</span>ቢያንስ አንድ ቁጥር</span>
+          <span data-r="same" class="t2 flex items-center gap-2"><span class="ms" style="font-size:17px">radio_button_unchecked</span>ሁለቱም አንድ ናቸው</span></div>
+        <button class="btn btn-primary w-full" style="height:48px" id="newGo" disabled>አስቀምጥ እና ግባ <span class="ms">arrow_forward</span></button>
+      </form>
+    </div>
+    <div class="panel" id="pForgot">
+      <h1 class="m-0 text-[24px] font-bold">የይለፍ ቃል ረሱ?</h1>
+      <p class="m-0 mt-1.5 t2 text-[14px] leading-relaxed">ኢሜይልዎን ያስገቡ፤ አዲስ የይለፍ ቃል ማዘጋጃ ሊንክ እንልክልዎታለን።</p>
+      <label class="block mt-6"><span class="label">ኢሜይል</span><span class="input-i"><span class="ms">mail</span><input type="email" value="tesfaye.a@example.com"></span></label>
+      <button class="btn btn-primary w-full mt-4" style="height:48px" onclick="show('pSent')"><span class="ms">send</span>ሊንክ ላክ</button>
+      <button class="btn w-full mt-2" style="background:none;color:var(--primary)" onclick="show('pLogin')"><span class="ms">arrow_back</span>ወደ መግቢያ ተመለስ</button>
+    </div>
+    <div class="panel text-center" id="pSent">
+      <span class="mx-auto w-16 h-16 rounded-full flex items-center justify-center" style="background:var(--primary-tint);color:var(--primary)"><span class="ms" style="font-size:32px">mark_email_read</span></span>
+      <h1 class="m-0 mt-4 text-[22px] font-bold">ኢሜይልዎን ይመልከቱ</h1>
+      <p class="m-0 mt-2 t2 text-[14px] leading-relaxed">ወደ <b style="color:var(--text)">tesfaye.a@example.com</b> ሊንክ ተልኳል።</p>
+      <button class="btn btn-primary w-full mt-6" style="height:48px" onclick="show('pLogin')">ወደ መግቢያ ተመለስ</button>
+    </div>
+  </div>
+</main>
+<script>
+const show = id => document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === id));
+const pw = document.getElementById('pw');
+document.getElementById('eye').onclick = e => { const s = pw.type === 'password'; pw.type = s ? 'text' : 'password'; e.currentTarget.firstElementChild.textContent = s ? 'visibility_off' : 'visibility'; };
+document.getElementById('go').onclick = () => { const f = document.getElementById('f'); if (!pw.value) { f.classList.add('bad'); pw.focus(); return; } location.href = 'index.html'; };
+pw.oninput = () => document.getElementById('f').classList.remove('bad');
+// activation code: 6 boxes, moves to the next box by itself (demo: any 6 digits work, 000000 shows the error)
+const boxes = [...document.querySelectorAll('#code input')], actGo = document.getElementById('actGo');
+const codeVal = () => boxes.map(b => b.value).join('');
+boxes.forEach((b, i) => {
+  b.oninput = () => { b.value = b.value.replace(/\D/g, '').slice(0, 1); if (b.value && boxes[i + 1]) boxes[i + 1].focus();
+    document.getElementById('codeErr').classList.remove('show'); actGo.disabled = codeVal().length < 6; };
+  b.onkeydown = e => { if (e.key === 'Backspace' && !b.value && boxes[i - 1]) boxes[i - 1].focus(); };
+  b.onpaste = e => { const d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!d) return; e.preventDefault();
+    boxes.forEach((x, j) => x.value = d[j] || ''); actGo.disabled = d.length < 6; boxes[Math.min(d.length, 5)].focus(); };
+});
+actGo.onclick = () => { if (codeVal() === '000000') { document.getElementById('codeErr').classList.add('show'); return; } show('pNew'); };
+const n1 = document.getElementById('n1'), n2 = document.getElementById('n2'), newGo = document.getElementById('newGo');
+n1.oninput = n2.oninput = () => { const r = { len: n1.value.length >= 8, num: /\d/.test(n1.value), same: !!n1.value && n1.value === n2.value };
+  document.querySelectorAll('#rules [data-r]').forEach(el => { const ok = r[el.dataset.r]; el.style.color = ok ? 'var(--primary)' : '';
+    el.firstElementChild.textContent = ok ? 'check_circle' : 'radio_button_unchecked'; });
+  const v = n1.value, score = !v ? 0 : (v.length >= 8) + /\d/.test(v) + (/[A-Z]/.test(v) || /[^\w]/.test(v) || v.length >= 12);
+  document.querySelectorAll('#meter i').forEach((m, i) => m.style.background = i < score ? ['#E3E8EF', '#D9822B', '#2F6FB5', '#1D3A6B'][score] : '#E3E8EF');
+  newGo.disabled = !(r.len && r.num && r.same); };
+document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = document.getElementById(b.dataset.eye), s = i.type === 'password';
+  i.type = s ? 'text' : 'password'; b.firstElementChild.textContent = s ? 'visibility_off' : 'visibility'; });
+// after setting the password: back to the login page (email filled in) and sign in once with the new password
+newGo.onclick = () => { show('pLogin'); document.getElementById('okNew').classList.remove('hidden');
+  document.querySelector('#pLogin button[onclick*="pAct"]').style.display = 'none';
+  document.querySelector('#f input[type=email]').value = document.getElementById('aMail').value; pw.value = ''; pw.focus(); };
+const st = new URLSearchParams(location.search).get('state');
+if (st === 'forgot') show('pForgot'); if (st === 'activate') show('pAct'); if (st === 'new') show('pNew');
+</script>
+</body>
+</html>

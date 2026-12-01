@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>መዋቅር እና ኃላፊዎች · ጽ/ቤት</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+.tabs{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;border-radius:14px;background:#EEF1F5;border:1px solid var(--border)}
+.tabs button{height:36px;padding:0 16px;border:0;border-radius:10px;background:transparent;color:var(--text-2);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tabs button .ms{font-size:18px}
+.tabs button.on{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(14,22,38,.12)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.pc{padding:16px;display:flex;flex-direction:column;gap:12px;position:relative}
+.pc .h{display:flex;align-items:center;gap:10px}
+.pc .h b{font-size:15px}
+.pc .contact{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--text-2)}
+.pc .contact span{display:flex;align-items:center;gap:6px}.pc .contact .ms{font-size:16px}
+.pc .foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--divider);padding-top:12px;font-size:12.5px;color:var(--text-2)}
+.invite{background:linear-gradient(180deg,#FFFDF7,#fff);box-shadow:0 0 0 1.5px #EBD6A6,0 4px 18px rgba(29,58,107,.05)}
+.menu{position:absolute;right:12px;top:52px;z-index:20;min-width:240px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:6px;box-shadow:0 12px 28px rgba(14,22,38,.14);display:none}
+.menu.open{display:block}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:left;font-size:13.5px}
+.menu button:hover{background:#F3F5F8}
+.menu .ms{font-size:18px;color:var(--text-2)}
+.menu .danger,.menu .danger .ms{color:var(--err)}
+td .menu{top:44px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.select select{border:0;background:transparent;outline:none;max-width:240px}
+</style>
+</head>
+<body data-role="office" data-page="structure" data-title="መዋቅር እና ኃላፊዎች">
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="tabs" id="tabs"><button class="on" data-t="units"><span class="ms">hub</span>ማስተባበሪያዎች እና ኃላፊዎች</button><button data-t="gg"><span class="ms">school</span>ግቢ ጉባኤያት እና አስተባባሪዎች</button></div>
+        <button class="btn btn-primary" id="addBtn"></button>
+      </div>
+      <p class="m-0 t2 text-[13px] flex items-center gap-1.5" id="info"></p>
+
+      <div id="t-units" class="cards"></div>
+
+      <div id="t-gg" class="hidden flex-col gap-3">
+        <div class="bar">
+          <label class="select"><span class="ms">hub</span><select id="uSel"></select></label>
+          <label class="search" style="display:flex;width:260px"><span class="ms" style="font-size:20px">search</span><input id="ggQ" placeholder="ግቢ ጉባኤ ወይም አስተባባሪ…"></label>
+        </div>
+        <section class="card overflow-visible">
+          <div class="tbl-wrap" style="overflow:visible"><table class="tbl resp"><thead><tr><th>ግቢ ጉባኤ</th><th>ማስተባበሪያ</th><th>አስተባባሪ</th><th>በሰዓቱ</th><th></th></tr></thead><tbody id="ggRows"></tbody></table></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- one form dialog for every add / edit / move / replace -->
+<div class="dialog" id="fDlg" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-between"><h3 id="fTitle"></h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+  <p class="m-0 mt-1 t2 text-[13px]" id="fSub"></p>
+  <div class="flex flex-col gap-3.5 mt-4" id="fBody"></div>
+  <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button><button class="btn btn-primary" id="fGo"></button></div>
+</div>
+
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script src="../admin/shell.js"></script>
+<script>
+const q = new URLSearchParams(location.search);
+const UNITS = OFFICE.UNITS;
+const MAILS = { sali: 'tesfaye.abebe', yared: 'samuel.girma', tekle: 'birhan.t', giorgis: 'yohannes.m', arsema: 'hana.t', michael: 'ephrem.k' };
+const lmail = u => (MAILS[u.id] || 'leader.' + u.id) + '@example.com';
+const CODE = '<p class="m-0 t2 text-[12.5px] flex gap-1.5"><span class="ms" style="font-size:16px">mail</span>ባለ 6 አሃዝ የማግበሪያ ኮድ ወደ ኢሜይሉ ይላካል (ለ7 ቀን፣ አንድ ጊዜ ብቻ)። በመጀመሪያ መግቢያ የራሳቸውን የይለፍ ቃል ያዘጋጃሉ።</p>';
+const inp = (id, label, ph = '', type = 'text', val = '') => `<label><span class="label">${label}</span><input class="input" id="${id}" type="${type}" placeholder="${ph}" value="${val}"></label>`;
+const sel = (id, label, opts, val = '') => `<label><span class="label">${label}</span><select class="input" id="${id}">${opts.map(([v, l]) => `<option value="${v}" ${v === val ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+const person = (p = '') => `<div class="rounded-[14px] p-3 flex flex-col gap-3" style="background:#F6F8FB;border:1px solid var(--border)">${inp(p + 'Name', 'ሙሉ ስም')}
+  <div class="grid sm:grid-cols-2 gap-3">${inp(p + 'Mail', 'ኢሜይል', 'name@example.com', 'email')}${inp(p + 'Phone', 'ስልክ', '09…')}</div>${CODE}</div>`;
+const v = id => (document.getElementById(id)?.value || '').trim();
+const okMail = id => /\S+@\S+\.\S+/.test(v(id));
+
+// form(title, sub, body, goLabel, valid(), onGo()) — onGo usually asks for confirmation first (every "send" confirms)
+function form(title, sub, body, go, valid, onGo) {
+  document.getElementById('fTitle').textContent = title; document.getElementById('fSub').innerHTML = sub;
+  document.getElementById('fBody').innerHTML = body;
+  const b = document.getElementById('fGo'); b.innerHTML = go;
+  const chk = () => { b.disabled = !valid(); b.style.opacity = b.disabled ? '.5' : ''; };
+  document.getElementById('fBody').oninput = chk; document.getElementById('fBody').onchange = chk; chk();
+  b.onclick = onGo; openDialog('fDlg');
+}
+
+// ---------- units and leaders ----------
+const NEWU = [];
+function renderUnits() {
+  document.getElementById('t-units').innerHTML = UNITS.concat(NEWU).map((u, i) => { const inv = u.acc === 'invited', none = !u.leader;
+    return `<section class="card pc ${inv ? 'invite' : ''}">
+      <div class="h"><span style="width:40px;height:40px;border-radius:12px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center"><span class="ms">hub</span></span>
+        <div class="min-w-0 flex-1"><b class="block truncate">${u.name}</b><span class="t2 text-[12px]">${u.n} ግቢ ጉባኤያት${u.isNew ? ' · <span class="pill soft">አዲስ</span>' : ''}</span></div>
+        <button class="x" style="width:32px;height:32px" data-menu="u${i}" aria-label="ተጨማሪ"><span class="ms" style="font-size:19px">more_vert</span></button></div>
+      <div class="menu" id="mu${i}">
+        <button onclick="editUnit(${i})"><span class="ms">edit</span>ስሙን አስተካክል</button>
+        ${none ? `<button onclick="leaderForm(${i})"><span class="ms">person_add</span>ኃላፊ መድብ</button>` : `
+        <button onclick="leaderForm(${i})"><span class="ms">swap_horiz</span>ኃላፊውን ቀይር</button>
+        ${inv ? `<button onclick="sendCode('${u.leader}')"><span class="ms">forward_to_inbox</span>የማግበሪያ ኮድ እንደገና ላክ</button>`
+              : `<button onclick="ask('የይለፍ ቃሉ ዳግም ይጀመር?', '<b>${u.leader}</b> አዲስ የይለፍ ቃል የሚያዘጋጁበት ሊንክ በኢሜይል ይደርሳቸዋል።', 'ሊንክ ላክ', () => toast('ሊንኩ ተልኳል'), 'lock_reset')"><span class="ms">lock_reset</span>የይለፍ ቃል ዳግም አስጀምር</button>`}
+        <div class="divider my-1"></div>
+        <button class="danger" onclick="offLeader(${i})"><span class="ms">person_off</span>የኃላፊውን መለያ አቦዝን</button>`}
+      </div>
+      ${none ? `<div class="rounded-[12px] p-3 text-[13px] t2 flex items-center gap-2" style="background:#F6F8FB;border:1px dashed #C3CAD4"><span class="ms" style="font-size:20px">person_off</span>ኃላፊ ገና አልተመደበም</div>
+        <button class="btn btn-soft" onclick="leaderForm(${i})"><span class="ms">person_add</span>ኃላፊ መድብ</button>` : `
+      <div class="flex items-center gap-3"><span class="avatar" style="width:42px;height:42px"><span class="ms" style="font-size:24px">person</span></span>
+        <div class="min-w-0"><b class="block">${u.leader}</b>${inv ? `<span class="pill warn" style="margin-top:3px"><span class="ms">hourglass_top</span>ገና አልገቡም · ከ${u.since || 'ዛሬ'} ጀምሮ</span>` : '<span class="t2 text-[12px]">የማስተባበሪያ ኃላፊ</span>'}</div></div>
+      <div class="contact"><span><span class="ms">mail</span>${u.mail || lmail(u)}</span><span><span class="ms">call</span>${u.phone}</span>${u.prev ? `<span><span class="ms">history</span>የቀድሞ ኃላፊ፡ ${u.prev}</span>` : ''}</div>`}
+      <div class="foot"><a href="${u.isNew ? '#' : `unit.html?u=${u.id}`}" class="no-underline flex items-center gap-1" style="color:var(--primary);font-weight:600">ማስተባበሪያውን ክፈት<span class="ms" style="font-size:17px">chevron_right</span></a>
+        <a class="ml-auto no-underline" href="?tab=gg&u=${u.id}">ግቢ ጉባኤያት (${u.n})</a></div></section>`; }).join('');
+  bindMenus();
+}
+const allU = () => UNITS.concat(NEWU);
+function editUnit(i) { const u = allU()[i];
+  form('የማስተባበሪያውን ስም አስተካክል', '', inp('nName', 'ስም', '', 'text', u.name), '<span class="ms">save</span>አስቀምጥ', () => v('nName').length > 3,
+    () => { closeDialog(); u.name = v('nName'); renderUnits(); toast('ስሙ ተቀይሯል'); }); }
+function addUnit() {
+  form('ማስተባበሪያ ጨምር', '', inp('nName', 'የማስተባበሪያው ስም', 'ለምሳሌ፡ ቅዱስ ገብርኤል ማስተባበሪያ') +
+    '<label class="flex items-center gap-2 text-[13.5px] cursor-pointer"><input type="checkbox" id="withL" onchange="document.getElementById(\'lBox\').style.display=this.checked?\'\':\'none\'">ኃላፊ አሁን መድብ</label>' +
+    `<div id="lBox" style="display:none">${person('l')}</div>`, '<span class="ms">check</span>ጨምር',
+    () => v('nName').length > 3 && (!document.getElementById('withL').checked || (v('lName').length > 2 && okMail('lMail'))),
+    () => { const name = v('nName'), w = document.getElementById('withL').checked, ln = v('lName'), lm = v('lMail'), lp = v('lPhone') || '—';
+      const add = () => { closeDialog(); NEWU.push({ id: 'new' + NEWU.length, isNew: true, name, n: 0, leader: w ? ln : '', mail: lm, phone: lp, acc: 'invited' }); renderUnits(); fillUnitSel();
+        toast(`«${name}» ተጨምሯል${w ? ` · ኮድ ለ${ln} ተልኳል` : ''}`); };
+      w ? ask('ማስተባበሪያውን ጨምረው ኮድ ይላክ?', `«${name}» ይጨመራል። <b>${ln}</b> ኃላፊ ይሆናሉ፤ ኮዱ ወደ <b>${lm}</b> ይላካል።`, 'ጨምር እና ላክ', add) : add(); }); }
+function leaderForm(i) { const u = allU()[i], rep = !!u.leader;
+  form(rep ? 'ኃላፊውን ቀይር' : 'ኃላፊ መድብ', `${u.name}${rep ? ` · አሁን፡ <b>${u.leader}</b>` : ''}`,
+    person('l') + (rep ? `<p class="m-0 text-[12.5px] flex gap-1.5" style="color:#8A5200"><span class="ms" style="font-size:16px">swap_horiz</span>${u.leader} ከአሁን በኋላ መግባት አይችሉም። የሰጧቸው ውሳኔዎች (ማጽደቅ፣ መመለስ) ከስማቸው ጋር ይቀመጣሉ፤ ውሳኔ የሚጠብቁ ሪፖርቶች ወደ አዲሱ ኃላፊ ይሄዳሉ።</p>` : ''),
+    '<span class="ms">send</span>' + (rep ? 'ቀይር እና ኮድ ላክ' : 'መድብ እና ኮድ ላክ'), () => v('lName').length > 2 && okMail('lMail'),
+    () => { const n = v('lName'), m = v('lMail');
+      ask(rep ? 'ኃላፊው ይቀየር?' : 'ኃላፊ ይመደብ?', `${rep ? `<b>${u.leader}</b> ከ${u.name} ይነሳሉ። ` : ''}<b>${n}</b> አዲሱ ኃላፊ ይሆናሉ፤ ኮዱ ወደ <b>${m}</b> ይላካል።`, rep ? 'አዎ፣ ቀይር' : 'መድብ',
+        () => { u.prev = u.leader || u.prev; u.leader = n; u.mail = m; u.phone = v('lPhone') || u.phone; u.acc = 'invited'; u.since = 'ዛሬ'; renderUnits(); toast(`${n} ኃላፊ ሆነዋል · የማግበሪያ ኮድ ተልኳል`); }); }); }
+function offLeader(i) { const u = allU()[i];
+  form('የኃላፊውን መለያ ያቦዝኑ?', `<b>${u.leader}</b> · ${u.name}`,
+    sel('why', 'ምክንያት *', [['', 'ይምረጡ…'], ['1', 'አገልግሎቱን ጨርሰዋል / ለቀዋል'], ['2', 'ወደ ሌላ አገልግሎት ተዛውረዋል'], ['3', 'ሌላ']]) +
+    '<p class="m-0 t2 text-[12.5px]">ከአሁን በኋላ መግባት አይችሉም፤ የሰጧቸው ውሳኔዎች አይጠፉም። እስከሚመደብ ድረስ የዚህ ማስተባበሪያ ሪፖርቶች ውሳኔ ይጠብቃሉ፤ በቶሎ አዲስ ኃላፊ ይመድቡ።</p>',
+    '<span class="ms">person_off</span>አቦዝን', () => !!v('why'),
+    () => { closeDialog(); u.prev = u.leader; u.leader = ''; renderUnits(); toast('መለያው ተቦዝኗል · አዲስ ኃላፊ ይመድቡ'); }); }
+const sendCode = who => ask('የማግበሪያ ኮድ ይላክ?', `ለ<b>${who}</b> አዲስ ባለ 6 አሃዝ ኮድ በኢሜይል ይላካል (ለ7 ቀን)። የቀድሞው ኮድ መስራት ያቆማል።`, 'ኮድ ላክ', () => toast(`አዲስ ኮድ ለ${who} ተልኳል`));
+
+// ---------- Gibi Gubaes and Astebabari (all units) ----------
+const GGS = UNITS.flatMap(u => u.U.GG.map((g, gi) => ({ u, gi, id: g[0], name: g[1], who: g[2], acc: g[3], ot: u.U.onTime(gi) })));
+let uf = q.get('u') || 'all';
+function fillUnitSel() { const s = document.getElementById('uSel');
+  s.innerHTML = '<option value="all">ሁሉም ማስተባበሪያዎች</option>' + allU().map(u => `<option value="${u.id}">${u.name}</option>`).join(''); s.value = uf; }
+document.getElementById('uSel').onchange = e => { uf = e.target.value; renderGG(); };
+document.getElementById('ggQ').oninput = renderGG;
+function renderGG() { const qq = v('ggQ');
+  const list = GGS.filter(x => !x.closed && (uf === 'all' || x.u.id === uf) && (!qq || (x.name + x.who).includes(qq)));
+  document.getElementById('ggRows').innerHTML = list.map(x => { const i = GGS.indexOf(x);
+    return `<tr><td><a class="who no-underline" href="gibi-gubae.html?g=${x.id}"><span class="av hide-sm"><span class="ms">school</span></span><span class="min-w-0"><b>${x.name}</b>${x.isNew ? '<small>አዲስ</small>' : ''}</span></a></td>
+    <td data-l="ማስተባበሪያ" class="t2">${x.u.name}</td>
+    <td data-l="አስተባባሪ">${x.who ? `${x.who}${x.acc === 'invited' ? ' <span class="pill warn">ገና አልገቡም</span>' : ''}` : '<button class="btn btn-soft btn-sm" onclick="astForm(' + i + ')"><span class="ms">person_add</span>አስተባባሪ መድብ</button>'}</td>
+    <td data-l="በሰዓቱ" class="t2">${x.ot == null ? '—' : x.ot + '%'}</td>
+    <td class="c-act text-right" style="position:relative"><button class="x" style="width:32px;height:32px;display:inline-flex" data-menu="g${i}" aria-label="ተጨማሪ"><span class="ms" style="font-size:19px">more_vert</span></button>
+      <div class="menu" id="mg${i}">
+        <button onclick="ggForm(${i})"><span class="ms">edit</span>ግቢ ጉባኤውን አስተካክል</button>
+        <button onclick="moveGG(${i})"><span class="ms">drive_file_move</span>ወደ ሌላ ማስተባበሪያ አዛውር</button>
+        <button onclick="astForm(${i})"><span class="ms">${x.who ? 'swap_horiz' : 'person_add'}</span>${x.who ? 'አስተባባሪውን ቀይር' : 'አስተባባሪ መድብ'}</button>
+        ${x.acc === 'invited' ? `<button onclick="sendCode('${x.who}')"><span class="ms">forward_to_inbox</span>የማግበሪያ ኮድ እንደገና ላክ</button>` : ''}
+        <div class="divider my-1"></div>
+        <button class="danger" onclick="closeGG(${i})"><span class="ms">block</span>ግቢ ጉባኤውን ዝጋ</button>
+      </div></td></tr>`; }).join('') || '<tr><td colspan="5" class="t2 text-center p-6">ምንም የለም</td></tr>';
+  bindMenus();
+}
+const uOpts = () => allU().map(u => [u.id, u.name]);
+function ggForm(i) { const x = i == null ? null : GGS[i];
+  form(x ? 'ግቢ ጉባኤውን አስተካክል' : 'ግቢ ጉባኤ ጨምር', '', inp('gName', 'የግቢ ጉባኤው ስም', 'ለምሳሌ፡ ...ዩኒቨርሲቲ', 'text', x ? x.name : '') +
+    (x ? '' : sel('gU', 'ማስተባበሪያ', [['', 'ይምረጡ…'], ...uOpts()], uf === 'all' ? '' : uf) +
+      '<label class="flex items-center gap-2 text-[13.5px] cursor-pointer"><input type="checkbox" id="withA" onchange="document.getElementById(\'aBox\').style.display=this.checked?\'\':\'none\'">አስተባባሪ አሁን መድብ</label>' +
+      `<div id="aBox" style="display:none">${person('a')}</div><p class="m-0 t2 text-[12.5px]">የማስተባበሪያው ኃላፊ ማሳወቂያ ያገኛሉ።</p>`),
+    '<span class="ms">check</span>' + (x ? 'አስቀምጥ' : 'ጨምር'),
+    () => v('gName').length > 2 && (x || (v('gU') && (!document.getElementById('withA').checked || (v('aName').length > 2 && okMail('aMail'))))),
+    () => { if (x) { closeDialog(); x.name = v('gName'); renderGG(); toast('ተቀይሯል'); return; }
+      const name = v('gName'), u = allU().find(z => z.id === v('gU')), w = document.getElementById('withA').checked, an = v('aName'), am = v('aMail');
+      const add = () => { closeDialog(); GGS.push({ u, id: 'new', name, who: w ? an : '', acc: 'invited', ot: null, isNew: true }); u.n++; renderGG(); renderUnits();
+        toast(`«${name}» ወደ ${u.name} ተጨምሯል${w ? ` · ኮድ ለ${an} ተልኳል` : ''}`); };
+      w ? ask('ግቢ ጉባኤውን ጨምረው ኮድ ይላክ?', `«${name}» ወደ <b>${u.name}</b> ይጨመራል። ለ<b>${an}</b> ኮድ ወደ <b>${am}</b> ይላካል።`, 'ጨምር እና ላክ', add) : add(); }); }
+function moveGG(i) { const x = GGS[i];
+  form('ወደ ሌላ ማስተባበሪያ አዛውር', `<b>${x.name}</b> · አሁን፡ ${x.u.name}`, sel('toU', 'አዲሱ ማስተባበሪያ', [['', 'ይምረጡ…'], ...uOpts().filter(o => o[0] !== x.u.id)]) +
+    '<p class="m-0 t2 text-[12.5px] leading-relaxed">ያለፉት ሪፖርቶች በቀድሞው ማስተባበሪያ ድምር ውስጥ ይቀራሉ፤ ከዛሬ ጀምሮ ያሉት ወደ አዲሱ ይቆጠራሉ። አስተባባሪው አይቀየርም። ሁለቱም ኃላፊዎች ማሳወቂያ ያገኛሉ።</p>',
+    '<span class="ms">drive_file_move</span>አዛውር', () => !!v('toU'),
+    () => { const to = allU().find(z => z.id === v('toU'));
+      ask('ይዛወር?', `<b>${x.name}</b> ከ${x.u.name} ወደ <b>${to.name}</b> ይዛወራል። ሁለቱም ኃላፊዎች ማሳወቂያ ያገኛሉ።`, 'አዎ፣ አዛውር',
+        () => { x.u.n--; to.n++; x.u = to; renderGG(); renderUnits(); toast(`ወደ ${to.name} ተዛውሯል`); }, 'drive_file_move'); }); }
+function astForm(i) { const x = GGS[i], rep = !!x.who;
+  form(rep ? 'አስተባባሪውን ቀይር' : 'አስተባባሪ መድብ', `${x.name} · ${x.u.name}${rep ? ` · አሁን፡ <b>${x.who}</b>` : ''}`, person('a') +
+    '<p class="m-0 t2 text-[12.5px]">በተለምዶ ይህን የሚያደርጉት የማስተባበሪያው ኃላፊ ናቸው፤ ኃላፊው ማሳወቂያ ያገኛሉ።</p>',
+    '<span class="ms">send</span>' + (rep ? 'ቀይር እና ኮድ ላክ' : 'መድብ እና ኮድ ላክ'), () => v('aName').length > 2 && okMail('aMail'),
+    () => { const n = v('aName'), m = v('aMail');
+      ask('የማግበሪያ ኮድ ይላክ?', `${rep ? `<b>${x.who}</b> ይነሳሉ፤ የቀድሞ ሪፖርቶቻቸው ከስማቸው ጋር ይቀመጣሉ። ` : ''}<b>${n}</b> የ«${x.name}» አስተባባሪ ይሆናሉ፤ ኮዱ ወደ <b>${m}</b> ይላካል።`, 'ኮድ ላክ',
+        () => { x.who = n; x.acc = 'invited'; renderGG(); toast(`${n} ተመድበዋል · ኮድ ተልኳል`); }); }); }
+function closeGG(i) { const x = GGS[i];
+  form('ግቢ ጉባኤውን ይዝጉ?', `<b>${x.name}</b> · ${x.u.name}`, sel('why', 'ምክንያት *', [['', 'ይምረጡ…'], ['1', 'ተቋሙ ተዘግቷል'], ['2', 'ከሌላ ግቢ ጉባኤ ጋር ተዋህዷል'], ['3', 'ሌላ']]) +
+    '<p class="m-0 t2 text-[12.5px] leading-relaxed">አዲስ ሪፖርት አይጠበቅም፤ ያለፉት ሪፖርቶች እና ቁጥሮቻቸው አይጠፉም። የአስተባባሪው መለያ ይቦዝናል።</p>',
+    '<span class="ms">block</span>ዝጋ', () => !!v('why'),
+    () => { closeDialog(); x.closed = true; x.u.n--; renderGG(); renderUnits(); toast(`«${x.name}» ተዘግቷል`); }); }
+
+// ---------- menus + tabs ----------
+function bindMenus() { document.querySelectorAll('[data-menu]').forEach(b => b.onclick = e => { e.stopPropagation();
+  const m = document.getElementById('m' + b.dataset.menu), open = m.classList.contains('open');
+  document.querySelectorAll('.menu.open').forEach(x => x.classList.remove('open')); if (!open) m.classList.add('open'); }); }
+document.addEventListener('click', () => document.querySelectorAll('.menu.open').forEach(x => x.classList.remove('open')));
+let tab = q.get('tab') === 'gg' ? 'gg' : 'units';
+function showTab() {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  document.getElementById('t-units').classList.toggle('hidden', tab !== 'units');
+  const g = document.getElementById('t-gg'); g.classList.toggle('hidden', tab !== 'gg'); g.classList.toggle('flex', tab === 'gg');
+  document.getElementById('addBtn').innerHTML = tab === 'units' ? '<span class="ms">add</span>ማስተባበሪያ ጨምር' : '<span class="ms">add_home_work</span>ግቢ ጉባኤ ጨምር';
+  document.getElementById('addBtn').onclick = tab === 'units' ? addUnit : () => ggForm();
+  document.getElementById('info').innerHTML = `<span class="ms" style="font-size:17px">info</span>${tab === 'units'
+    ? 'እያንዳንዱ ማስተባበሪያ አንድ ኃላፊ አለው። ኃላፊ ሲመደብ ባለ 6 አሃዝ ኮድ በኢሜይል ይደርሰዋል። ለውጦች በ«የውሳኔዎች መዝገብ» ይመዘገባሉ።'
+    : `${GGS.filter(x => !x.closed).length} ግቢ ጉባኤያት። በተለምዶ አስተባባሪዎችን የሚመድቡት ኃላፊዎች ናቸው፤ ጽ/ቤቱም ይችላል።`}`;
+}
+document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; showTab(); } };
+fillUnitSel(); renderUnits(); renderGG(); showTab();
+</script>
+</body>
+</html>

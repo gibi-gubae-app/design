@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ግቢ ጉባኤ · ጽ/ቤት</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+</head>
+<body data-role="office" data-page="units" data-title="ግቢ ጉባኤ" data-crumb='<a href="units.html" style="text-decoration:none">ማስተባበሪያዎች</a><span class="ms" style="font-size:15px">chevron_right</span><a id="crumbU" style="text-decoration:none"></a>'>
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer flex flex-col gap-4" style="max-width:1000px">
+      <section class="glass" style="padding:18px 20px">
+        <div class="flex flex-wrap items-center gap-3">
+          <span style="width:46px;height:46px;border-radius:14px;background:var(--primary-tint);color:var(--primary);display:flex;align-items:center;justify-content:center"><span class="ms" style="font-size:26px">school</span></span>
+          <div class="min-w-0 flex-1"><h2 class="m-0 text-[20px] font-bold" id="gName"></h2><p class="m-0 mt-0.5 t2 text-[13px]" id="gMeta"></p></div>
+          <a class="btn btn-line" id="gEdit"><span class="ms">account_tree</span>አደረጃጀት</a>
+        </div>
+      </section>
+      <div class="kpis" id="kpis"></div>
+      <section class="card overflow-hidden">
+        <div class="card-h"><span class="ms" style="color:var(--primary)">description</span><h3>ሳምንታዊ ሪፖርቶች</h3></div>
+        <p class="m-0 px-[18px] pt-1 t2 text-[12.5px]">ሪፖርትን ይክፈቱ (ለንባብ ብቻ)። ማጽደቅ እና መመለስ የኃላፊው ሥራ ነው።</p>
+        <div class="tbl-wrap mt-2"><table class="tbl resp"><thead><tr><th>ሳምንት</th><th>ሁኔታ</th><th>የተላከው</th><th>ተሳትፎ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      </section>
+    </div>
+  </div>
+</div>
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script src="../admin/shell.js"></script>
+<script>
+const f = OFFICE.findGG(new URLSearchParams(location.search).get('g')) || { u: OFFICE.UNITS[0], gi: 0, g: OFFICE.UNITS[0].U.GG[0] };
+const { u, gi, g } = f, U = u.U;
+document.title = `${g[1]} · ጽ/ቤት`;
+document.querySelector('.top h1').textContent = g[1];
+const cu = document.getElementById('crumbU'); cu.textContent = u.name; cu.href = `unit.html?u=${u.id}`;
+document.getElementById('gName').textContent = g[1];
+document.getElementById('gMeta').innerHTML = `<a href="unit.html?u=${u.id}">${u.name}</a> · አስተባባሪ፡ <b style="color:var(--text);font-weight:600">${g[2]}</b>${g[3] === 'invited' ? ' (ገና አልገቡም)' : ''} · ${U.mail(g[2])}`;
+document.getElementById('gEdit').href = `structure.html?tab=gg&u=${u.id}`;
+const rs = U.WEEKS.map((w, wi) => U.rep(gi, wi)), fin = rs.slice(1), ok = fin.filter(r => r.s.done);
+const last = rs[1], ot = U.onTime(gi);
+document.getElementById('kpis').innerHTML = `
+  <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">schedule</span></span>በሰዓቱ</div><b style="${ot < 80 ? 'color:var(--err)' : ''}">${ot}%</b><span class="k-sub">ከመስከረም ጀምሮ</span></div>
+  <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">verified</span></span>የጸደቁ</div><b>${ok.length}<small> / ${fin.length}</small></b><span class="k-sub">ያለፉት ${fin.length} ሳምንታት</span></div>
+  <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">groups</span></span>ያለፈው ሳምንት ተሳትፎ</div><b>${last.att[0] + last.att[1] || '—'}</b><span class="k-sub">${last.s.done ? 'ጸድቋል' : last.s.hasReport ? 'ገና አልጸደቀም' : last.s.l}</span></div>
+  <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">hub</span></span>ኃላፊ</div><b style="font-size:16px">${u.leader}</b><span class="k-sub">${u.phone}</span></div>`;
+document.getElementById('rows').innerHTML = rs.map(r => { const t = r.att[0] + r.att[1];
+  return `<tr><td class="whitespace-nowrap"><b style="font-weight:600">${r.week.label}</b>${r.wi === 0 ? ' <span class="t2 text-[12px]">(ይህ ሳምንት)</span>' : ''}</td>
+    <td data-l="ሁኔታ"><span class="inline-flex flex-wrap gap-1"><span class="pill ${r.s.c}"><span class="ms">${r.s.ic}</span>${r.s.k === 'd' ? `ረቂቅ · ${r.s.p}/8` : r.s.l}</span>${r.s.late ? '<span class="pill err">ዘግይቶ ገብቷል</span>' : ''}</span></td>
+    <td data-l="የተላከው" class="t2 text-[12.5px]">${r.sent || '—'}</td>
+    <td data-l="ተሳትፎ">${t ? `<b style="font-weight:600">${t}</b> <span class="t2 text-[12px]">ወ ${r.att[0]} · ሴ ${r.att[1]}</span>` : '<span class="muted">—</span>'}</td>
+    <td class="c-act text-right">${r.s.hasReport ? `<a class="btn btn-line btn-sm" href="report.html?r=${r.id}">ክፈት</a>` : ''}</td></tr>`; }).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>የጽ/ቤት ቡድን እና ቅንብሮች · ጽ/ቤት</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+.row{display:flex;align-items:center;gap:12px;padding:13px 18px}
+.row + .row{border-top:1px solid var(--divider)}
+.row b{font-size:13.5px;font-weight:600;display:block}.row small{font-size:12.5px;color:var(--text-2)}
+.req{margin:0 18px 14px;padding:14px;border-radius:14px;background:#FFF8EC;border:1px solid var(--warn-line);color:#6B4300;font-size:13px}
+.rule{display:flex;gap:10px;font-size:13px;line-height:1.5;color:var(--text-2);padding:6px 0}
+.rule .ms{font-size:18px;color:var(--primary)}
+</style>
+</head>
+<body data-role="office" data-page="settings" data-title="የጽ/ቤት ቡድን እና ቅንብሮች">
+<div class="main"><div class="content"><div class="glow"></div>
+  <div class="layer grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start">
+    <div class="flex flex-col gap-5 min-w-0">
+      <section class="card overflow-hidden">
+        <div class="card-h"><span class="ms" style="color:var(--primary)">groups</span><h3>የጽ/ቤት ቡድን</h3>
+          <button class="btn btn-soft btn-sm ml-auto" onclick="askAdd()"><span class="ms">person_add</span>አባል ጨምር</button></div>
+        <div id="reqs" class="mt-3"></div>
+        <div id="team"></div>
+      </section>
+      <section class="card" style="padding:16px 18px">
+        <h4 class="m-0 mb-2 text-[14px] font-semibold flex items-center gap-2"><span class="ms" style="color:var(--primary)">verified_user</span>ደንቡ፡ ሁለት ሰው ያስፈልጋል</h4>
+        <div class="rule"><span class="ms">looks_one</span><span>አንድ አባል አባል እንዲጨመር ወይም እንዲወጣ <b>ይጠይቃል</b>።</span></div>
+        <div class="rule"><span class="ms">looks_two</span><span><b>ሌላ አባል</b> ሲያጸድቀው ብቻ ይፈጸማል። የራስዎን ጥያቄ ማጽደቅ አይችሉም።</span></div>
+        <div class="rule"><span class="ms">mail</span><span>የወጣው ሰው ወዲያው ከሁሉም መሣሪያዎች ይወጣል፤ ኢሜይል ይደርሰዋል። ሁሉም በ«የውሳኔዎች መዝገብ» ይመዘገባል።</span></div>
+        <div class="rule"><span class="ms">support_agent</span><span>አንድ አባል ብቻ ከቀረ ወይም ሁሉም መግባት ካልቻሉ የሲስተሙ አስተዳዳሪ በአካል አረጋግጦ ይረዳል።</span></div>
+      </section>
+    </div>
+
+    <div class="flex flex-col gap-5 min-w-0">
+      <section class="card" style="padding:16px 18px">
+        <div class="flex items-center gap-3"><span class="avatar" style="width:48px;height:48px"><span class="ms" style="font-size:28px">person</span></span>
+          <div><b class="block text-[15px]">ዲ/ን ዘላለም ታደሰ</b><span class="t2 text-[12.5px]">ጽሕፈት ቤት · zelalem.t@example.com</span></div></div>
+        <div class="flex flex-col gap-2 mt-4">
+          <button class="btn btn-line w-full" onclick="ask('የይለፍ ቃል ይቀየር?', 'የይለፍ ቃል የሚቀይሩበት ሊንክ ወደ ኢሜይልዎ ይላካል።', 'ሊንክ ላክ', () => toast('ሊንኩ ተልኳል'), 'lock_reset')"><span class="ms">lock_reset</span>የይለፍ ቃል ቀይር</button>
+        </div>
+      </section>
+      <section class="card overflow-hidden">
+        <div class="card-h"><span class="ms" style="color:var(--primary)">devices</span><h3>የገቡባቸው መሣሪያዎች</h3></div>
+        <p class="m-0 px-[18px] pt-1 t2 text-[12.5px]">ስልክዎ ከጠፋ እዚህ ያስወጡት፤ የማንንም ፈቃድ አይጠይቅም።</p>
+        <div id="dev" class="mt-2"></div>
+      </section>
+    </div>
+  </div></div></div>
+
+<div class="dialog" id="rDlg" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-between"><h3 id="rTitle"></h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+  <p class="m-0 mt-1 t2 text-[13px]" id="rSub"></p>
+  <div class="flex flex-col gap-3.5 mt-4" id="rBody"></div>
+  <p class="m-0 mt-3 text-[12.5px] flex gap-1.5" style="color:#8A5200"><span class="ms" style="font-size:16px">info</span>ሌላ አባል ሲያጸድቀው ብቻ ይፈጸማል።</p>
+  <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button><button class="btn btn-primary" id="rGo"><span class="ms">send</span>ጥያቄ ላክ</button></div>
+</div>
+
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script src="../admin/shell.js"></script>
+<script>
+const ME = 'ዲ/ን ዘላለም ታደሰ';
+const TEAM = [
+  { n: ME, mail: 'zelalem.t@example.com', last: 'አሁን', me: true },
+  { n: 'ወ/ሮ ሰላማዊት ኃይሉ', mail: 'selamawit.h@example.com', last: 'ዛሬ 9:40 ጠዋት' },
+  { n: 'አቶ ዳዊት መኮንን', mail: 'dawit.m@example.com', last: 'ከ3 ቀን በፊት' },
+];
+// requests: who asked, what, for whom; the one who asked cannot approve
+const REQ = [{ by: 'ወ/ሮ ሰላማዊት ኃይሉ', kind: 'add', who: 'አቶ ቴዎድሮስ ገብሩ', mail: 'tewodros.g@example.com', why: 'ለሩብ ዓመት ሪፖርቶች ተጨማሪ ሰው ያስፈልጋል', when: 'ዛሬ 9:40 ጠዋት' }];
+const DEV = [['computer', 'ኮምፒውተር · Chrome', 'አዲስ አበባ · አሁን', true], ['smartphone', 'ስልክ · Android', 'አዲስ አበባ · ትናንት']];
+
+function render() {
+  document.getElementById('team').innerHTML = TEAM.map((m, i) => `<div class="row"><span class="avatar" style="width:40px;height:40px"><span class="ms">person</span></span>
+    <div class="min-w-0 flex-1"><b>${m.n}${m.me ? ' <span class="pill soft">እርስዎ</span>' : ''}${m.pending ? ' <span class="pill warn">ገና አልገቡም</span>' : ''}</b><small>${m.mail} · መጨረሻ የገቡት ${m.last}</small></div>
+    ${m.me ? '' : REQ.some(r => r.kind === 'remove' && r.who === m.n) ? '<span class="pill warn">እንዲወጡ ተጠይቋል</span>'
+      : `<button class="btn btn-line btn-sm" onclick="askRemove(${i})"><span class="ms">person_remove</span><span class="hide-sm">እንዲወጡ ጠይቅ</span></button>`}</div>`).join('');
+  document.getElementById('reqs').innerHTML = REQ.map((r, i) => { const mine = r.by === ME;
+    return `<div class="req"><div class="flex gap-2 items-start"><span class="ms" style="font-size:19px">${r.kind === 'add' ? 'group_add' : 'person_remove'}</span>
+      <div class="flex-1"><b>${r.by === ME ? 'የእርስዎ ጥያቄ' : r.by}፡ ${r.who} ${r.kind === 'add' ? 'እንዲጨመሩ' : 'እንዲወጡ'}</b>
+        <div class="mt-1">ምክንያት፡ «${r.why}» · ${r.when}</div>
+        <div class="mt-1" style="font-size:12.5px">${mine ? 'ሌላ አባል እስኪያጸድቀው ይጠብቃል።' : 'ሁለተኛ አባል ማጽደቅ ይጠበቃል — እርስዎ ማጽደቅ ይችላሉ።'}</div></div></div>
+      <div class="flex gap-2 mt-3 justify-end">${mine ? `<button class="btn btn-line btn-sm" onclick="REQ.splice(${i},1);render();toast('ጥያቄው ተሰርዟል')">ጥያቄውን ሰርዝ</button>`
+        : `<button class="btn btn-line btn-sm" onclick="decide(${i}, false)">አትቀበል</button><button class="btn btn-primary btn-sm" onclick="decide(${i}, true)"><span class="ms">check</span>አጽድቅ</button>`}</div></div>`; }).join('');
+  document.getElementById('dev').innerHTML = DEV.map((d, i) => `<div class="row"><span class="ms" style="color:var(--primary)">${d[0]}</span><div class="flex-1"><b>${d[1]}</b><small>${d[2]}</small></div>
+    ${d[3] ? '<span class="pill soft">ይህ መሣሪያ</span>' : `<button class="btn btn-line btn-sm" onclick="ask('ከዚህ መሣሪያ ይውጡ?', '${d[1]} ላይ እንደገና ለመግባት የይለፍ ቃል ያስፈልጋል።', 'አስወጣ', () => { DEV.splice(${i},1); render(); toast('ከመሣሪያው ወጥተዋል'); }, 'logout')">አስወጣ</button>`}</div>`).join('');
+}
+function decide(i, yes) { const r = REQ[i];
+  ask(yes ? (r.kind === 'add' ? 'አባሉ ይጨመሩ?' : 'አባሉ ይውጡ?') : 'ጥያቄው ውድቅ ይሁን?',
+    yes ? (r.kind === 'add' ? `<b>${r.who}</b> ይጨመራሉ፤ ባለ 6 አሃዝ ኮድ ወደ <b>${r.mail}</b> ይላካል።` : `<b>${r.who}</b> ከሁሉም መሣሪያዎች ወዲያው ይወጣሉ፤ ኢሜይል ይደርሳቸዋል።`) : `${r.by} ማሳወቂያ ያገኛሉ።`,
+    yes ? 'አጽድቅ' : 'ውድቅ አድርግ', () => {
+      REQ.splice(i, 1);
+      if (yes && r.kind === 'add') TEAM.push({ n: r.who, mail: r.mail, last: '—', pending: true });
+      if (yes && r.kind === 'remove') TEAM.splice(TEAM.findIndex(m => m.n === r.who), 1);
+      render(); toast(yes ? (r.kind === 'add' ? `${r.who} ተጨምረዋል · ኮድ ተልኳል` : `${r.who} ወጥተዋል`) : 'ጥያቄው ውድቅ ሆኗል'); }, yes ? 'check' : 'close'); }
+function reqForm(title, sub, body, valid, make) {
+  document.getElementById('rTitle').textContent = title; document.getElementById('rSub').innerHTML = sub; document.getElementById('rBody').innerHTML = body;
+  const b = document.getElementById('rGo'), chk = () => { b.disabled = !valid(); b.style.opacity = b.disabled ? '.5' : ''; };
+  document.getElementById('rBody').oninput = chk; document.getElementById('rBody').onchange = chk; chk();
+  b.onclick = () => { closeDialog(); REQ.push({ by: ME, when: 'አሁን', ...make() }); render(); toast('ጥያቄው ተልኳል · ሌላ አባል ሲያጸድቀው ይፈጸማል'); }; openDialog('rDlg'); }
+const val = id => document.getElementById(id).value.trim();
+function askAdd() { reqForm('አባል እንዲጨመር ጠይቅ', '', `<label><span class="label">ሙሉ ስም</span><input class="input" id="aN"></label>
+  <label><span class="label">ኢሜይል</span><input class="input" id="aM" type="email" placeholder="name@example.com"></label>
+  <label><span class="label">ምክንያት</span><input class="input" id="aW" placeholder="ለምሳሌ፡ አዲስ የጽ/ቤት አገልጋይ"></label>`,
+  () => val('aN').length > 2 && /\S+@\S+\.\S+/.test(val('aM')) && val('aW').length > 2, () => ({ kind: 'add', who: val('aN'), mail: val('aM'), why: val('aW') })); }
+function askRemove(i) { const m = TEAM[i];
+  reqForm('አባሉ እንዲወጡ ጠይቅ', `<b>${m.n}</b> · ${m.mail}`, `<label><span class="label">ምክንያት *</span><select class="input" id="rW"><option value="">ይምረጡ…</option>
+    <option>አገልግሎቱን ለቀዋል</option><option>ወደ ሌላ ክፍል ተዛውረዋል</option><option>መለያቸው ሳይጠፋ አይቀርም (ደህንነት)</option><option>ሌላ</option></select></label>`,
+  () => !!val('rW'), () => ({ kind: 'remove', who: m.n, why: val('rW') })); }
+render();
+</script>
+</body>
+</html>
