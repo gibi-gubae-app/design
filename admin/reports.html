@@ -39,6 +39,8 @@ a.cell:hover{filter:brightness(.95)}
   .tbl.resp td.c-att{display:none}
   .tbl.resp td.c-act{grid-row:2/4;grid-column:2;align-self:center}
 }
+/* phones: quarterly / yearly tables fit the screen */
+@media (max-width: 560px){ #t-quarter .tbl,#t-year .tbl{min-width:0} #t-quarter td,#t-quarter th,#t-year td,#t-year th{padding:10px 8px} #t-quarter .av,#t-year .av{display:none} #qRows td:nth-child(3),#yRows td:nth-child(3),#t-quarter section:last-child th:nth-child(3),#t-year th:nth-child(3),#q1Rows td:nth-child(5){display:none} #q1Rows .pill{white-space:normal} }
 </style>
 </head>
 <body data-page="reports" data-title="ሪፖርቶች">
@@ -47,7 +49,7 @@ a.cell:hover{filter:brightness(.95)}
     <div class="glow"></div>
     <div class="layer flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div class="tabs" id="tabs"><button class="on" data-t="week">ሳምንታዊ</button><button data-t="quarter">የሩብ ዓመት</button></div>
+        <div class="tabs" id="tabs"><button class="on" data-t="week">ሳምንታዊ</button><button data-t="quarter">የሩብ ዓመት</button><button data-t="year">ዓመታዊ</button></div>
         <button class="btn btn-line" onclick="openExport()"><span class="ms">download</span>አውጣ</button>
       </div>
 
@@ -84,6 +86,19 @@ a.cell:hover{filter:brightness(.95)}
           <div class="tbl-wrap mt-2"><table class="tbl"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th>ሁኔታ</th><th>ለውጦች (ከዋናው)</th><th>ተሳትፎ</th><th></th></tr></thead><tbody id="qRows"></tbody></table></div>
         </section>
       </div>
+
+      <!-- yearly -->
+      <div id="t-year" class="hidden flex-col gap-4">
+        <section class="card overflow-hidden">
+          <div class="card-h"><span class="ms" style="color:var(--primary)">event_repeat</span><h3>ዓመታዊ ሪፖርት · 2019 ዓ.ም</h3><span class="pill info" style="margin-left:auto">በሂደት ላይ</span></div>
+          <p class="m-0 px-[18px] pt-1 pb-4 t2 text-[13px]">4ቱ የሩብ ዓመት ሪፖርቶች ሲጸድቁ (መስከረም 1, 2020 አካባቢ) ለእያንዳንዱ አስተባባሪ በራስ-ሰር ይዘጋጃል፤ አስተካክለው ይልካሉ፤ እርስዎ ያጸድቃሉ።</p>
+        </section>
+        <section class="card overflow-hidden">
+          <div class="card-h"><span class="ms" style="color:var(--primary)">verified</span><h3>ዓመታዊ ሪፖርት · 2018 ዓ.ም</h3><span class="pill ok" style="margin-left:auto">10/10 ጸድቋል</span></div>
+          <p class="m-0 px-[18px] pt-1 t2 text-[13px]">ከ4ቱ የጸደቁ የሩብ ዓመት ሪፖርቶች የተሰራ።</p>
+          <div class="tbl-wrap mt-2"><table class="tbl"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th>ሁኔታ</th><th>ለውጦች (ከዋናው)</th><th>ተሳትፎ</th><th></th></tr></thead><tbody id="yRows"></tbody></table></div>
+        </section>
+      </div>
     </div>
   </div>
 </div>
@@ -95,13 +110,13 @@ const q = new URLSearchParams(location.search);
 document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.getElementById('t-week').classList.toggle('hidden', b.dataset.t !== 'week');
-  const tq = document.getElementById('t-quarter'); tq.classList.toggle('hidden', b.dataset.t !== 'quarter'); tq.classList.toggle('flex', b.dataset.t === 'quarter'); };
+  ['quarter', 'year'].forEach(t => { const el = document.getElementById('t-' + t); el.classList.toggle('hidden', b.dataset.t !== t); el.classList.toggle('flex', b.dataset.t === t); }); };
 
 // ---- filters ----
 const ALL = UNIT.all();
 const FILTERS = [
   ['wait', 'ውሳኔ የሚጠብቁ', r => r.s.waiting], ['all', 'ሁሉም', () => true], ['r', 'ተመልሷል', r => r.s.k === 'r'],
-  ['m', 'ያልገቡ', r => r.s.k === 'm'], ['late', 'የዘገዩ', r => r.s.late || r.s.k === 'm'], ['ok', 'ጸድቋል', r => r.s.done], ['d', 'ረቂቅ', r => r.s.k === 'd' || r.s.k === 'n'],
+  ['m', 'ያልገቡ', r => r.s.k === 'm'], ['late', 'የዘገዩ', r => r.s.late || r.s.k === 'm'], ['ok', 'ጸድቋል', r => r.s.done], ['d', 'ረቂቅ', r => r.s.k === 'd'], ['n', 'ያልጀመሩ', r => r.s.k === 'n'],
 ];
 let f = FILTERS.some(x => x[0] === q.get('f')) ? q.get('f') : 'wait', gsel = q.get('g') || 'all', search = (q.get('q') || '').trim();
 // period: null = all time; a week from the dashboard links arrives as ?w=<week key>
@@ -124,6 +139,7 @@ function render() {
   const base = ALL.filter(r => inPer(r) && (gsel === 'all' || r.gid === gsel) && (!search || (r.g + r.who).includes(search)));
   document.getElementById('chips').innerHTML = FILTERS.map(([k, l, fn]) => `<button class="chip ${k === f ? 'on' : ''}" data-k="${k}">${l} <b>${base.filter(fn).length}</b></button>`).join('');
   const list = base.filter(FILTERS.find(x => x[0] === f)[2]);
+  if (f === 'wait') list.sort((a, b) => a.sentDay - b.sentDay);   // oldest first, like the dashboard
   document.getElementById('empty').classList.toggle('hidden', list.length > 0);
   document.getElementById('rows').innerHTML = list.map(r => { const t = r.att[0] + r.att[1];
     const name = r.s.hasReport ? `<a class="who no-underline" href="review.html?r=${r.id}">` : `<a class="who no-underline" href="gibi-gubae.html?g=${r.gid}">`;
@@ -159,20 +175,21 @@ if (q.get('view') === 'matrix') document.querySelector('#view [data-v="matrix"]'
 // ---- quarterly ----
 // Q1 2019 so far: weeks in this demo that belong to Q1 (all of them)
 document.getElementById('q1Rows').innerHTML = UNIT.GG.map((g, gi) => { const rs = UNIT.WEEKS.slice(1).map((w, i) => UNIT.rep(gi, i + 1));
-  const ok = rs.filter(r => r.s.done).length + UNIT.EARLY, miss = rs.filter(r => r.s.k === 'm').length, wait = rs.filter(r => r.s.waiting || r.s.k === 'r').length;
+  const ok = rs.filter(r => r.s.done).length + UNIT.EARLY, miss = rs.filter(r => r.s.k === 'm').length, wait = rs.filter(r => r.s.waiting).length, back = rs.filter(r => r.s.k === 'r').length;
   return `<tr><td><a class="who no-underline" href="gibi-gubae.html?g=${g[0]}"><span class="av"><span class="ms">school</span></span><span class="min-w-0"><b>${g[1]}</b><small>${g[2]}</small></span></a></td>
     <td><b style="font-weight:600">${ok}</b><span class="t2"> / 10</span></td><td style="${miss ? 'color:var(--err);font-weight:600' : ''}">${miss || '—'}</td>
-    <td>${wait ? `<span class="pill info">${wait} ውሳኔ የሚጠብቅ</span>` : '<span class="pill soft">ምንም የሚጠብቅ የለም</span>'}</td>
+    <td><span class="inline-flex flex-wrap gap-1">${wait ? `<span class="pill info">${wait} ውሳኔ የሚጠብቅ</span>` : ''}${back ? `<span class="pill warn">${back} ተመልሷል</span>` : ''}${wait || back ? '' : '<span class="pill soft">ምንም የሚጠብቅ የለም</span>'}</span></td>
     <td class="text-right"><a class="btn btn-line btn-sm" href="gibi-gubae.html?g=${g[0]}">ይመልከቱ</a></td></tr>`; }).join('');
 // Q4 2018: approved quarterly reports (same numbers as review-quarter.html)
-const Q4 = [[1, 600], [0, 540], [2, 610], [0, 480], [3, 390], [1, 455], [0, 210], [0, 330], [2, 420], [1, 760]];
-document.getElementById('qRows').innerHTML = UNIT.GG.map((g, i) => `<tr>
+const periodRows = (P, link) => UNIT.GG.map((g, i) => `<tr>
   <td><span class="who"><span class="av"><span class="ms">school</span></span><span class="min-w-0"><b>${g[1]}</b><small>${g[6] || g[2]}</small></span></span></td>
   <td><span class="pill ok"><span class="ms">verified</span>ጸድቋል</span></td>
-  <td class="t2">${Q4[i][0] ? `${Q4[i][0]} ቁጥር${Q4[i][0] > 1 ? 'ሮች' : ''} ተስተካክሏል` : 'ከዋናው ጋር አንድ ነው'}</td>
-  <td><b style="font-weight:600">${Q4[i][1]}</b></td>
-  <td class="text-right"><a class="btn btn-line btn-sm" href="review-quarter.html?state=approved&g=${g[0]}">ይመልከቱ</a></td></tr>`).join('');
-if (q.get('tab') === 'quarter') document.querySelector('#tabs [data-t="quarter"]').click();
+  <td class="t2">${P[i][0] ? `${P[i][0]} ቁጥር${P[i][0] > 1 ? 'ሮች' : ''} ተስተካክሏል` : 'ከዋናው ጋር አንድ ነው'}</td>
+  <td><b style="font-weight:600">${P[i][1].toLocaleString('en-US')}</b></td>
+  <td class="text-right"><a class="btn btn-line btn-sm" href="${link}&g=${g[0]}">ይመልከቱ</a></td></tr>`).join('');
+document.getElementById('qRows').innerHTML = periodRows(UNIT.Q4, 'review-quarter.html?state=approved');
+document.getElementById('yRows').innerHTML = periodRows(UNIT.YR, 'review-quarter.html?type=year&state=approved');
+if (['quarter', 'year'].includes(q.get('tab'))) document.querySelector(`#tabs [data-t="${q.get('tab')}"]`).click();
 </script>
 </body>
 </html>

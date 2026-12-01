@@ -19,6 +19,7 @@
 .tl-i{display:flex;gap:10px;font-size:12.5px;padding:5px 0}.tl-i .ms{font-size:16px;color:var(--primary)}
 @media print{ .side,.top,.panel,.glow,.toast{display:none!important} .main{margin:0} .wrap{display:block} body{background:#fff} .card,.glass{box-shadow:none} @page{size:A4;margin:14mm} }
 @media (max-width: 1100px){ .wrap{grid-template-columns:minmax(0,1fr)} .panel{position:static} }
+@media (max-width: 560px){ .tbl.cmp{min-width:0} .cmp td,.cmp th{padding:10px 12px} .cmp td.num{white-space:normal} }
 </style>
 </head>
 <body data-page="reports" data-title="የሩብ ዓመት ሪፖርት" data-crumb='<a href="reports.html?tab=quarter" style="text-decoration:none">ሪፖርቶች · የሩብ ዓመት</a>'>
@@ -55,15 +56,15 @@
         <section class="card p-card"><h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:var(--primary)">history</span>ታሪክ</h4><div id="tl"></div></section>
         <section class="card p-card flex items-center gap-2"><span class="t2 text-[13px] flex-1">አውርድ</span>
           <button class="btn btn-line btn-sm" onclick="print()"><span class="ms">picture_as_pdf</span>PDF</button>
-          <button class="btn btn-line btn-sm" onclick="downloadCSV('የሩብ-ዓመት-ሪፖርት-'+g[0]+'.csv', [[DATA.period, g[1]], [], ['ክፍል', 'መለኪያ', 'ዋናው (ራስ-ሰር)', 'የተላከው', 'ምክንያት'], ...DATA.rows.map(r => [r[0], r[1], r[2], r[3], r[4] || ''])])"><span class="ms">table_view</span>Excel</button></section>
+          <button class="btn btn-line btn-sm" onclick="downloadCSV((year ? 'ዓመታዊ-ሪፖርት-' : 'የሩብ-ዓመት-ሪፖርት-')+g[0]+'.csv', [[DATA.period, g[1]], [], ['ክፍል', 'መለኪያ', 'ዋናው (ራስ-ሰር)', 'የተላከው', 'ምክንያት'], ...DATA.rows.map(r => [r[0], r[1], r[2], r[3], r[4] || ''])])"><span class="ms">table_view</span>Excel</button></section>
       </aside>
     </div>
   </div>
 </div>
 
 <div class="dialog" id="okDlg" role="dialog" aria-modal="true">
-  <div class="flex items-center justify-between"><h3>የሩብ ዓመት ሪፖርቱን ያጽድቁ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
-  <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">ከጸደቀ በኋላ አስተባባሪው መቀየር አይችልም (እርስዎ ጽድቁን ካላነሱ በስተቀር)፤ ቁጥሮቹም በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራሉ።</p>
+  <div class="flex items-center justify-between"><h3 id="okTitle">የሩብ ዓመት ሪፖርቱን ያጽድቁ?</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+  <p class="m-0 mt-2 t2 text-[13.5px] leading-relaxed">ከጸደቀ በኋላ አስተባባሪው መቀየር አይችልም (እርስዎ ጽድቁን ካላነሱ በስተቀር)፤ <span id="okNext">ቁጥሮቹም በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራሉ።</span></p>
   <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
     <button class="btn btn-primary" onclick="setSt('approved')"><span class="ms">verified</span>አጽድቅ</button></div>
 </div>
@@ -88,36 +89,62 @@
 <script src="shell.js"></script>
 <script>
 const q = new URLSearchParams(location.search);
-const approvedDemo = q.get('state') === 'approved';
+const year = q.get('type') === 'year';                       // yearly report: same page, made from the 4 approved quarterly reports
+const approvedDemo = q.get('state') === 'approved' || (year && q.get('state') !== 'sent');
 let st = approvedDemo ? 'approved' : 'sent';
-const g = UNIT.GG.find(x => x[0] === (q.get('g') || 'aau')) || UNIT.GG[0];
+const gi = Math.max(0, UNIT.GG.findIndex(x => x[0] === (q.get('g') || 'aau'))), g = UNIT.GG[gi];
 document.getElementById('gName').textContent = g[1];
-document.getElementById('who').textContent = `${approvedDemo && g[6] ? g[6] : g[2]} · አስተባባሪ`;
+document.getElementById('who').textContent = `${(approvedDemo || year) && g[6] ? g[6] : g[2]} · አስተባባሪ`;
+if (year) { document.title = 'ዓመታዊ ሪፖርት መገምገሚያ · ማስተባበሪያ'; document.querySelector('.top h1').textContent = 'ዓመታዊ ሪፖርት';
+  document.querySelector('.top .crumb').innerHTML = '<a href="reports.html?tab=year" style="text-decoration:none">ሪፖርቶች · ዓመታዊ</a>'; }
 
-// [section, measure, original, sent, reason]  — each quarter has its own numbers
-const DATA = approvedDemo ? {
-  period: '4ኛ ሩብ ዓመት · 2018 (ሰኔ – ጳጉሜ)', sent: 'የተላከው፡ ቅዳሜ፣ መስከረም 2, 2019', att: '600',
-  basis: 'ቁጥሮቹ ከ14 የጸደቁ ሳምንታዊ ሪፖርቶች በራስ-ሰር ተሰልተዋል። አስተባባሪው <b>1 ቁጥር</b> አስተካክሏል፤ ዋናው ዋጋ እና ምክንያቱ ከታች ይታያል።',
-  rows: [['መርሐ ግብር', 'መደበኛ / የአንድነት / ሌሎች', '6 / 5 / 3', '6 / 5 / 3'], ['መርሐ ግብር', 'ተሳትፎ (ወ / ሴ)', '290 / 310', '290 / 310'], ['መርሐ ግብር', 'መምህሩ ያልተገኙበት', '1', '1'],
-    ['ኮርሶች', 'ተከታታይ / በሌሎች ቋንቋዎች', '4 / 1', '4 / 1'], ['ስልጠና', 'ስልጠናዎች', '5', '6', 'አንድ የክረምት ስልጠና (ነሐሴ 10) በሳምንታዊ ሪፖርት ውስጥ አልገባም ነበር።'],
-    ['ስልጠና', 'ሠልጣኞች', '160', '160'], ['አብነት', 'ተማሪዎች (በአማካይ)', '12', '12'], ['የመዝሙር ጥናት', 'ጥናቶች / መዝሙራት', '6 / 14', '6 / 14'], ['ስብሰባ', 'ስብሰባዎች / ውሳኔዎች', '7 / 15', '7 / 15']],
-  txt: [['ዋና ዋና ስኬቶች', 'የክረምት ኮርስ ለ40 ተማሪዎች ተሰጥቷል።'], ['ያጋጠሙ ችግሮች (ከሳምንታዊ ሪፖርቶች)', 'ክረምት በመሆኑ ብዙ ተማሪዎች ወደ ቤተሰብ ሄደዋል (6 ሳምንት)'],
-    ['የቀጣይ ሩብ ዓመት እቅድ', 'በ1ኛው ሩብ ዓመት አዲስ ገቢ ተማሪዎችን መቀበል።']],
-  tl: [['auto_awesome', 'በራስ-ሰር ተዘጋጅቷል', 'ዓርብ፣ መስከረም 1, 2019'], ['send', 'ተልኳል', 'ቅዳሜ፣ መስከረም 2'], ['verified', 'ጸድቋል (እርስዎ)', 'እሑድ፣ መስከረም 10']],
-} : {
-  period: '1ኛ ሩብ ዓመት · 2019 (መስከረም – ኅዳር) · ማሳያ፡ ታኅሣሥ 8', sent: 'የተላከው፡ ሐሙስ፣ ታኅሣሥ 8 · 4:10 ከቀኑ', att: '1,046',
-  basis: 'ቁጥሮቹ ከ13ቱ የጸደቁ ሳምንታዊ ሪፖርቶች በራስ-ሰር ተሰልተዋል። አስተባባሪው <b>3 ቁጥሮችን</b> አስተካክሏል፤ ዋናው ዋጋ እና ምክንያቱ ከታች ይታያል።',
+// Approved periods (4th quarter 2018 and the year 2018): each Gibi Gubae's own numbers, scaled from its own
+// attendance in UNIT.Q4 / UNIT.YR (AAU gives exactly the numbers the mobile app shows).
+function build() {
+  const [n, att] = (year ? UNIT.YR : UNIT.Q4)[gi];
+  const S = year ? { regular: 50, unity: 30, other: 12, absent: 9, courses: 40, langs: 8, trainings: 21, trainees: 790, abinet: 20, mezmur: 33, songs: 70, meetings: 38, decisions: 101, att: 2460, mr: .4862 }
+                 : { regular: 6, unity: 5, other: 3, absent: 1, courses: 4, langs: 1, trainings: 5, trainees: 160, abinet: 12, mezmur: 6, songs: 14, meetings: 7, decisions: 15, att: 600, mr: .4833 };
+  const o = {}; Object.keys(S).forEach(k => { if (k !== 'att' && k !== 'mr') o[k] = Math.max(['absent', 'langs'].includes(k) ? 0 : 1, Math.round(S[k] * att / S.att)); });
+  o.m = Math.round(att * S.mr); o.f = att - o.m;
+  const CHG = [['trainings', year ? 'አንድ የክረምት ስልጠና በሳምንታዊ ሪፖርት ውስጥ አልገባም ነበር፤ ተጨምሯል።' : 'አንድ የክረምት ስልጠና (ነሐሴ 10) በሳምንታዊ ሪፖርት ውስጥ አልገባም ነበር።'],
+    ['meetings', year ? 'አንድ አስቸኳይ ስብሰባ በሩብ ዓመቱ ሪፖርት ውስጥ አልተጻፈም ነበር።' : 'ሐምሌ 18 የተደረገ አስቸኳይ ስብሰባ በሳምንታዊ ሪፖርቱ ውስጥ አልተጻፈም ነበር።'],
+    ['absent', 'አንድ ሳምንት መምህሩ እንዳልተገኙ አልተመዘገበም ነበር።']].slice(0, n);
+  const sent = { ...o }, why = {}; CHG.forEach(([k, w]) => { sent[k] = o[k] + 1; why[k] = w; });
+  const R = (sec, m, ks) => [sec, m, ks.map(k => o[k].toLocaleString('en-US')).join(' / '), ks.map(k => sent[k].toLocaleString('en-US')).join(' / '), ks.map(k => why[k]).find(Boolean)];
+  const D = year
+    ? { period: 'ዓመታዊ ሪፖርት · 2018 ዓ.ም (መስከረም 1 – ጳጉሜ 5)', sent: 'የተላከው፡ ሰኞ፣ መስከረም 11, 2019',
+        from: 'ከ4ቱ የጸደቁ የሩብ ዓመት ሪፖርቶች',
+        txt: [['ዋና ዋና ስኬቶች', 'በዓመቱ 4 አዳዲስ የአብነት ተማሪዎች ተጨመሩ፤ የአንድነት ጉባኤዎች በሁሉም ሩብ ዓመት ተካሂደዋል።'],
+          ['ያጋጠሙ ችግሮች (ከሩብ ዓመት ሪፖርቶች)', 'የአዳራሽ እጥረት (9 ሳምንት) · የፈተና ወቅት ተሳትፎ ቀንሷል (6) · ክረምት ተማሪዎች ወደ ቤተሰብ ሄደዋል (6)'],
+          ['የቀጣይ ዓመት እቅድ', 'በ2019 ዓ.ም በሌሎች ቋንቋዎች የሚሰጡ ኮርሶችን ወደ 3 ማሳደግ።']],
+        tl: [['auto_awesome', 'በራስ-ሰር ተዘጋጅቷል (4ኛው ሩብ ዓመት ሲጸድቅ)', 'እሑድ፣ መስከረም 10, 2019'], ['send', 'ተልኳል', 'ሰኞ፣ መስከረም 11']].concat(approvedDemo ? [['verified', 'ጸድቋል (እርስዎ)', 'ማክሰኞ፣ መስከረም 12']] : []) }
+    : { period: '4ኛ ሩብ ዓመት · 2018 (ሰኔ – ጳጉሜ)', sent: 'የተላከው፡ ቅዳሜ፣ መስከረም 2, 2019', from: 'ከ14 የጸደቁ ሳምንታዊ ሪፖርቶች',
+        txt: [['ዋና ዋና ስኬቶች', 'የክረምት ኮርስ ለተማሪዎች ተሰጥቷል።'], ['ያጋጠሙ ችግሮች (ከሳምንታዊ ሪፖርቶች)', 'ክረምት በመሆኑ ብዙ ተማሪዎች ወደ ቤተሰብ ሄደዋል (6 ሳምንት)'],
+          ['የቀጣይ ሩብ ዓመት እቅድ', 'በ1ኛው ሩብ ዓመት አዲስ ገቢ ተማሪዎችን መቀበል።']],
+        tl: [['auto_awesome', 'በራስ-ሰር ተዘጋጅቷል', 'ዓርብ፣ መስከረም 1, 2019'], ['send', 'ተልኳል', 'ቅዳሜ፣ መስከረም 2'], ['verified', 'ጸድቋል (እርስዎ)', 'እሑድ፣ መስከረም 10']] };
+  D.att = att.toLocaleString('en-US');
+  D.basis = `ቁጥሮቹ ${D.from} በራስ-ሰር ተሰልተዋል። ` + (n ? `አስተባባሪው <b>${n} ቁጥር${n > 1 ? 'ሮችን' : ''}</b> አስተካክሏል፤ ዋናው ዋጋ እና ምክንያቱ ከታች ይታያል።` : 'አስተባባሪው ምንም ቁጥር አልቀየረም።');
+  D.rows = [R('መርሐ ግብር', 'መደበኛ / የአንድነት / ሌሎች', ['regular', 'unity', 'other']), R('መርሐ ግብር', 'ተሳትፎ (ወ / ሴ)', ['m', 'f']), R('መርሐ ግብር', 'መምህሩ ያልተገኙበት', ['absent']),
+    R('ኮርሶች', 'ተከታታይ / በሌሎች ቋንቋዎች', ['courses', 'langs']), R('ስልጠና', 'ስልጠናዎች', ['trainings']), R('ስልጠና', 'ሠልጣኞች', ['trainees']),
+    R('አብነት', 'ተማሪዎች (በአማካይ)', ['abinet']), R('የመዝሙር ጥናት', 'ጥናቶች / መዝሙራት', ['mezmur', 'songs']), R('ስብሰባ', 'ስብሰባዎች / ውሳኔዎች', ['meetings', 'decisions'])];
+  return D;
+}
+
+// [section, measure, original, sent, reason]
+const DATA = (approvedDemo || year) ? build() : {
+  period: '1ኛ ሩብ ዓመት · 2019 (መስከረም – ኅዳር)', demo: 'ማሳያ፡ ታኅሣሥ 8 ላይ እንደሚታየው', sent: 'የተላከው፡ ሐሙስ፣ ታኅሣሥ 8 · 4:10 ከቀኑ', att: '1,046',
+  basis: 'ቁጥሮቹ ከ13ቱ ሳምንታዊ ሪፖርቶች በራስ-ሰር ተሰልተዋል። አስተባባሪው <b>3 ቁጥሮችን</b> አስተካክሏል፤ ዋናው ዋጋ እና ምክንያቱ ከታች ይታያል።',
   rows: [['መርሐ ግብር', 'መደበኛ / የአንድነት / ሌሎች', '13 / 8 / 3', '13 / 8 / 3'], ['መርሐ ግብር', 'ተሳትፎ (ወ / ሴ)', '520 / 526', '520 / 526'], ['መርሐ ግብር', 'መምህሩ ያልተገኙበት', '3', '3'],
-    ['ኮርሶች', 'ተከታታይ / በሌሎች ቋንቋዎች', '11 / 2', '11 / 2'], ['ስልጠና', 'ስልጠናዎች', '6', '7', 'አንድ ስልጠና (ኅዳር 24) በሳምንታዊ ሪፖርቱ ውስጥ አልገባም ነበር።'],
+    ['ኮርሶች', 'ተከታታይ / በሌሎች ቋንቋዎች', '11 / 2', '11 / 2'], ['ስልጠና', 'ስልጠናዎች', '6', '7', 'አንድ ስልጠና (ኅዳር 24) በሳምንታዊ ሪፖርቱ ውስጥ አልገባም ነበር፤ ተጨምሯል።'],
     ['ስልጠና', 'ሠልጣኞች', '214', '236', 'የኅዳር 24 ስልጠና 22 ሠልጣኞች።'], ['አብነት', 'ተማሪዎች (በአማካይ)', '18', '18'], ['የመዝሙር ጥናት', 'ጥናቶች / መዝሙራት', '9 / 21', '9 / 21'],
-    ['ስብሰባ', 'ስብሰባዎች / ውሳኔዎች', '10 / 27', '11 / 29', 'የተመለሰው ሳምንት (ኅዳር 5–11) ስብሰባ በሩብ ዓመቱ ሪፖርት ውስጥ ተጨምሯል።']],
+    ['ስብሰባ', 'ስብሰባዎች / ውሳኔዎች', '10 / 27', '11 / 29', 'ኅዳር 27 የተደረገው አስቸኳይ ስብሰባ (2 ውሳኔዎች) በሳምንታዊ ሪፖርቱ ውስጥ አልተጻፈም ነበር።']],
   txt: [['ዋና ዋና ስኬቶች', 'የአዲስ ገቢ ተማሪዎች አቀባበል በ6 መርሐ ግብሮች ተከናውኗል፤ የመዝሙር ክፍል ተጠናክሯል።'],
     ['ያጋጠሙ ችግሮች (ከሳምንታዊ ሪፖርቶች)', 'የአዳራሽ እጥረት (3 ሳምንት) · ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም (2) · የፈተና ወቅት ተሳትፎ ቀንሷል (2)'],
     ['የቀጣይ ሩብ ዓመት እቅድ', 'የአብነት ትምህርት ወደ ሳምንት 4 ቀን ማሳደግ፤ ለልደት ልዩ መርሐ ግብር ማዘጋጀት።']],
   tl: [['auto_awesome', 'በራስ-ሰር ተዘጋጅቷል', 'ሐሙስ፣ ታኅሣሥ 1'], ['send', 'ተልኳል', 'ሐሙስ፣ ታኅሣሥ 8 · 4:10 ከቀኑ']],
 };
 document.getElementById('period').textContent = DATA.period;
-document.getElementById('sent').textContent = DATA.sent;
+document.getElementById('sent').innerHTML = DATA.sent + (DATA.demo ? `<br><span class="muted text-[11px]">${DATA.demo}</span>` : '');
 document.getElementById('basis').innerHTML = DATA.basis;
 document.getElementById('txt').innerHTML = DATA.txt.map(([l, t]) => `<div class="txt"><small>${l}</small>${t}</div>`).join('');
 const rows = () => { const only = document.getElementById('onlyChg').checked;
@@ -126,6 +153,8 @@ const rows = () => { const only = document.getElementById('onlyChg').checked;
     <td class="num t2">${o}</td><td class="num">${why ? `<span class="newv">${n}</span>` : n}</td></tr>`).join(''); };
 document.getElementById('onlyChg').onchange = rows; rows();
 
+const NEXT = year ? 'በማስተባበሪያው ዓመታዊ ድምር' : 'በዓመታዊ ሪፖርቱ';
+if (year) { document.getElementById('okTitle').textContent = 'ዓመታዊ ሪፖርቱን ያጽድቁ?'; document.getElementById('okNext').textContent = `ቁጥሮቹም ${NEXT} ውስጥ ይቆጠራሉ።`; }
 const tl = DATA.tl.slice();
 function setSt(s) {
   closeDialog(); st = s;
@@ -138,11 +167,11 @@ function render() {
   document.getElementById('tl').innerHTML = tl.map(([ic, b, s]) => `<div class="tl-i"><span class="ms">${ic}</span><span><b style="font-weight:600">${b}</b> <span class="t2">· ${s}</span></span></div>`).join('');
   const d = document.getElementById('decide');
   d.innerHTML = st === 'sent' ? `<h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:var(--primary)">gavel</span>ውሳኔ</h4>
-      <p class="m-0 t2 text-[13px] leading-relaxed">የተቀየሩትን ቁጥሮች እና ምክንያቶቻቸውን ይመልከቱ። ከጸደቀ በኋላ በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራል።</p>
+      <p class="m-0 t2 text-[13px] leading-relaxed">የተቀየሩትን ቁጥሮች እና ምክንያቶቻቸውን ይመልከቱ። ከጸደቀ በኋላ ${NEXT} ውስጥ ይቆጠራል።</p>
       <div class="flex flex-col gap-2 mt-3"><button class="btn btn-primary w-full" onclick="openDialog('okDlg')"><span class="ms">verified</span>አጽድቅ</button>
       <button class="btn btn-warn w-full" onclick="openDialog('retDlg')"><span class="ms">undo</span>ለማስተካከል መልስ</button></div>`
     : st === 'approved' ? `<h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:var(--ok)">verified</span>ጸድቋል</h4>
-      <p class="m-0 t2 text-[13px] leading-relaxed">ተቆልፏል፤ በዓመታዊ ሪፖርቱ ውስጥ ይቆጠራል። አስተባባሪው ስህተት እንዳለ በአካል ከገለጸልዎ ጽድቁን አንስተው እንዲያስተካክል መፍቀድ ይችላሉ።</p>
+      <p class="m-0 t2 text-[13px] leading-relaxed">ተቆልፏል፤ ${NEXT} ውስጥ ይቆጠራል። አስተባባሪው ስህተት እንዳለ በአካል ከገለጸልዎ ጽድቁን አንስተው እንዲያስተካክል መፍቀድ ይችላሉ።</p>
       <button class="btn btn-line w-full mt-3" onclick="openDialog('undoDlg')"><span class="ms">lock_open</span>ጽድቁን አንሳ</button>`
     : `<h4 class="m-0 mb-2 text-[13.5px] font-semibold flex items-center gap-1.5"><span class="ms" style="font-size:18px;color:#B26A00">undo</span>ተመልሷል</h4>
       <p class="m-0 t2 text-[13px] leading-relaxed">አስተባባሪው አስተካክሎ እንደገና ሲልክ እዚህ ይመጣል።</p>`;

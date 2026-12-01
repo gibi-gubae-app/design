@@ -26,6 +26,19 @@
 .st-cell{display:flex;flex-direction:column;gap:5px;min-width:130px}
 .st-cell .track{height:5px;width:110px}
 @media (max-width: 900px){ .hero{grid-template-columns:1fr} }
+a.q-item{text-decoration:none;color:inherit}
+a.q-item:hover{background:#F9FBFD}
+.more-gg{display:none}
+/* phones: name on its own line, status + age + action below it; shorter Gibi Gubae list */
+@media (max-width: 560px){
+  .q-item{flex-wrap:wrap;gap:8px 12px}
+  .q-item .who{flex:1 1 100%}
+  .q-item .q-r{margin-left:46px!important;width:calc(100% - 46px);justify-content:space-between}
+  .q-item .q-m{flex-direction:row!important;align-items:center!important;gap:8px!important}
+  #rows td.c-w1{display:none!important}
+  body:not(.all-gg) #rows tr.extra{display:none!important}
+  body:not(.all-gg) .more-gg{display:flex}
+}
 </style>
 </head>
 <body data-page="dashboard" data-title="ዳሽቦርድ">
@@ -96,6 +109,7 @@
           <table class="tbl resp"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th id="thW0"></th><th id="thW1"></th><th>በሰዓቱ</th><th></th></tr></thead>
             <tbody id="rows"></tbody></table>
         </div>
+        <button type="button" class="more-gg btn btn-line w-full justify-center" style="border-radius:0;border-width:1px 0 0" onclick="document.body.classList.add('all-gg')">ሁሉንም 10 ይመልከቱ<span class="ms">expand_more</span></button>
       </section>
     </div>
   </div>
@@ -135,19 +149,19 @@ document.getElementById('kpis').innerHTML = `
     <b>${missLast.length}</b><span class="k-sub">${missLast.map(r => r.g).join('፣ ') || '—'}</span></a>
   <a class="card kpi" href="reports.html?w=${W1.key}"><div class="k-top"><span class="k-ic"><span class="ms">verified</span></span>ያለፈው ሳምንት ጸድቋል</div>
     <b>${okLast.length}<small> / 10</small></b><span class="k-sub">${W1.label}</span></a>
-  <a class="card kpi" href="summaries.html"><div class="k-top"><span class="k-ic"><span class="ms">groups</span></span>ያለፈው ሳምንት ተሳትፎ</div>
-    <b>${am + af}</b><span class="k-sub">ወ ${am} · ሴ ${af} · ከዚህ ውስጥ የጸደቀ ${om + of}</span></a>`;
+  <a class="card kpi" href="summaries.html"><div class="k-top"><span class="k-ic"><span class="ms">groups</span></span>ያለፈው ሳምንት ተሳትፎ (የጸደቀ)</div>
+    <b>${om + of}</b><span class="k-sub">ወ ${om} · ሴ ${of} · ያልጸደቁትን ጨምሮ ${am + af}</span></a>`;
 
 // ---- queue: waiting for a decision, oldest first ----
-const row = r => `<div class="q-item"><span class="who"><span class="av"><span class="ms">description</span></span>
+const row = r => `<a class="q-item" href="review.html?r=${r.id}"><span class="who"><span class="av"><span class="ms">description</span></span>
     <span class="min-w-0"><b class="truncate">${r.g}</b><small>${r.who} · ${r.week.label}</small></span></span>
-  <span class="ml-auto flex items-center gap-3 shrink-0"><span class="flex flex-col items-end gap-1"><span class="pill ${r.s.c}">${r.s.l}</span>
+  <span class="q-r ml-auto flex items-center gap-3 shrink-0"><span class="q-m flex flex-col items-end gap-1"><span class="pill ${r.s.c}">${r.s.l}</span>
     <span class="age ${UNIT.TODAY - r.sentDay > 7 ? 'old' : ''}">${UNIT.TODAY - r.sentDay > 7 ? '<span class="ms" style="font-size:14px">hourglass_bottom</span>' : ''}${UNIT.age(r.sentDay)}</span></span>
-    <a class="btn btn-soft btn-sm" href="review.html?r=${r.id}">ገምግም</a></span></div>`;
+    <span class="btn btn-soft btn-sm">ገምግም</span></span></a>`;
 document.getElementById('queue').innerHTML = Q.slice(0, 5).map(row).join('') + missLast.map(r => `
   <div class="q-item miss"><span class="who"><span class="av" style="background:var(--err-bg);color:var(--err)"><span class="ms">error</span></span>
       <span class="min-w-0"><b class="truncate">${r.g}</b><small>${r.who} · ${r.week.label}</small></span></span>
-    <span class="ml-auto flex items-center gap-3 shrink-0"><span class="flex flex-col items-end gap-1"><span class="pill err">አልገባም</span><span class="age" style="color:var(--err)">${UNIT.TODAY - (r.week.start + 9)} ቀን ዘግይቷል</span></span>
+    <span class="q-r ml-auto flex items-center gap-3 shrink-0"><span class="q-m flex flex-col items-end gap-1"><span class="pill err">አልገባም</span><span class="age" style="color:var(--err)">${UNIT.TODAY - (r.week.start + 9)} ቀን ዘግይቷል</span></span>
       <span class="flex gap-1.5"><a class="btn btn-line btn-sm" href="tel:+251900000000" aria-label="ደውል"><span class="ms">call</span></a>
       <button class="btn btn-line btn-sm" type="button" onclick="remind(['${r.who}'], 'missing', '${r.week.label}')">አስታውስ</button></span></span></div>`).join('');
 document.getElementById('qAll').innerHTML = `ሁሉንም (${Q.length})<span class="ms" style="font-size:18px">chevron_right</span>`;
@@ -158,7 +172,7 @@ document.getElementById('qNote').textContent = `የቆየው መጀመሪያ${Q.
 const ACT = [['prog', 'መርሐ ግብር', 1], ['course', 'ኮርስ', .26], ['train', 'ስልጠና', .17], ['abinet', 'አብነት', .07], ['mezmur', 'መዝሙር ጥናት', .18], ['all', 'ሁሉም', 1.68]];
 let act = 'prog';
 const weeksData = UNIT.WEEKS.slice(1, 7).reverse().map(w => { const wi = UNIT.WEEKS.indexOf(w), rs = UNIT.GG.map((g, gi) => UNIT.rep(gi, wi));
-  const [m, f] = sum(rs); return { w, n: m + f, pending: rs.some(r => r.s.hasReport && !r.s.done), seed: wi }; });
+  const [m, f] = sum(rs); return { w, rs, n: m + f, pending: rs.some(r => r.s.hasReport && !r.s.done), seed: wi }; });
 function drawChart() {
   const [, name, k] = ACT.find(a => a[0] === act), all = act === 'all';
   document.getElementById('act').innerHTML = ACT.map(([id, l]) => `<button class="chip ${id === act ? 'on' : ''}" style="height:30px;padding:0 11px;font-size:12.5px" data-a="${id}">${l}</button>`).join('');
@@ -167,16 +181,22 @@ function drawChart() {
   document.getElementById('chDesc').innerHTML = all
     ? 'የመርሐ ግብር፣ ኮርስ፣ ስልጠና፣ አብነት እና መዝሙር ጥናት ድምር። <b style="color:var(--warn)">አንድ ሰው ከአንድ በላይ ተግባር ላይ ከተገኘ ከአንድ በላይ ይቆጠራል</b>፤ ስለዚህ ይህ የሰው ብዛት ሳይሆን የተሳትፎ ብዛት ነው።'
     : `የ10ሩ ግቢ ጉባኤያት ድምር፣ ያለፉት 6 ሳምንታት። እያንዳንዱ አምድ አንድ ሳምንት ነው።`;
-  const past = weeksData.map(d => [d.w.short, Math.round(d.n * (k + (act === 'prog' || all ? 0 : ((d.seed * 7) % 5 - 2) / 100))), d.pending, d.w.label]);
+  const fac = d => k + (act === 'prog' || all ? 0 : ((d.seed * 7) % 5 - 2) / 100);
+  const past = weeksData.map(d => [d.w.short, Math.round(d.n * fac(d)), d.pending, d.w.label]);
   const max = Math.max(...past.map(p => p[1]));
   const chart = document.getElementById('chart');
   chart.setAttribute('aria-label', `${name} በሳምንት፡ ` + past.map(p => `${p[3]} ${p[1]}`).join('፣ '));
   chart.innerHTML = past.map(([l, n, p, full]) => `<div class="col ${p ? 'pending' : ''}" title="${full}: ${n}${p ? ' · ገና ያልጸደቁ ሪፖርቶች አሉ' : ''}">
     <span>${n}</span><i style="height:${n / max * 78}%"></i></div>`).join('');
   document.getElementById('chartX').innerHTML = past.map(p => `<span>${p[3].replace(/(ጥቅምት|ኅዳር|መስከረም) /g, (m, x) => x.slice(0, 2) + ' ').replace(' – ', '–')}</span>`).join('');
-  const [lastN, prevN] = [past[past.length - 1][1], past[past.length - 2][1]], ch = Math.round((lastN - prevN) / prevN * 100);
-  document.getElementById('trend').innerHTML = `ባለፈው ሳምንት (${past[past.length - 1][3]}) <b>${lastN}</b> ${all ? 'ተሳትፎ' : 'ሰዎች ተገኝተዋል'}፤ ከቀደመው ሳምንት (${prevN}) ጋር ሲነጻጸር
-    <b style="color:${ch < 0 ? 'var(--warn)' : 'var(--primary)'}">${Math.abs(ch)}% ${ch < 0 ? 'ቀንሷል' : 'ጨምሯል'}</b>።`;
+  // fair trend: compare only the Gibi Gubaes that sent a report in BOTH weeks (a missing report is not "fewer people")
+  const [dl, dp] = [weeksData[weeksData.length - 1], weeksData[weeksData.length - 2]];
+  const both = dl.rs.map((r, i) => r.s.hasReport && dp.rs[i].s.hasReport), noRep = dl.rs.filter(r => !r.s.hasReport).length;
+  const pick = d => Math.round(d.rs.reduce((a, r, i) => a + (both[i] ? r.att[0] + r.att[1] : 0), 0) * fac(d));
+  const lastN = past[past.length - 1][1], [cl, cp] = [pick(dl), pick(dp)], ch = Math.round((cl - cp) / cp * 100);
+  document.getElementById('trend').innerHTML = `ባለፈው ሳምንት (${past[past.length - 1][3]}) <b>${lastN}</b> ${all ? 'ተሳትፎ' : 'ሰዎች ተገኝተዋል'}${noRep ? ` <span class="t2">(${noRep} ሪፖርት አልገባም)</span>` : ''}።
+    በሁለቱም ሳምንታት ሪፖርት ያስገቡትን ${both.filter(Boolean).length} ግቢ ጉባኤያት ብቻ ብናወዳድር
+    <b style="color:${ch < 0 ? 'var(--warn)' : 'var(--primary)'}">${ch === 0 ? 'ለውጥ የለም' : `${Math.abs(ch)}% ${ch < 0 ? 'ቀንሷል' : 'ጨምሯል'}`}</b>።`;
 }
 drawChart();
 
@@ -188,18 +208,18 @@ const F = [['all', 'ሁሉም', 10], ['sent', 'ተልኳል', sentN], ['draft', 
 document.getElementById('tFilter').innerHTML = F.map(([k, l, n], i) => `<button class="chip ${i ? '' : 'on'} ${k === 'draft' ? 'hide-sm' : ''}" data-f="${k}">${l} <b>${n}</b></button>`).join('');
 const rows = document.getElementById('rows');
 rows.innerHTML = UNIT.GG.map((g, gi) => { const r = now[gi], l = last[gi], invited = g[3] === 'invited', ot = UNIT.onTime(gi);
-  return `<tr data-k="${kindOf(r)}">
+  return `<tr data-k="${kindOf(r)}" class="${gi >= 4 ? 'extra' : ''}">
   <td><a class="who no-underline" href="gibi-gubae.html?g=${g[0]}"><span class="av"><span class="ms">school</span></span><span class="min-w-0"><b>${g[1]}</b><small>${g[2]}${invited ? ' · አዲስ' : ''}</small></span></a></td>
   <td data-l="${W0.label}"><span class="st-cell">${r.s.hasReport ? `<a class="pill info no-underline" style="align-self:flex-start" href="review.html?r=${r.id}"><span class="ms">send</span>ተልኳል · ${r.sent.split(' · ')[1]}</a>`
       : r.s.k === 'n' ? `<span class="pill none" style="align-self:flex-start">${invited ? 'ገና አልገቡም' : 'አልጀመረም'}</span>`
       : `<span class="t2 text-[12.5px]">ረቂቅ · ${r.s.p}/8 ክፍሎች</span><span class="track"><i style="width:${r.s.p / 8 * 100}%"></i></span>`}</span></td>
-  <td data-l="${W1.label}">${l.s.hasReport ? `<a class="pill ${l.s.c} no-underline" href="review.html?r=${l.id}">${l.s.l}</a>` : `<span class="pill ${l.s.c}">${l.s.l}</span>`}</td>
+  <td class="c-w1" data-l="${W1.label}">${l.s.hasReport ? `<a class="pill ${l.s.c} no-underline" href="review.html?r=${l.id}">${l.s.l}</a>` : `<span class="pill ${l.s.c}">${l.s.l}</span>`}</td>
   <td data-l="በሰዓቱ"><span style="${ot < 70 ? 'color:var(--err);font-weight:600' : 'color:var(--text-2)'}">${ot}%</span></td>
   <td class="c-act text-right"><span class="inline-flex gap-1.5">
     ${r.s.k === 'n' ? (invited ? `<button class="btn btn-line btn-sm" onclick="ask('የማግበሪያ ኮድ ይላክ?', 'ለ<b>${g[2]}</b> አዲስ ባለ 6 አሃዝ ኮድ በኢሜይል ይላካል (ለ7 ቀን ያገለግላል)። የቀድሞው ኮድ መስራት ያቆማል።', 'ኮድ ላክ', () => toast('አዲስ የማግበሪያ ኮድ ለ${g[2]} ተልኳል'))"><span class="ms">forward_to_inbox</span>ኮድ ላክ</button>`
       : `<button class="btn btn-line btn-sm" onclick="remind(['${g[2]}'], 'start', '${W0.label}')"><span class="ms">notifications</span>አስታውስ</button>`) : ''}
     <a class="btn btn-line btn-sm" href="gibi-gubae.html?g=${g[0]}" aria-label="ዝርዝር"><span class="ms">chevron_right</span></a></span></td></tr>`; }).join('');
-document.getElementById('tFilter').onclick = e => { const c = e.target.closest('.chip'); if (!c) return;
+document.getElementById('tFilter').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; document.body.classList.add('all-gg');
   document.querySelectorAll('#tFilter .chip').forEach(x => x.classList.toggle('on', x === c));
   rows.querySelectorAll('tr').forEach(r => r.style.display = c.dataset.f === 'all' || r.dataset.k === c.dataset.f ? '' : 'none'); };
 </script>

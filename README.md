@@ -44,8 +44,8 @@ Same colours and components as the mobile app. Open `admin/index.html`.
 | A0 | Login, forgot password, first-time activation with email + 6-digit code | `admin/login.html` |
 | A1 | Dashboard: this week, reports waiting for a decision, missing reports, trend | `admin/index.html` |
 | A2 | Review a weekly report: approve, return with comments per section, undo approval (reason required) | `admin/review.html?r=<gibi-gubae>.<week>` |
-| A3 | All reports: list (waiting first) with filters, matrix (Gibi Gubae × week), quarterly | `admin/reports.html` |
-| A4 | Review a quarterly report: original vs sent, reason for each change | `admin/review-quarter.html` |
+| A3 | All reports: list (waiting first) with filters, matrix (Gibi Gubae × week), quarterly, yearly | `admin/reports.html`, `?tab=quarter`, `?tab=year` |
+| A4 | Review a quarterly or yearly report: original vs sent, reason for each change; approve, return, undo approval | `admin/review-quarter.html`, `?type=year` |
 | A5 | Summaries: month / quarter / year, approved reports only, per Gibi Gubae | `admin/summaries.html` |
 | A6 | One Gibi Gubae: Astebabari, on-time rate, all reports, attendance | `admin/gibi-gubae.html?g=…` |
 | A7 | Gibi Gubaes and Astebabari: add a Gibi Gubae, add / replace / edit an Astebabari (6-digit code), reset, deactivate | `admin/people.html` |
@@ -56,7 +56,7 @@ Same colours and components as the mobile app. Open `admin/index.html`.
 
 All admin pages read the same demo data (`admin/data.js`), so numbers and statuses agree everywhere.
 
-Totals for a ማስተባበሪያ are the sum of its Gibi Gubaes' reports (e.g. ወ 361 + ሴ 381 = 742).
+Totals for a ማስተባበሪያ are the sum of its Gibi Gubaes' reports (e.g. last week ወ 351 + ሴ 366 = 717). Official totals count approved reports only (394 of the 717).
 
 ## Main rules
 

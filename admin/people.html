@@ -17,7 +17,9 @@
 .pc .contact .ms{font-size:16px}
 .pc .foot{display:flex;align-items:center;gap:8px;border-top:1px solid var(--divider);padding-top:12px}
 .mini{display:flex;gap:3px}
-.mini i{width:14px;height:14px;border-radius:4px;display:block}
+.mini i{width:14px;height:14px;border-radius:4px;display:block;position:relative}
+.mini i.late::after,.legend i.late::after{content:'';position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--err);box-shadow:0 0 0 1.5px #fff}
+.legend i.late{position:relative}
 .menu{position:absolute;right:12px;top:52px;z-index:20;min-width:230px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:6px;box-shadow:0 12px 28px rgba(14,22,38,.14);display:none}
 .menu.open{display:block}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 10px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:left;font-size:13.5px}
@@ -39,11 +41,11 @@
     <div class="layer flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="sum" id="sum"></div>
-        <div class="flex gap-2"><button class="btn btn-soft" onclick="openG()"><span class="ms">add_home_work</span>ግቢ ጉባኤ ጨምር</button>
-          <button class="btn btn-primary" onclick="openAssign()"><span class="ms">person_add</span>አስተባባሪ ጨምር</button></div>
+        <div class="flex gap-2"><button class="btn btn-soft hidden" id="asgTop" onclick="openAssign()"><span class="ms">person_add</span><span></span></button>
+          <button class="btn btn-primary" onclick="openG()"><span class="ms">add_home_work</span>ግቢ ጉባኤ ጨምር</button></div>
       </div>
       <p class="m-0 t2 text-[13px] flex items-center gap-1.5"><span class="ms" style="font-size:17px">info</span>እያንዳንዱ ግቢ ጉባኤ አንድ አስተባባሪ አለው። አዲስ ግቢ ጉባኤ ሲጨምሩ ጽ/ቤቱ ማሳወቂያ ያገኛል። አስተባባሪ ለመቀየር በካርዱ ላይ ⋮ ይጫኑ።</p>
-      <div class="legend"><span class="t2">ያለፉት 6 ሳምንታት፡</span><span><i style="background:var(--ok)"></i>ጸድቋል</span><span><i style="background:var(--info)"></i>ውሳኔ የሚጠብቅ</span>
+      <div class="legend"><span class="t2">ያለፉት 6 ሳምንታት፡</span><span><i style="background:var(--ok)"></i>ጸድቋል</span><span><i class="late" style="background:var(--ok)"></i>ጸድቋል · ዘግይቶ ገብቷል</span><span><i style="background:var(--info)"></i>ውሳኔ የሚጠብቅ</span>
         <span><i style="background:#E2A33B"></i>ተመልሷል</span><span><i style="background:var(--err)"></i>አልገባም</span><span><i style="background:#C3CAD4"></i>ረቂቅ</span></div>
       <div class="cards" id="cards"></div>
     </div>
@@ -97,7 +99,7 @@
     <p class="m-0 t2 text-[12.5px] flex gap-1.5"><span class="ms" style="font-size:16px">info</span>ኢሜይሉ ከተቀየረ አዲስ የማግበሪያ ኮድ ወደ አዲሱ ኢሜይል ይላካል።</p>
   </div>
   <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
-    <button class="btn btn-primary" onclick="closeDialog();toast('መረጃው ተቀይሯል')"><span class="ms">save</span>አስቀምጥ</button></div>
+    <button class="btn btn-primary" onclick="saveEdit()"><span class="ms">save</span>አስቀምጥ</button></div>
 </div>
 <!-- add Astebabari -->
 <div class="dialog" id="addDlg" role="dialog" aria-modal="true">
@@ -146,6 +148,8 @@
 <script>
 const COLORS = { ok: 'var(--ok)', info: 'var(--info)', warn: '#E2A33B', err: 'var(--err)', draft: '#C3CAD4', none: '#E3E8EF' };
 const mail = UNIT.mail;
+// place / campus of each Gibi Gubae (editable with ⋮ → ግቢ ጉባኤውን አስተካክል)
+const PLACE = ['ስድስት ኪሎ', 'አምስት ኪሎ', 'ጥቁር አንበሳ', 'ኮተቤ', 'ቃሊቲ', 'መገናኛ', 'ገርጂ', 'ቦሌ', 'ሃያ ሁለት', 'ጀሞ'];
 const LAST = ['ዛሬ', 'ዛሬ', 'ትናንት', 'ዛሬ', 'ዛሬ', 'ዛሬ', 'ከ9 ቀን በፊት', 'ትናንት', 'ከ2 ቀን በፊት', '—'];
 
 function render() {
@@ -171,10 +175,10 @@ function render() {
         <div class="min-w-0"><b>${who}</b>${invited
           ? `<span class="t2 text-[12px] block">ከ${since} ጀምሮ · የቀድሞ፡ ${prev}</span><span class="pill warn" style="margin-top:4px"><span class="ms">hourglass_top</span>ገና አልገቡም · ኮዱ 5 ቀን ቀርቶታል</span>`
           : `<span class="t2 text-[12px]">አስተባባሪ · መጨረሻ የገባው ${LAST[i]}</span>`}</div></a>
-      <div class="contact"><span><span class="ms">mail</span><span class="truncate">${mail(who)}</span></span><span><span class="ms">call</span>09${(11 + i * 7) % 89}${(234567 + i * 1111).toString().slice(0, 6)}</span></div>
+      <div class="contact">${PLACE[i] ? `<span><span class="ms">location_on</span>${PLACE[i]}</span>` : ''}<span><span class="ms">mail</span><span class="truncate">${mail(who)}</span></span><span><span class="ms">call</span>09${(11 + i * 7) % 89}${(234567 + i * 1111).toString().slice(0, 6)}</span></div>
       <div class="foot">
         <div class="flex flex-col gap-1"><span class="t2 text-[11.5px]">ያለፉት 6 ሳምንታት${invited ? ' (የቀድሞው)' : ''}</span>
-          <span class="mini">${sts.slice(1, 7).reverse().map(c => { const s = UNIT.st(c); return `<i title="${s.l}${s.late ? ' · ዘግይቶ ገብቷል' : ''}" style="background:${COLORS[s.c]}"></i>`; }).join('')}</span></div>
+          <span class="mini">${sts.slice(1, 7).reverse().map(c => { const s = UNIT.st(c); return `<i class="${s.late ? 'late' : ''}" title="${s.l}${s.late ? ' · ዘግይቶ ገብቷል' : ''}" style="background:${COLORS[s.c]}"></i>`; }).join('')}</span></div>
         <div class="ml-auto text-right"><span class="t2 text-[11.5px] block">በሰዓቱ</span><b style="color:${ot < 70 ? 'var(--err)' : 'var(--text)'}">${ot}%</b></div>
         <a class="btn btn-line btn-sm" href="tel:+251900000000" aria-label="ደውል"><span class="ms">call</span></a>
       </div></section>`;
@@ -187,8 +191,10 @@ document.addEventListener('click', () => document.querySelectorAll('.menu.open')
 // Gibi Gubaes added here: { name, place, who (or ''), mail }
 const NEWG = [];
 function renderNew() {
-  const n = UNIT.GG.length + NEWG.length;
+  const n = UNIT.GG.length + NEWG.length, free = NEWG.filter(g => !g.who).length;
   document.querySelector('#sum .pill').textContent = `${n} ግቢ ጉባኤያት`;
+  // "assign" only appears when a Gibi Gubae has no Astebabari
+  const at = document.getElementById('asgTop'); at.classList.toggle('hidden', !free); at.lastElementChild.textContent = `አስተባባሪ መድብ (${free})`;
   document.getElementById('cards').insertAdjacentHTML('beforeend', NEWG.map((g, j) => `<section class="card pc" style="box-shadow:0 0 0 1.5px #9DB3D6,0 4px 18px rgba(29,58,107,.05)">
     <div class="g"><span class="ms">school</span><span class="truncate flex-1">${g.name}</span><span class="pill soft">አዲስ</span></div>
     ${g.who ? `<div class="person"><span class="avatar" style="width:44px;height:44px"><span class="ms" style="font-size:26px">person</span></span>
@@ -208,23 +214,26 @@ let gEdit = null;
 const gName = document.getElementById('gName'), gWith = document.getElementById('gWith'), gSave = document.getElementById('gSave');
 const gCheck = () => { gSave.disabled = gName.value.trim().length < 3 || (gWith.checked && !(document.getElementById('gaName').value.trim().length > 2 && /\S+@\S+\.\S+/.test(document.getElementById('gaMail').value))); };
 ['gName', 'gaName', 'gaMail'].forEach(id => document.getElementById(id).oninput = gCheck);
-gWith.onchange = () => { const w = document.getElementById('gWho'); w.classList.toggle('hidden', !gWith.checked); w.classList.toggle('flex', gWith.checked); gCheck(); };
+gWith.onchange = () => { const w = document.getElementById('gWho'); w.classList.toggle('hidden', !gWith.checked); w.classList.toggle('flex', gWith.checked);
+  gSave.innerHTML = gWith.checked ? '<span class="ms">send</span>ጨምር እና ኮድ ላክ' : '<span class="ms">check</span>አስቀምጥ'; gCheck(); };
 function openG(i) {
   gEdit = i ?? null;
   document.getElementById('gTitle').textContent = gEdit === null ? 'ግቢ ጉባኤ ጨምር' : 'ግቢ ጉባኤውን አስተካክል';
-  gName.value = gEdit === null ? '' : UNIT.GG[gEdit][1]; document.getElementById('gPlace').value = '';
+  gName.value = gEdit === null ? '' : UNIT.GG[gEdit][1]; document.getElementById('gPlace').value = gEdit === null ? '' : PLACE[gEdit] || '';
   document.getElementById('gWithRow').style.display = gEdit === null ? '' : 'none';
   document.getElementById('gNote').style.display = gEdit === null ? '' : 'none';
   gWith.checked = false; gWith.onchange(); ['gaName', 'gaMail', 'gaPhone'].forEach(id => document.getElementById(id).value = '');
   gCheck(); openDialog('gDlg');
 }
 gSave.onclick = () => {
-  closeDialog();
-  if (gEdit !== null) { UNIT.GG[gEdit][1] = gName.value.trim(); render(); toast('የግቢ ጉባኤው መረጃ ተቀይሯል'); return; }
+  const name = gName.value.trim(), place = document.getElementById('gPlace').value.trim();
+  if (gEdit !== null) { closeDialog(); UNIT.GG[gEdit][1] = name; PLACE[gEdit] = place; render(); toast('የግቢ ጉባኤው መረጃ ተቀይሯል'); return; }
   const who = gWith.checked ? document.getElementById('gaName').value.trim() : '', mail = gWith.checked ? document.getElementById('gaMail').value.trim() : '';
-  NEWG.push({ name: gName.value.trim(), place: document.getElementById('gPlace').value.trim(), who, mail });
-  render();
-  toast(`«${gName.value.trim()}» ተጨምሯል${who ? ` · የማግበሪያ ኮድ ለ${who} ተልኳል` : ''} · ጽ/ቤቱ ማሳወቂያ ደርሶታል`);
+  const add = () => { closeDialog(); NEWG.push({ name, place, who, mail }); render();
+    toast(`«${name}» ተጨምሯል${who ? ` · የማግበሪያ ኮድ ለ${who} ተልኳል` : ''} · ጽ/ቤቱ ማሳወቂያ ደርሶታል`); };
+  // sending a code is a "send" → confirm first
+  if (who) ask('ግቢ ጉባኤውን ጨምረው ኮድ ይላክ?', `«${name}» ይጨመራል፤ ጽ/ቤቱ ማሳወቂያ ያገኛል። ለ<b>${who}</b> ባለ 6 አሃዝ የማግበሪያ ኮድ ወደ <b>${mail}</b> ይላካል (ለ7 ቀን)።`, 'ጨምር እና ላክ', add);
+  else add();
 };
 
 // ---- add an Astebabari to a Gibi Gubae without one ----
@@ -241,8 +250,9 @@ function openAssign(j) {
   asgCheck(); openDialog('asgDlg');
 }
 asgSave.onclick = () => { const k = +document.getElementById('asgG').value, g = NEWG[k];
-  g.who = document.getElementById('asgName').value.trim(); g.mail = document.getElementById('asgMail').value.trim();
-  closeDialog(); render(); toast(`${g.who} ለ«${g.name}» ተመድበዋል · የማግበሪያ ኮድ ተልኳል`); };
+  const who = document.getElementById('asgName').value.trim(), mailv = document.getElementById('asgMail').value.trim();
+  ask('የማግበሪያ ኮድ ይላክ?', `<b>${who}</b> ለ«${g.name}» አስተባባሪ ይሆናሉ። ባለ 6 አሃዝ ኮድ ወደ <b>${mailv}</b> ይላካል (ለ7 ቀን፣ አንድ ጊዜ ብቻ)።`, 'ኮድ ላክ', () => {
+    g.who = who; g.mail = mailv; render(); toast(`${who} ለ«${g.name}» ተመድበዋል · የማግበሪያ ኮድ ተልኳል`); }); };
 
 // ---- add / replace Astebabari ----
 function openAdd(gid) {
@@ -262,7 +272,13 @@ const check = () => { const ok = !!document.getElementById('aGG').value && docum
 function openEdit(i) { const g = UNIT.GG[i];
   document.getElementById('eG').textContent = g[1]; document.getElementById('eName').value = g[2];
   document.getElementById('eMail').value = UNIT.mail(g[2]); document.getElementById('ePhone').value = `09${(11 + i * 7) % 89}${(234567 + i * 1111).toString().slice(0, 6)}`;
-  openDialog('editDlg'); }
+  eOrig = document.getElementById('eMail').value; openDialog('editDlg'); }
+let eOrig = '';
+// a new email means a new activation code is sent → confirm first
+function saveEdit() { const m = document.getElementById('eMail').value.trim(), who = document.getElementById('eName').value.trim();
+  if (m === eOrig) { closeDialog(); toast('መረጃው ተቀይሯል'); return; }
+  ask('ኢሜይሉ ተቀይሯል፤ አዲስ ኮድ ይላክ?', `ለ<b>${who}</b> አዲስ ባለ 6 አሃዝ የማግበሪያ ኮድ ወደ <b>${m}</b> ይላካል። የቀድሞው ኢሜይል ከዚህ በኋላ ለመግቢያ አያገለግልም።`, 'አስቀምጥ እና ኮድ ላክ',
+    () => toast(`መረጃው ተቀይሯል · አዲስ ኮድ ወደ ${m} ተልኳል`)); }
 function askConfirm() { const g = UNIT.GG.find(x => x[0] === document.getElementById('aGG').value);
   document.getElementById('cfTxt').textContent = `${g[2]} ከ${g[1]} ይነሳሉ፤ ${document.getElementById('aName').value.trim()} አዲሱ አስተባባሪ ይሆናሉ። ይቀጥሉ?`;
   document.getElementById('confirmBox').classList.remove('hidden'); }

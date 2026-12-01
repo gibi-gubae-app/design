@@ -2,7 +2,7 @@
 <html lang="am">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>የሩብ ዓመት ሪፖርት · Quarterly report</title>
+<title>የሩብ ዓመት ሪፖርት</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="assets/app.css">
 <script src="assets/prefs.js"></script>
@@ -165,8 +165,11 @@ const BASE = year ? YEAR : live ? LIVE : approved ? Q4 : ORIG;
 const PROBLEMS = [['የአዳራሽ እጥረት', 3], ['ሥራ አስፈጻሚዎች በጊዜ መረጃ አይሰጡም', 2], ['የፈተና ወቅት ተሳትፎ ቀንሷል', 2], ['ተተኪ መምህር ማግኘት አስቸጋሪ ነው', 1]];
 
 // ---- "my version": the user's changes on top of the original (demo starts with 2 changes) ----
-const KEY = 'gg-q1-mine';
-const DEFAULT_MINE = { trainings: 7, notes: { training: 'አንድ ስልጠና (ኅዳር 24) በሳምንታዊ ሪፖርቱ ውስጥ አልገባም ነበር፤ ተጨምሯል።' },
+const KEY = 'gg-q1-mine-v2';
+// same 3 changes the leader sees on admin/review-quarter.html
+const DEFAULT_MINE = { trainings: 7, trainees: 236, meetings: 11, decisions: 29,
+  notes: { training: 'አንድ ስልጠና (ኅዳር 24፣ 22 ሠልጣኞች) በሳምንታዊ ሪፖርቱ ውስጥ አልገባም ነበር፤ ተጨምሯል።',
+           meetings: 'ኅዳር 27 የተደረገው አስቸኳይ ስብሰባ (2 ውሳኔዎች) በሳምንታዊ ሪፖርቱ ውስጥ አልተጻፈም ነበር።' },
   wins: 'የአዲስ ገቢ ተማሪዎች አቀባበል በ6 መርሐ ግብሮች ተከናውኗል፤ የመዝሙር ክፍል ተጠናክሯል።', plan: '' };
 const mine = year && approved ? { trainings: 22, notes: { training: 'አንድ የክረምት ስልጠና በሳምንታዊ ሪፖርት አልገባም ነበር፤ ተጨምሯል።' }, wins: 'በዓመቱ 4 አዳዲስ የአብነት ተማሪዎች ተጨመሩ፤ የአንድነት ጉባኤዎች በሁሉም ሩብ ዓመት ተካሂደዋል።', plan: 'በ2019 ዓ.ም በሌሎች ቋንቋዎች የሚሰጡ ኮርሶችን ወደ 3 ማሳደግ።' }
   : approved ? { trainings: 6, notes: { training: 'አንድ የክረምት ስልጠና (ነሐሴ 10) በሳምንታዊ ሪፖርት አልገባም ነበር፤ ተጨምሯል።' }, wins: 'የክረምት ኮርስ ለ40 ተማሪዎች ተሰጥቷል።', plan: 'በ1ኛው ሩብ ዓመት አዲስ ገቢ ተማሪዎችን መቀበል።' }

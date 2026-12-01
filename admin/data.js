@@ -90,6 +90,11 @@ window.UNIT = (() => {
   const mail = who => (MAIL[who] || 'astebabari') + '@example.com';
   const link = r => r.s.hasReport ? `review.html?r=${r.id}` : null;
 
-  return { EARLY, mail, M, WEEKS, GG, st, rep, byId, all, waiting, age, onTime, link, att, date, dateW, dayName, idx, at, TODAY,
+  // approved period reports, per Gibi Gubae (same order as GG): [numbers changed by the Astebabari, programme attendance]
+  // 4th quarter 2018 (ሰኔ – ጳጉሜ) and the year 2018 (from the 4 approved quarterly reports; AAU = the app's 2,460)
+  const Q4 = [[1, 600], [0, 540], [2, 610], [0, 480], [3, 390], [1, 455], [0, 210], [0, 330], [2, 420], [1, 760]];
+  const YR = [[1, 2460], [0, 2214], [1, 2501], [0, 1968], [2, 1599], [0, 1866], [1, 861], [0, 1353], [1, 1722], [0, 3116]];
+
+  return { EARLY, mail, Q4, YR, M, WEEKS, GG, st, rep, byId, all, waiting, age, onTime, link, att, date, dateW, dayName, idx, at, TODAY,
            name: 'ሳሊተምህረት ማስተባበሪያ', leader: 'መ/ር ተስፋዬ አበበ' };
 })();
