@@ -36,8 +36,9 @@
 
       <div class="flex flex-col gap-4">
         <section class="card" style="padding:16px 18px">
-          <h3 class="m-0 text-[15px] font-semibold">በመርሐ ግብር የተገኙ ሰዎች · በሳምንት</h3>
-          <p class="m-0 mt-1 t2 text-[12.5px]" id="chDesc"></p>
+          <h3 class="m-0 text-[15px] font-semibold" id="chTitle"></h3>
+          <p class="m-0 mt-1 t2 text-[12.5px] leading-relaxed" id="chDesc"></p>
+          <div class="flex flex-wrap gap-1.5 mt-2.5" id="act"></div>
           <div class="chart mt-3" id="chart" role="img"></div>
           <div class="chart-x" id="chartX"></div>
           <div class="legend mt-3"><span><i style="background:var(--primary)"></i>ሁሉም ጸድቀዋል</span><span><i style="background:#9DB3D6"></i>ገና ያልጸደቁ አሉ</span></div>
@@ -77,29 +78,45 @@ document.getElementById('kpis').innerHTML = `
   <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">verified</span></span>ያለፈው ሳምንት ጸድቋል</div><b>${u.lw[0]}<small> / ${u.n}</small></b><span class="k-sub">${u.lw[3] ? `${u.lw[3]} አልገባም` : W1.label}</span></div>
   <div class="card kpi"><div class="k-top"><span class="k-ic"><span class="ms">groups</span></span>ያለፈው ሳምንት ተሳትፎ (የጸደቀ)</div><b>${fmt(u.att[0])}</b><span class="k-sub">ያልጸደቁትን ጨምሮ ${fmt(u.att[1])}</span></div>`;
 
-const wks = U.WEEKS.slice(1, 7).reverse().map(w => { const wi = U.WEEKS.indexOf(w), rs = U.GG.map((g, gi) => U.rep(gi, wi));
-  return [rs.reduce((a, r) => a + r.att[0] + r.att[1], 0), rs.some(r => r.s.hasReport && !r.s.done), w.label]; });
-const max = Math.max(...wks.map(w => w[0]));
-document.getElementById('chDesc').textContent = `የ${u.n}ቱ ግቢ ጉባኤያት ድምር፣ ያለፉት 6 ሳምንታት። የእያንዳንዱ ግቢ ጉባኤ ቁጥር በሰንጠረዡ ውስጥ አለ።`;
-document.getElementById('chart').innerHTML = wks.map(([n, p, l]) => `<div class="col ${p ? 'pending' : ''}" title="${l}: ${n}"><span>${n}</span><i style="height:${n / max * 78}%"></i></div>`).join('');
-document.getElementById('chartX').innerHTML = wks.map(w => `<span>${w[2].replace(/(ጥቅምት|ኅዳር|መስከረም) /g, (m, x) => x.slice(0, 2) + ' ').replace(' – ', '–')}</span>`).join('');
+// ---- attendance per week, one activity at a time (same switch as the dashboards) ----
+// other activities are a share of the programme numbers in this demo; each Gibi Gubae is rounded first,
+// so the table numbers always add up to the chart's last bar
+const ACT = [['prog', 'መርሐ ግብር', 1], ['course', 'ኮርስ', .26], ['train', 'ስልጠና', .17], ['abinet', 'አብነት', .07], ['mezmur', 'መዝሙር ጥናት', .18], ['all', 'ሁሉም', 1.68]];
+let act = 'prog';
+const val = (r, k) => { const t = r.att[0] + r.att[1]; return k === 1 ? t : Math.round(t * k); };
+const WS = U.WEEKS.slice(1, 7).reverse().map(w => { const wi = U.WEEKS.indexOf(w); return { w, rs: U.GG.map((g, gi) => U.rep(gi, wi)) }; });
 
-// ---- its Gibi Gubaes (only when asked: this list is the drill-down) ----
 document.getElementById('ggTitle').textContent = `ግቢ ጉባኤያት (${u.n})`;
 document.getElementById('allRep').href = `reports.html?u=${u.id}`;
 document.getElementById('thW0').textContent = `${W0.label} (ይህ ሳምንት)`;
 document.getElementById('thW1').textContent = W1.label;
-document.getElementById('thAtt').textContent = `ተሳትፎ · ${W1.label}`;
-// each Gibi Gubae's share of the chart's last bar (programme attendance last week)
-const attMax = Math.max(1, ...U.GG.map((g, gi) => { const a = U.rep(gi, 1).att; return a[0] + a[1]; }));
-document.getElementById('rows').innerHTML = U.GG.map((g, gi) => { const r = U.rep(gi, 0), l = U.rep(gi, 1), ot = U.onTime(gi);
-  return `<tr><td><a class="who no-underline" href="gibi-gubae.html?g=${g[0]}"><span class="av hide-sm"><span class="ms">school</span></span><span class="min-w-0"><b>${g[1]}</b><small>${g[2]}</small></span></a></td>
-    <td data-l="${W0.label}">${r.s.hasReport ? '<span class="pill info"><span class="ms">send</span>ተልኳል</span>' : r.s.k === 'd' ? `<span class="t2 text-[12.5px]">ረቂቅ · ${r.s.p}/8</span>` : '<span class="pill none">አልጀመረም</span>'}</td>
-    <td data-l="${W1.label}"><span class="inline-flex flex-wrap gap-1">${l.s.hasReport ? `<a class="pill ${l.s.c} no-underline" href="report.html?r=${l.id}">${l.s.l}</a>` : `<span class="pill ${l.s.c}">${l.s.l}</span>`}${l.s.late ? '<span class="pill err">ዘግይቷል</span>' : ''}</span></td>
-    <td data-l="ተሳትፎ · ${W1.label}">${l.s.hasReport ? `<span class="att" title="ወ ${l.att[0]} · ሴ ${l.att[1]}${l.s.done ? '' : ' · ገና አልጸደቀም'}"><b style="font-weight:600;min-width:26px">${l.att[0] + l.att[1]}</b>
-      <span class="track"><i class="${l.s.done ? '' : 'pend'}" style="width:${(l.att[0] + l.att[1]) / attMax * 100}%"></i></span></span>` : '<span class="muted">—</span>'}</td>
-    <td data-l="በሰዓቱ"><span style="${ot < 80 ? 'color:var(--err);font-weight:600' : 'color:var(--text-2)'}">${ot}%</span></td>
-    <td class="c-act text-right"><a class="btn btn-line btn-sm" href="gibi-gubae.html?g=${g[0]}" aria-label="ክፈት"><span class="ms">chevron_right</span></a></td></tr>`; }).join('');
+
+function draw() {
+  const [, name, k] = ACT.find(a => a[0] === act), all = act === 'all';
+  document.getElementById('act').innerHTML = ACT.map(([id, l]) => `<button class="chip ${id === act ? 'on' : ''}" style="height:30px;padding:0 11px;font-size:12.5px" data-a="${id}">${l}</button>`).join('');
+  document.getElementById('act').onclick = e => { const c = e.target.closest('.chip'); if (c) { act = c.dataset.a; draw(); } };
+  document.getElementById('chTitle').textContent = all ? 'ጠቅላላ ተሳትፎ በሁሉም ተግባራት · በሳምንት' : `በ${name} የተገኙ ሰዎች · በሳምንት`;
+  document.getElementById('chDesc').innerHTML = (all
+    ? 'የመርሐ ግብር፣ ኮርስ፣ ስልጠና፣ አብነት እና መዝሙር ጥናት ድምር። <b style="color:var(--warn)">አንድ ሰው ከአንድ በላይ ተግባር ላይ ከተገኘ ከአንድ በላይ ይቆጠራል</b>። '
+    : `የ${u.n}ቱ ግቢ ጉባኤያት ድምር፣ ያለፉት 6 ሳምንታት። `) + 'የእያንዳንዱ ግቢ ጉባኤ ቁጥር ከታች በሰንጠረዡ ውስጥ አለ።';
+  const wks = WS.map(({ w, rs }) => [rs.reduce((a, r) => a + val(r, k), 0), rs.some(r => r.s.hasReport && !r.s.done), w.label]);
+  const max = Math.max(1, ...wks.map(x => x[0]));
+  document.getElementById('chart').innerHTML = wks.map(([n, p, l]) => `<div class="col ${p ? 'pending' : ''}" title="${l}: ${n}"><span>${n}</span><i style="height:${n / max * 78}%"></i></div>`).join('');
+  document.getElementById('chartX').innerHTML = wks.map(x => `<span>${x[2].replace(/(ጥቅምት|ኅዳር|መስከረም) /g, (m, y) => y.slice(0, 2) + ' ').replace(' – ', '–')}</span>`).join('');
+
+  // ---- its Gibi Gubaes: the column follows the activity switch ----
+  document.getElementById('thAtt').textContent = `${all ? 'ተሳትፎ (ሁሉም)' : name} · ${W1.label}`;
+  const attMax = Math.max(1, ...U.GG.map((g, gi) => val(U.rep(gi, 1), k)));
+  document.getElementById('rows').innerHTML = U.GG.map((g, gi) => { const r = U.rep(gi, 0), l = U.rep(gi, 1), ot = U.onTime(gi), n = val(l, k);
+    return `<tr><td><a class="who no-underline" href="gibi-gubae.html?g=${g[0]}"><span class="av hide-sm"><span class="ms">school</span></span><span class="min-w-0"><b>${g[1]}</b><small>${g[2]}</small></span></a></td>
+      <td data-l="${W0.label}">${r.s.hasReport ? '<span class="pill info"><span class="ms">send</span>ተልኳል</span>' : r.s.k === 'd' ? `<span class="t2 text-[12.5px]">ረቂቅ · ${r.s.p}/8</span>` : '<span class="pill none">አልጀመረም</span>'}</td>
+      <td data-l="${W1.label}"><span class="inline-flex flex-wrap gap-1">${l.s.hasReport ? `<a class="pill ${l.s.c} no-underline" href="report.html?r=${l.id}">${l.s.l}</a>` : `<span class="pill ${l.s.c}">${l.s.l}</span>`}${l.s.late ? '<span class="pill err">ዘግይቷል</span>' : ''}</span></td>
+      <td data-l="${all ? 'ተሳትፎ (ሁሉም)' : name} · ${W1.label}">${l.s.hasReport ? `<span class="att" title="${name}: ${n}${l.s.done ? '' : ' · ገና አልጸደቀም'}"><b style="font-weight:600;min-width:26px">${n}</b>
+        <span class="track"><i class="${l.s.done ? '' : 'pend'}" style="width:${n / attMax * 100}%"></i></span></span>` : '<span class="muted">—</span>'}</td>
+      <td data-l="በሰዓቱ"><span style="${ot < 80 ? 'color:var(--err);font-weight:600' : 'color:var(--text-2)'}">${ot}%</span></td>
+      <td class="c-act text-right"><a class="btn btn-line btn-sm" href="gibi-gubae.html?g=${g[0]}" aria-label="ክፈት"><span class="ms">chevron_right</span></a></td></tr>`; }).join('');
+}
+draw();
 </script>
 </body>
 </html>
