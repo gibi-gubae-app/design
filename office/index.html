@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ዳሽቦርድ · ጽ/ቤት</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="../admin/admin.css">
+<style>
+.hero{padding:20px 22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:center}
+.hero h2{margin:0;font-size:18px}
+.deadline{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid #fff}
+.deadline .big{font-size:26px;font-weight:700;color:var(--primary);line-height:1}
+.att-i{display:flex;align-items:center;gap:14px;padding:13px 18px;text-decoration:none;color:inherit}
+.att-i + .att-i{border-top:1px solid var(--divider)}
+a.att-i:hover{background:#F9FBFD}
+.att-i .ic{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--primary-tint);color:var(--primary)}
+.att-i .ic.warn{background:var(--warn-bg);color:#B26A00}.att-i .ic.err{background:var(--err-bg);color:var(--err)}
+.att-i b{font-size:13.5px;font-weight:600;display:block}.att-i p{margin:2px 0 0;font-size:12.5px;color:var(--text-2);line-height:1.5}
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;align-items:end;height:170px;padding:8px 4px 0;border-bottom:1px solid var(--border)}
+.chart .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.chart .col i{display:block;width:100%;max-width:34px;border-radius:4px 4px 0 0;background:var(--primary)}
+.chart .col.pending i{background:#9DB3D6}
+.chart .col span{font-size:11px;color:var(--text-2);font-weight:600}
+.chart-x{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;padding:6px 4px 0;font-size:11px;color:var(--muted);text-align:center}
+.mbar{display:flex;align-items:center;gap:8px;min-width:120px}
+.mbar .track{height:6px;width:80px}
+@media (max-width: 900px){ .hero{grid-template-columns:1fr} }
+@media (max-width: 560px){
+  .att-i{flex-wrap:wrap}
+  .att-i .acts{margin-left:50px;width:calc(100% - 50px)}
+}
+</style>
+</head>
+<body data-role="office" data-page="dashboard" data-title="ዳሽቦርድ">
+<div class="main">
+  <div class="content">
+    <div class="glow"></div>
+    <div class="layer flex flex-col gap-5">
+
+      <div class="flex flex-wrap items-end justify-between gap-3 pt-1">
+        <div><h2 class="m-0 text-[22px] font-bold">ሰላም፡ ዲ/ን ዘላለም</h2>
+          <p class="m-0 mt-1 t2 text-[13.5px]">ዓርብ፣ ኅዳር 18, 2019 · የሁሉም ማስተባበሪያዎች ድምር · ዝርዝሩን ሲፈልጉ ማስተባበሪያውን ይክፈቱ</p></div>
+        <div class="flex gap-2">
+          <button class="btn btn-line" type="button" onclick="openExport()"><span class="ms">download</span><span class="hide-sm">ሪፖርት አውጣ</span></button>
+          <a class="btn btn-soft" href="messages.html"><span class="ms">campaign</span>መልእክት ለኃላፊዎች</a>
+        </div>
+      </div>
+
+      <!-- this week, all units together -->
+      <section class="glass hero">
+        <div>
+          <span class="t2 text-[12.5px] font-semibold" id="wkTitle"></span>
+          <h2 class="mt-1" id="wkHead"></h2>
+          <div class="stack mt-3" id="weekBar" role="img"></div>
+          <div class="legend mt-2.5" id="weekLegend"></div>
+        </div>
+        <div class="flex flex-col gap-3">
+          <div class="deadline"><span class="ms" style="color:var(--primary);font-size:26px">schedule</span>
+            <div class="flex-1"><div class="t2 text-[12.5px]">የመጨረሻ ቀን (ለአስተባባሪዎች)</div><b class="text-[14.5px]">ሰኞ፣ ኅዳር 21 · ማታ</b></div>
+            <div class="text-right"><div class="big">3</div><div class="t2 text-[12px]">ቀን ቀርቷል</div></div></div>
+          <a class="btn btn-primary" href="units.html"><span class="ms">hub</span>ማስተባበሪያዎችን አወዳድር</a>
+        </div>
+      </section>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <section class="card overflow-hidden">
+          <div class="card-h"><span class="ms" style="color:var(--primary)">priority_high</span><h3>ትኩረት የሚሹ</h3></div>
+          <p class="m-0 px-[18px] pt-1 pb-2 t2 text-[12.5px]">ጽ/ቤቱ ሪፖርት አያጸድቅም፤ የሚዘገዩትን ኃላፊዎች ማስታወስ ይችላሉ።</p>
+          <div id="attn"></div>
+        </section>
+
+        <section class="card" style="padding:16px 18px">
+          <h3 class="m-0 text-[15px] font-semibold" id="chTitle"></h3>
+          <p class="m-0 mt-1 t2 text-[12.5px] leading-relaxed" id="chDesc"></p>
+          <div class="flex flex-wrap gap-1.5 mt-2.5" id="act"></div>
+          <p class="m-0 mt-2 text-[13px]" id="trend"></p>
+          <div class="chart mt-3" id="chart" role="img"></div>
+          <div class="chart-x" id="chartX"></div>
+          <div class="legend mt-3"><span><i style="background:var(--primary)"></i>ሁሉም ሪፖርቶች ጸድቀዋል</span><span><i style="background:#9DB3D6"></i>ገና ያልጸደቁ አሉ (ሊቀየር ይችላል)</span></div>
+        </section>
+      </div>
+
+      <section class="card overflow-hidden">
+        <div class="card-h"><span class="ms" style="color:var(--primary)">hub</span><h3>ማስተባበሪያዎች በአጭሩ</h3>
+          <a class="more" href="units.html">ዝርዝር ማወዳደሪያ<span class="ms" style="font-size:18px">chevron_right</span></a></div>
+        <div class="tbl-wrap mt-3">
+          <table class="tbl resp"><thead><tr><th>ማስተባበሪያ እና ኃላፊ</th><th>ይህ ሳምንት · ተልኳል</th><th>ያለፈው ሳምንት · ጸድቋል</th><th>ኃላፊው ጋ የሚጠብቁ</th><th>በሰዓቱ</th><th></th></tr></thead>
+            <tbody id="rows"></tbody></table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="../admin/data.js"></script>
+<script src="data.js"></script>
+<script src="../admin/shell.js"></script>
+<script>
+const { UNITS, total: T } = OFFICE, W0 = UNIT.WEEKS[0], W1 = UNIT.WEEKS[1];
+const fmt = n => n.toLocaleString('en-US');
+
+// ---- this week ----
+document.getElementById('wkTitle').textContent = `የዚህ ሳምንት ሪፖርት · ${W0.label} · ሁሉም ማስተባበሪያዎች`;
+document.getElementById('wkHead').innerHTML = `<span style="color:var(--primary)">${T.wk[0]}</span> ከ${T.n} ግቢ ጉባኤያት ልከዋል`;
+const wb = document.getElementById('weekBar');
+wb.setAttribute('aria-label', `ተልኳል ${T.wk[0]}፣ ረቂቅ ${T.wk[1]}፣ ያልጀመሩ ${T.wk[2]}`);
+wb.innerHTML = [[T.wk[0], 'var(--primary)'], [T.wk[1], '#9DB3D6'], [T.wk[2], '#E3E8EF']].map(([n, c]) => n ? `<i style="flex:${n};background:${c}"></i>` : '').join('');
+document.getElementById('weekLegend').innerHTML = `<span><i style="background:var(--primary)"></i>ተልኳል · ${T.wk[0]}</span><span><i style="background:#9DB3D6"></i>ረቂቅ · ${T.wk[1]}</span>
+  <span><i style="background:#fff;box-shadow:inset 0 0 0 1.5px #C3CAD4"></i>ያልጀመሩ · ${T.wk[2]}</span>`;
+
+// ---- merged headline numbers (last finished week) ----
+const slow = UNITS.filter(u => u.wait[1] > 7).sort((a, b) => b.wait[1] - a.wait[1]);
+const missU = UNITS.filter(u => u.lw[3]);
+document.getElementById('kpis').innerHTML = `
+  <a class="card kpi" href="reports.html?w=${W1.key}"><div class="k-top"><span class="k-ic"><span class="ms">verified</span></span>ያለፈው ሳምንት ጸድቋል</div>
+    <b>${T.lw[0]}<small> / ${T.n}</small></b><span class="k-sub">${W1.label}</span></a>
+  <a class="card kpi" href="units.html?sort=wait"><div class="k-top"><span class="k-ic"><span class="ms">hourglass_top</span></span>ኃላፊዎች ጋ የሚጠብቁ</div>
+    <b>${T.wait[0]}</b><span class="k-sub" style="color:var(--warn)">የቆየው ከ${T.wait[1]} ቀን በፊት ተልኳል</span></a>
+  <a class="card kpi" href="reports.html?f=m&w=${W1.key}"><div class="k-top"><span class="k-ic" style="background:var(--err-bg);color:var(--err)"><span class="ms">error</span></span>ያለፈው ሳምንት ያልገቡ</div>
+    <b>${T.lw[3]}</b><span class="k-sub">በ${missU.length} ማስተባበሪያዎች</span></a>
+  <a class="card kpi" href="summaries.html"><div class="k-top"><span class="k-ic"><span class="ms">groups</span></span>ያለፈው ሳምንት ተሳትፎ (የጸደቀ)</div>
+    <b>${fmt(T.att[0])}</b><span class="k-sub">ያልጸደቁትን ጨምሮ ${fmt(T.att[1])}</span></a>`;
+
+// ---- needs attention: slow leaders first, then missing reports, then news from the units ----
+const leaderRemind = u => `remind(['${u.leader}'], 'leader', 'በ${u.name} ${u.wait[0]} ሪፖርቶች የእርስዎን ውሳኔ እየጠበቁ ነው፤ የቆየው ከ${u.wait[1]} ቀን በፊት ተልኳል።')`;
+const items = [
+  ...slow.map(u => `<div class="att-i"><span class="ic warn"><span class="ms">hourglass_bottom</span></span>
+    <a class="min-w-0 flex-1 no-underline" href="unit.html?u=${u.id}"><b>${u.name} · ${u.wait[0]} ሪፖርቶች ውሳኔ እየጠበቁ</b><p>${u.leader} · የቆየው ከ${u.wait[1]} ቀን በፊት ተልኳል</p></a>
+    <span class="acts flex gap-1.5 shrink-0"><a class="btn btn-line btn-sm" href="tel:+251${u.phone.replace(/\s/g, '').slice(1)}" aria-label="ደውል"><span class="ms">call</span></a>
+      <button class="btn btn-line btn-sm" type="button" onclick="${leaderRemind(u)}"><span class="ms">notifications</span>ኃላፊውን አስታውስ</button></span></div>`),
+  `<a class="att-i" href="reports.html?f=m&w=${W1.key}"><span class="ic err"><span class="ms">error</span></span>
+    <span class="min-w-0 flex-1"><b>ያለፈው ሳምንት ${T.lw[3]} ሪፖርቶች አልገቡም</b><p>${missU.map(u => `${u.name.replace(' ማስተባበሪያ', '')} ${u.lw[3]}`).join(' · ')}</p></span><span class="ms muted">chevron_right</span></a>`,
+  `<a class="att-i" href="structure.html"><span class="ic"><span class="ms">add_home_work</span></span>
+    <span class="min-w-0 flex-1"><b>አዲስ ግቢ ጉባኤ ተጨምሯል</b><p>ቅዱስ ያሬድ ማስተባበሪያ · «የካቲት 12 ሆስፒታል ሜዲካል ኮሌጅ» · ዲ/ን ሳሙኤል ግርማ · ትናንት</p></span><span class="ms muted">chevron_right</span></a>`,
+  `<a class="att-i" href="activity.html"><span class="ic warn"><span class="ms">lock_open</span></span>
+    <span class="min-w-0 flex-1"><b>ጽድቅ ተነስቷል</b><p>ሳሊተምህረት · ኮተቤ ትምህርት ዩኒቨርሲቲ · ጥቅምት 28 – ኅዳር 4 · ተስተካክሎ እንደገና ጸድቋል</p></span><span class="ms muted">chevron_right</span></a>`,
+];
+document.getElementById('attn').innerHTML = items.join('');
+
+// ---- merged attendance per week, one activity at a time (same switch as the leader's dashboard) ----
+const ACT = [['prog', 'መርሐ ግብር', 1], ['course', 'ኮርስ', .26], ['train', 'ስልጠና', .17], ['abinet', 'አብነት', .07], ['mezmur', 'መዝሙር ጥናት', .18], ['all', 'ሁሉም', 1.68]];
+let act = 'prog';
+function drawChart() {
+  const [, name, k] = ACT.find(a => a[0] === act), all = act === 'all';
+  document.getElementById('act').innerHTML = ACT.map(([id, l]) => `<button class="chip ${id === act ? 'on' : ''}" style="height:30px;padding:0 11px;font-size:12.5px" data-a="${id}">${l}</button>`).join('');
+  document.getElementById('act').onclick = e => { const c = e.target.closest('.chip'); if (c) { act = c.dataset.a; drawChart(); } };
+  document.getElementById('chTitle').textContent = all ? 'ጠቅላላ ተሳትፎ በሁሉም ተግባራት · በሳምንት' : `በ${name} የተገኙ ሰዎች · በሳምንት`;
+  document.getElementById('chDesc').innerHTML = all
+    ? 'የሁሉም ተግባራት ድምር። <b style="color:var(--warn)">አንድ ሰው ከአንድ በላይ ተግባር ላይ ከተገኘ ከአንድ በላይ ይቆጠራል</b>፤ ስለዚህ የሰው ብዛት ሳይሆን የተሳትፎ ብዛት ነው።'
+    : `የ6ቱ ማስተባበሪያዎች (${T.n} ግቢ ጉባኤያት) ድምር፣ ያለፉት 6 ሳምንታት።`;
+  const past = OFFICE.weeks.map((d, i) => [Math.round(d.n * (k + (act === 'prog' || all ? 0 : ((i * 7) % 5 - 2) / 100))), d.pending, d.w.label]);
+  const max = Math.max(...past.map(p => p[0]));
+  const chart = document.getElementById('chart');
+  chart.setAttribute('aria-label', `${name} በሳምንት፡ ` + past.map(p => `${p[2]} ${p[0]}`).join('፣ '));
+  chart.innerHTML = past.map(([n, p, full]) => `<div class="col ${p ? 'pending' : ''}" title="${full}: ${fmt(n)}${p ? ' · ገና ያልጸደቁ ሪፖርቶች አሉ' : ''}"><span>${fmt(n)}</span><i style="height:${n / max * 78}%"></i></div>`).join('');
+  document.getElementById('chartX').innerHTML = past.map(p => `<span>${p[2].replace(/(ጥቅምት|ኅዳር|መስከረም) /g, (m, x) => x.slice(0, 2) + ' ').replace(' – ', '–')}</span>`).join('');
+  // a missing report is not "fewer people": only show a % change when every report of both weeks is in
+  const [l, p] = [past[past.length - 1][0], past[past.length - 2][0]], ch = Math.round((l - p) / p * 100);
+  document.getElementById('trend').innerHTML = `ባለፈው ሳምንት <b>${fmt(l)}</b> ${all ? 'ተሳትፎ' : 'ሰዎች ተገኝተዋል'}። ` + (T.lw[3]
+    ? `<span class="t2">${T.lw[3]} ሪፖርቶች ስላልገቡ ከቀደመው ሳምንት ጋር አልተነጻጸረም።</span>`
+    : `ከቀደመው ሳምንት ጋር ሲነጻጸር <b style="color:${ch < 0 ? 'var(--warn)' : 'var(--primary)'}">${Math.abs(ch)}% ${ch < 0 ? 'ቀንሷል' : 'ጨምሯል'}</b>።`);
+}
+drawChart();
+
+// ---- units at a glance ----
+const bar = (a, n) => `<span class="mbar"><b style="font-weight:600">${a}</b><span class="t2">/ ${n}</span><span class="track"><i style="width:${a / n * 100}%"></i></span></span>`;
+document.getElementById('rows').innerHTML = UNITS.map(u => `<tr>
+  <td><a class="who no-underline" href="unit.html?u=${u.id}"><span class="av"><span class="ms">hub</span></span><span class="min-w-0"><b>${u.name}</b><small>${u.leader} · ${u.n} ግቢ ጉባኤያት</small></span></a></td>
+  <td data-l="ይህ ሳምንት · ተልኳል">${bar(u.wk[0], u.n)}</td>
+  <td data-l="ያለፈው ሳምንት · ጸድቋል">${bar(u.lw[0], u.n)}</td>
+  <td data-l="ኃላፊው ጋ የሚጠብቁ">${u.wait[0] ? `<b style="font-weight:600">${u.wait[0]}</b> <span class="${u.wait[1] > 7 ? '' : 't2'} text-[12px]" style="${u.wait[1] > 7 ? 'color:var(--warn);font-weight:600' : ''}">· የቆየው ${u.wait[1]} ቀን</span>` : '<span class="muted">—</span>'}</td>
+  <td data-l="በሰዓቱ"><span style="${u.ot < 80 ? 'color:var(--err);font-weight:600' : 'color:var(--text-2)'}">${u.ot}%</span></td>
+  <td class="c-act text-right"><a class="btn btn-line btn-sm" href="unit.html?u=${u.id}" aria-label="ክፈት"><span class="ms">chevron_right</span></a></td></tr>`).join('');
+</script>
+</body>
+</html>

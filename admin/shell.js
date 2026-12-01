@@ -3,8 +3,26 @@
 //        <script src="data.js"></script><script src="shell.js"></script>
 (function () {
   const page = document.body.dataset.page, title = document.body.dataset.title || '';
-  const waiting = window.UNIT ? UNIT.waiting().length : '';
-  const NAV = [
+  // the same shell serves two websites: the unit leader's (admin/) and Tsefet Bet's (office/, <body data-role="office">)
+  const OFF = document.body.dataset.role === 'office';
+  const waiting = window.UNIT && !OFF ? UNIT.waiting().length : '';
+  const ME = OFF ? ['ዲ/ን ዘላለም ታደሰ', 'ጽሕፈት ቤት (ጽ/ቤት)'] : ['መ/ር ተስፋዬ አበበ', 'የማስተባበሪያ ኃላፊ'];
+  const NAV = OFF ? [
+    ['ዋና', [
+      ['dashboard', 'space_dashboard', 'ዳሽቦርድ', 'index.html'],
+      ['units', 'hub', 'ማስተባበሪያዎች', 'units.html'],
+      ['reports', 'description', 'ሪፖርቶች', 'reports.html'],
+      ['periods', 'date_range', 'ማጠቃለያዎች', 'summaries.html'],
+    ]],
+    ['አደረጃጀት', [
+      ['structure', 'account_tree', 'መዋቅር እና ኃላፊዎች', 'structure.html'],
+      ['messages', 'campaign', 'መልእክት ለኃላፊዎች', 'messages.html'],
+    ]],
+    ['ሌሎች', [
+      ['activity', 'history', 'የውሳኔዎች መዝገብ', 'activity.html'],
+      ['settings', 'settings', 'የጽ/ቤት ቡድን እና ቅንብሮች', 'settings.html'],
+    ]],
+  ] : [
     ['ዋና', [
       ['dashboard', 'space_dashboard', 'ዳሽቦርድ', 'index.html'],
       ['reports', 'description', 'ሪፖርቶች', 'reports.html', waiting],
@@ -23,14 +41,14 @@
   side.className = 'side';
   side.innerHTML = `
     <div class="brand"><img src="../assets/logo-round.png" alt=""><div><b>ግቢ ጉባኤ</b><small>ሳምንታዊ ሪፖርት · አስተዳደር</small></div></div>
-    <div class="unit-chip"><span class="ms">hub</span><div><b style="display:block;font-size:13px">ሳሊተምህረት ማስተባበሪያ</b>10 ግቢ ጉባኤያት</div></div>
+    <div class="unit-chip"><span class="ms">${OFF ? 'account_balance' : 'hub'}</span><div>${OFF ? '<b style="display:block;font-size:13px">ጽሕፈት ቤት</b>6 ማስተባበሪያዎች · 65 ግቢ ጉባኤያት' : '<b style="display:block;font-size:13px">ሳሊተምህረት ማስተባበሪያ</b>10 ግቢ ጉባኤያት'}</div></div>
     <nav class="nav">${NAV.map(([sec, items]) => `<div class="sec">${sec}</div>` + items.map(([id, ic, label, href, cnt]) =>
       `<a href="${href}" class="${id === page ? 'on' : ''}"><span class="ms">${ic}</span>${label}${cnt ? `<span class="cnt">${cnt}</span>` : ''}</a>`).join('')).join('')}</nav>
-    <div class="me"><span class="avatar"><span class="ms">person</span></span><div class="min-w-0"><b>መ/ር ተስፋዬ አበበ</b><small>የማስተባበሪያ ኃላፊ</small></div>
+    <div class="me"><span class="avatar"><span class="ms">person</span></span><div class="min-w-0"><b>${ME[0]}</b><small>${ME[1]}</small></div>
       <a href="login.html" class="ibtn" style="margin-left:auto;width:34px;height:34px;border:0" title="ውጣ" aria-label="ውጣ"><span class="ms" style="font-size:19px;color:var(--text-2)">logout</span></a></div>`;
   document.body.prepend(side);
 
-  const unread = localStorage.getItem('adm-read') !== '1';
+  const unread = localStorage.getItem(OFF ? 'off-read' : 'adm-read') !== '1';
   const main = document.querySelector('.main');
   const top = document.createElement('header');
   top.className = 'top';
@@ -38,7 +56,7 @@
     <button class="ibtn menu-btn" type="button" aria-label="ማውጫ"><span class="ms">menu</span></button>
     <div class="min-w-0">${document.body.dataset.crumb ? `<div class="crumb">${document.body.dataset.crumb}</div>` : ''}<h1>${title}</h1></div>
     <div class="sp"></div>
-    <form class="search" action="reports.html"><span class="ms" style="font-size:20px">search</span><input name="q" placeholder="ግቢ ጉባኤ ወይም አስተባባሪ ፈልግ…"></form>
+    <form class="search" action="reports.html"><span class="ms" style="font-size:20px">search</span><input name="q" placeholder="${OFF ? 'ማስተባበሪያ፣ ግቢ ጉባኤ ወይም ሰው ፈልግ…' : 'ግቢ ጉባኤ ወይም አስተባባሪ ፈልግ…'}"></form>
     <a href="notifications.html" class="ibtn" aria-label="ማሳወቂያዎች"><span class="ms">notifications</span>${unread ? '<span class="dot"></span>' : ''}</a>`;
   main.prepend(top);
   top.querySelector('.menu-btn').onclick = e => { e.stopPropagation(); document.body.classList.toggle('nav-open'); };
@@ -69,11 +87,13 @@
     year: [['y2019', '2019 ዓ.ም (እስካሁን)']],
   } : {};
   ex.innerHTML = `<div class="flex items-center justify-between"><h3>ሪፖርት አውጣ</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
-    <p class="m-0 mt-1 t2 text-[13px] leading-relaxed">ለማተም፣ ለጽ/ቤት ለመላክ ወይም ለማስቀመጥ የሚሆን ፋይል። የጸደቁ ሪፖርቶች ብቻ በድምሩ ይቆጠራሉ።</p>
+    <p class="m-0 mt-1 t2 text-[13px] leading-relaxed">ለማተም${OFF ? '' : '፣ ለጽ/ቤት ለመላክ'} ወይም ለማስቀመጥ የሚሆን ፋይል። የጸደቁ ሪፖርቶች ብቻ በድምሩ ይቆጠራሉ።</p>
     <div class="flex flex-col gap-4 mt-4">
       <div><span class="label">ጊዜ</span><div class="flex flex-wrap gap-2" id="exKind"><button class="chip on" data-k="week">ሳምንት</button><button class="chip" data-k="month">ወር</button><button class="chip" data-k="quarter">ሩብ ዓመት</button><button class="chip" data-k="year">ዓመት</button></div></div>
       <div><span class="label">የትኛው</span><select class="input" id="exPer"></select></div>
-      <div><span class="label">ግቢ ጉባኤ</span><select class="input" id="exG"><option value="all">ሁሉም (10)</option>${U ? U.GG.map(g => `<option value="${g[0]}">${g[1]}</option>`).join('') : ''}</select></div>
+      <div><span class="label">${OFF ? 'ማስተባበሪያ' : 'ግቢ ጉባኤ'}</span><select class="input" id="exG">${OFF && window.OFFICE
+        ? `<option value="all">ሁሉም ማስተባበሪያዎች (6) · በአንድ ላይ</option><option value="cmp">ሁሉም · ጎን ለጎን ማወዳደሪያ</option>` + OFFICE.UNITS.map(u => `<option value="${u.id}">${u.name}</option>`).join('')
+        : `<option value="all">ሁሉም (10)</option>${U ? U.GG.map(g => `<option value="${g[0]}">${g[1]}</option>`).join('') : ''}`}</select></div>
       <div><span class="label">ቅርጸት</span><div class="grid grid-cols-2 gap-2" id="exFmt">
         <button class="btn btn-line on" data-f="pdf" style="border-color:var(--primary);color:var(--primary);height:auto;padding:10px;flex-direction:column;gap:2px"><span class="ms">picture_as_pdf</span>PDF<small class="t2" style="font-weight:400;font-size:11.5px">ለማተም / ለመላክ</small></button>
         <button class="btn btn-line" data-f="xls" style="height:auto;padding:10px;flex-direction:column;gap:2px"><span class="ms">table_view</span>Excel<small class="t2" style="font-weight:400;font-size:11.5px">ቁጥሮቹን ለመስራት</small></button></div></div>
@@ -199,6 +219,8 @@
   const TEXT = {
     start: w => `ሰላም! የ${w} ሪፖርት ገና አልተጀመረም። የመጨረሻው ቀን ሰኞ፣ ኅዳር 21 ማታ ነው፤ እባክዎ በጊዜ ይላኩ።`,
     missing: w => `ሰላም! የ${w} ሪፖርት እስከ መጨረሻው ቀን አልደረሰም። እባክዎ በተቻለ ፍጥነት ይላኩ፤ ችግር ካለ ይደውሉልኝ።`,
+    leader: w => `ሰላም! ${w} እባክዎ በተቻለ ፍጥነት ይገምግሙ፤ እርዳታ ካስፈለገ ይደውሉልን።`,
+    leaderMiss: w => `ሰላም! ${w} እባክዎ ከአስተባባሪዎቹ ጋር ተነጋግረው እንዲልኩ ያድርጉ።`,
     returned: w => `ሰላም! የ${w} ሪፖርት ለማስተካከል ተመልሷል። እባክዎ አስተካክለው እስከ ሰኞ፣ ኅዳር 21 ማታ እንደገና ይላኩ።`,
   };
   window.remind = (names, kind = 'start', week = '', note = '') => {
@@ -209,7 +231,7 @@
       <div class="flex flex-wrap gap-1.5" id="rmWho">${names.map(n => `<button type="button" class="chip on" data-n="${n}"><span class="ms" style="font-size:16px">check</span>${n}</button>`).join('')}</div>
       ${note ? `<p class="m-0 mt-2 text-[12.5px] t2 flex items-center gap-1"><span class="ms" style="font-size:15px">info</span>${note}</p>` : ''}
       <label class="block mt-4"><span class="label">መልእክቱ</span><textarea class="input" rows="3" id="rmTxt">${TEXT[kind](week)}</textarea></label>
-      <p class="m-0 mt-1 t2 text-[12px]">— መ/ር ተስፋዬ አበበ · ሳሊተምህረት ማስተባበሪያ</p>
+      <p class="m-0 mt-1 t2 text-[12px]">— ${OFF ? 'ጽሕፈት ቤት' : 'መ/ር ተስፋዬ አበበ · ሳሊተምህረት ማስተባበሪያ'}</p>
       <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
         <button class="btn btn-primary" id="rmGo"><span class="ms">send</span>ላክ (${names.length})</button></div>`;
     const t = rm.querySelector('#rmTxt'), go = rm.querySelector('#rmGo');
