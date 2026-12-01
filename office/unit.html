@@ -6,13 +6,16 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="../admin/admin.css">
 <style>
-.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;align-items:end;height:140px;padding:8px 4px 0;border-bottom:1px solid var(--border)}
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;align-items:end;height:120px;max-width:640px;padding:8px 4px 0;border-bottom:1px solid var(--border)}
 .chart .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
 .chart .col i{display:block;width:100%;max-width:34px;border-radius:4px 4px 0 0;background:var(--primary)}
 .chart .col.pending i{background:#9DB3D6}
 .chart .col span{font-size:11px;color:var(--text-2);font-weight:600}
-.chart-x{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;padding:6px 4px 0;font-size:11px;color:var(--muted);text-align:center}
+.chart-x{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;padding:6px 4px 0;max-width:640px;font-size:11px;color:var(--muted);text-align:center}
 .lead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.att{display:flex;align-items:center;gap:8px;min-width:120px}
+.att .track{height:6px;width:70px}
+.att .track i.pend{background:#9DB3D6}
 </style>
 </head>
 <body data-role="office" data-page="units" data-title="ማስተባበሪያ" data-crumb='<a href="units.html" style="text-decoration:none">ማስተባበሪያዎች</a>'>
@@ -31,7 +34,7 @@
 
       <div class="kpis" id="kpis"></div>
 
-      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+      <div class="flex flex-col gap-4">
         <section class="card" style="padding:16px 18px">
           <h3 class="m-0 text-[15px] font-semibold">በመርሐ ግብር የተገኙ ሰዎች · በሳምንት</h3>
           <p class="m-0 mt-1 t2 text-[12.5px]" id="chDesc"></p>
@@ -42,7 +45,7 @@
         <section class="card overflow-hidden">
           <div class="card-h"><span class="ms" style="color:var(--primary)">school</span><h3 id="ggTitle"></h3>
             <a class="more" id="allRep">ሪፖርቶቹ<span class="ms" style="font-size:18px">chevron_right</span></a></div>
-          <div class="tbl-wrap mt-2"><table class="tbl resp"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th id="thW0"></th><th id="thW1"></th><th>በሰዓቱ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+          <div class="tbl-wrap mt-2"><table class="tbl resp"><thead><tr><th>ግቢ ጉባኤ እና አስተባባሪ</th><th id="thW0"></th><th id="thW1"></th><th id="thAtt"></th><th>በሰዓቱ</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
         </section>
       </div>
     </div>
@@ -77,7 +80,7 @@ document.getElementById('kpis').innerHTML = `
 const wks = U.WEEKS.slice(1, 7).reverse().map(w => { const wi = U.WEEKS.indexOf(w), rs = U.GG.map((g, gi) => U.rep(gi, wi));
   return [rs.reduce((a, r) => a + r.att[0] + r.att[1], 0), rs.some(r => r.s.hasReport && !r.s.done), w.label]; });
 const max = Math.max(...wks.map(w => w[0]));
-document.getElementById('chDesc').textContent = `የ${u.n}ቱ ግቢ ጉባኤያት ድምር፣ ያለፉት 6 ሳምንታት።`;
+document.getElementById('chDesc').textContent = `የ${u.n}ቱ ግቢ ጉባኤያት ድምር፣ ያለፉት 6 ሳምንታት። የእያንዳንዱ ግቢ ጉባኤ ቁጥር በሰንጠረዡ ውስጥ አለ።`;
 document.getElementById('chart').innerHTML = wks.map(([n, p, l]) => `<div class="col ${p ? 'pending' : ''}" title="${l}: ${n}"><span>${n}</span><i style="height:${n / max * 78}%"></i></div>`).join('');
 document.getElementById('chartX').innerHTML = wks.map(w => `<span>${w[2].replace(/(ጥቅምት|ኅዳር|መስከረም) /g, (m, x) => x.slice(0, 2) + ' ').replace(' – ', '–')}</span>`).join('');
 
@@ -86,10 +89,15 @@ document.getElementById('ggTitle').textContent = `ግቢ ጉባኤያት (${u.n}
 document.getElementById('allRep').href = `reports.html?u=${u.id}`;
 document.getElementById('thW0').textContent = `${W0.label} (ይህ ሳምንት)`;
 document.getElementById('thW1').textContent = W1.label;
+document.getElementById('thAtt').textContent = `ተሳትፎ · ${W1.label}`;
+// each Gibi Gubae's share of the chart's last bar (programme attendance last week)
+const attMax = Math.max(1, ...U.GG.map((g, gi) => { const a = U.rep(gi, 1).att; return a[0] + a[1]; }));
 document.getElementById('rows').innerHTML = U.GG.map((g, gi) => { const r = U.rep(gi, 0), l = U.rep(gi, 1), ot = U.onTime(gi);
   return `<tr><td><a class="who no-underline" href="gibi-gubae.html?g=${g[0]}"><span class="av hide-sm"><span class="ms">school</span></span><span class="min-w-0"><b>${g[1]}</b><small>${g[2]}</small></span></a></td>
     <td data-l="${W0.label}">${r.s.hasReport ? '<span class="pill info"><span class="ms">send</span>ተልኳል</span>' : r.s.k === 'd' ? `<span class="t2 text-[12.5px]">ረቂቅ · ${r.s.p}/8</span>` : '<span class="pill none">አልጀመረም</span>'}</td>
     <td data-l="${W1.label}"><span class="inline-flex flex-wrap gap-1">${l.s.hasReport ? `<a class="pill ${l.s.c} no-underline" href="report.html?r=${l.id}">${l.s.l}</a>` : `<span class="pill ${l.s.c}">${l.s.l}</span>`}${l.s.late ? '<span class="pill err">ዘግይቷል</span>' : ''}</span></td>
+    <td data-l="ተሳትፎ · ${W1.label}">${l.s.hasReport ? `<span class="att" title="ወ ${l.att[0]} · ሴ ${l.att[1]}${l.s.done ? '' : ' · ገና አልጸደቀም'}"><b style="font-weight:600;min-width:26px">${l.att[0] + l.att[1]}</b>
+      <span class="track"><i class="${l.s.done ? '' : 'pend'}" style="width:${(l.att[0] + l.att[1]) / attMax * 100}%"></i></span></span>` : '<span class="muted">—</span>'}</td>
     <td data-l="በሰዓቱ"><span style="${ot < 80 ? 'color:var(--err);font-weight:600' : 'color:var(--text-2)'}">${ot}%</span></td>
     <td class="c-act text-right"><a class="btn btn-line btn-sm" href="gibi-gubae.html?g=${g[0]}" aria-label="ክፈት"><span class="ms">chevron_right</span></a></td></tr>`; }).join('');
 </script>
