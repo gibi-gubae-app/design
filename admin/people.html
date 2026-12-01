@@ -39,9 +39,10 @@
     <div class="layer flex flex-col gap-4">
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="sum" id="sum"></div>
-        <button class="btn btn-primary" onclick="openAdd()"><span class="ms">swap_horiz</span>አስተባባሪ ቀይር</button>
+        <div class="flex gap-2"><button class="btn btn-soft" onclick="openG()"><span class="ms">add_home_work</span>ግቢ ጉባኤ ጨምር</button>
+          <button class="btn btn-primary" onclick="openAssign()"><span class="ms">person_add</span>አስተባባሪ ጨምር</button></div>
       </div>
-      <p class="m-0 t2 text-[13px] flex items-center gap-1.5"><span class="ms" style="font-size:17px">info</span>እያንዳንዱ ግቢ ጉባኤ አንድ አስተባባሪ አለው። አዲስ ግቢ ጉባኤ ለመጨመር ጽ/ቤቱን ያነጋግሩ።</p>
+      <p class="m-0 t2 text-[13px] flex items-center gap-1.5"><span class="ms" style="font-size:17px">info</span>እያንዳንዱ ግቢ ጉባኤ አንድ አስተባባሪ አለው። አዲስ ግቢ ጉባኤ ሲጨምሩ ጽ/ቤቱ ማሳወቂያ ያገኛል። አስተባባሪ ለመቀየር በካርዱ ላይ ⋮ ይጫኑ።</p>
       <div class="legend"><span class="t2">ያለፉት 6 ሳምንታት፡</span><span><i style="background:var(--ok)"></i>ጸድቋል</span><span><i style="background:var(--info)"></i>ውሳኔ የሚጠብቅ</span>
         <span><i style="background:#E2A33B"></i>ተመልሷል</span><span><i style="background:var(--err)"></i>አልገባም</span><span><i style="background:#C3CAD4"></i>ረቂቅ</span></div>
       <div class="cards" id="cards"></div>
@@ -50,6 +51,41 @@
 </div>
 
 <div class="scrim" onclick="closeDialog()"></div>
+<!-- add or edit a Gibi Gubae -->
+<div class="dialog" id="gDlg" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-between"><h3 id="gTitle">ግቢ ጉባኤ ጨምር</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+  <div class="flex flex-col gap-3.5 mt-4">
+    <label><span class="label">የግቢ ጉባኤው ስም</span><input class="input" id="gName" placeholder="ለምሳሌ፡ የካቲት 12 ሆስፒታል ሜዲካል ኮሌጅ"></label>
+    <label><span class="label">ቦታ / ካምፓስ <span class="t2" style="font-weight:400">(አማራጭ)</span></span><input class="input" id="gPlace" placeholder="ለምሳሌ፡ ጉለሌ ክፍለ ከተማ"></label>
+    <label class="flex items-center gap-2 text-[13.5px] cursor-pointer" id="gWithRow"><input type="checkbox" id="gWith">አስተባባሪ አሁን መድብ</label>
+    <div id="gWho" class="hidden flex-col gap-3 rounded-[14px] p-3" style="background:#F6F8FB;border:1px solid var(--border)">
+      <label><span class="label">የአስተባባሪው ሙሉ ስም</span><input class="input" id="gaName"></label>
+      <div class="grid sm:grid-cols-2 gap-3"><label><span class="label">ኢሜይል</span><input class="input" id="gaMail" type="email" placeholder="name@example.com"></label>
+        <label><span class="label">ስልክ</span><input class="input" id="gaPhone" placeholder="09…"></label></div>
+      <p class="m-0 t2 text-[12.5px]">ባለ 6 አሃዝ የማግበሪያ ኮድ ወደ ኢሜይሉ ይላካል (ለ7 ቀን)።</p>
+    </div>
+    <p class="m-0 t2 text-[12.5px] flex gap-1.5" id="gNote"><span class="ms" style="font-size:16px">info</span>ጽ/ቤቱ ስለ አዲሱ ግቢ ጉባኤ ማሳወቂያ ያገኛል።</p>
+  </div>
+  <div class="grid grid-cols-2 gap-2.5 mt-5"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
+    <button class="btn btn-primary" id="gSave" disabled><span class="ms">check</span>አስቀምጥ</button></div>
+</div>
+<!-- add an Astebabari to a Gibi Gubae that has none -->
+<div class="dialog" id="asgDlg" role="dialog" aria-modal="true">
+  <div class="flex items-center justify-between"><h3>አስተባባሪ ጨምር</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
+  <div id="asgNone" class="hidden mt-3">
+    <p class="m-0 t2 text-[13.5px] leading-relaxed">ሁሉም ግቢ ጉባኤያት አስተባባሪ አላቸው። አዲስ ግቢ ጉባኤ ይጨምሩ፤ ወይም ያለውን አስተባባሪ ለመቀየር በካርዱ ላይ ⋮ → «አስተባባሪውን ቀይር» ይጠቀሙ።</p>
+    <button class="btn btn-soft w-full mt-4" onclick="closeDialog();openG()"><span class="ms">add_home_work</span>ግቢ ጉባኤ ጨምር</button>
+  </div>
+  <div id="asgForm" class="flex flex-col gap-3.5 mt-4">
+    <label><span class="label">ግቢ ጉባኤ <span class="t2" style="font-weight:400">(አስተባባሪ የሌላቸው)</span></span><select class="input" id="asgG"></select></label>
+    <label><span class="label">ሙሉ ስም</span><input class="input" id="asgName"></label>
+    <div class="grid sm:grid-cols-2 gap-3"><label><span class="label">ኢሜይል</span><input class="input" id="asgMail" type="email" placeholder="name@example.com"></label>
+      <label><span class="label">ስልክ</span><input class="input" id="asgPhone" placeholder="09…"></label></div>
+    <p class="m-0 t2 text-[12.5px]">ባለ 6 አሃዝ የማግበሪያ ኮድ ወደ ኢሜይሉ ይላካል (ለ7 ቀን፣ አንድ ጊዜ ብቻ)።</p>
+    <div class="grid grid-cols-2 gap-2.5 mt-1"><button class="btn btn-line" onclick="closeDialog()">ተመለስ</button>
+      <button class="btn btn-primary" id="asgSave" disabled><span class="ms">send</span>ጨምር እና ኮድ ላክ</button></div>
+  </div>
+</div>
 <!-- edit contact details -->
 <div class="dialog" id="editDlg" role="dialog" aria-modal="true">
   <div class="flex items-center justify-between"><h3>መረጃ አስተካክል</h3><button class="x" onclick="closeDialog()" aria-label="ዝጋ"><span class="ms" style="font-size:19px">close</span></button></div>
@@ -125,7 +161,8 @@ function render() {
       <div class="menu" id="m${i}">
         ${invited ? `<button onclick="ask('የማግበሪያ ኮድ ይላክ?', 'ለ<b>${who}</b> አዲስ ባለ 6 አሃዝ ኮድ በኢሜይል ይላካል (ለ7 ቀን ያገለግላል)። የቀድሞው ኮድ መስራት ያቆማል።', 'ኮድ ላክ', () => toast('አዲስ የማግበሪያ ኮድ ለ${who} ተልኳል'))"><span class="ms">forward_to_inbox</span>የማግበሪያ ኮድ እንደገና ላክ</button>`
                   : `<button onclick="ask('የይለፍ ቃሉ ዳግም ይጀመር?', '<b>${who}</b> አዲስ የይለፍ ቃል የሚያዘጋጁበት ሊንክ በኢሜይል ይደርሳቸዋል። እስኪያዘጋጁ ድረስ በአሮጌው የይለፍ ቃል መግባት ይችላሉ።', 'ሊንክ ላክ', () => toast('የይለፍ ቃል ማዘጋጃ ሊንክ ለ${who} ተልኳል'), 'lock_reset')"><span class="ms">lock_reset</span>የይለፍ ቃል ዳግም አስጀምር</button>`}
-        <button onclick="openEdit(${i})"><span class="ms">edit</span>መረጃ አስተካክል</button>
+        <button onclick="openEdit(${i})"><span class="ms">edit</span>የአስተባባሪውን መረጃ አስተካክል</button>
+        <button onclick="openG(${i})"><span class="ms">home_work</span>ግቢ ጉባኤውን አስተካክል</button>
         <button onclick="openAdd('${gid}')"><span class="ms">swap_horiz</span>አስተባባሪውን ቀይር</button>
         <div class="divider my-1"></div>
         <button class="danger" onclick="openOff('${who}')"><span class="ms">person_off</span>መለያ አቦዝን</button>
@@ -147,7 +184,65 @@ function render() {
     document.querySelectorAll('.menu.open').forEach(x => x.classList.remove('open')); if (!open) m.classList.add('open'); });
 }
 document.addEventListener('click', () => document.querySelectorAll('.menu.open').forEach(x => x.classList.remove('open')));
+// Gibi Gubaes added here: { name, place, who (or ''), mail }
+const NEWG = [];
+function renderNew() {
+  const n = UNIT.GG.length + NEWG.length;
+  document.querySelector('#sum .pill').textContent = `${n} ግቢ ጉባኤያት`;
+  document.getElementById('cards').insertAdjacentHTML('beforeend', NEWG.map((g, j) => `<section class="card pc" style="box-shadow:0 0 0 1.5px #9DB3D6,0 4px 18px rgba(29,58,107,.05)">
+    <div class="g"><span class="ms">school</span><span class="truncate flex-1">${g.name}</span><span class="pill soft">አዲስ</span></div>
+    ${g.who ? `<div class="person"><span class="avatar" style="width:44px;height:44px"><span class="ms" style="font-size:26px">person</span></span>
+        <div class="min-w-0"><b>${g.who}</b><span class="pill warn" style="margin-top:4px"><span class="ms">hourglass_top</span>ገና አልገቡም · ኮዱ 7 ቀን ቀርቶታል</span></div></div>
+      <div class="contact"><span><span class="ms">mail</span><span class="truncate">${g.mail}</span></span>${g.place ? `<span><span class="ms">location_on</span>${g.place}</span>` : ''}</div>`
+    : `<div class="rounded-[12px] p-3 text-[13px] t2 flex items-center gap-2" style="background:#F6F8FB;border:1px dashed #C3CAD4"><span class="ms" style="font-size:20px">person_off</span>አስተባባሪ ገና አልተመደበም</div>
+      ${g.place ? `<div class="contact"><span><span class="ms">location_on</span>${g.place}</span></div>` : ''}
+      <button class="btn btn-soft" onclick="openAssign(${j})"><span class="ms">person_add</span>አስተባባሪ መድብ</button>`}
+  </section>`).join(''));
+}
+const oldRender = render;
+render = () => { oldRender(); renderNew(); };
 render();
+
+// ---- add / edit a Gibi Gubae ----
+let gEdit = null;
+const gName = document.getElementById('gName'), gWith = document.getElementById('gWith'), gSave = document.getElementById('gSave');
+const gCheck = () => { gSave.disabled = gName.value.trim().length < 3 || (gWith.checked && !(document.getElementById('gaName').value.trim().length > 2 && /\S+@\S+\.\S+/.test(document.getElementById('gaMail').value))); };
+['gName', 'gaName', 'gaMail'].forEach(id => document.getElementById(id).oninput = gCheck);
+gWith.onchange = () => { const w = document.getElementById('gWho'); w.classList.toggle('hidden', !gWith.checked); w.classList.toggle('flex', gWith.checked); gCheck(); };
+function openG(i) {
+  gEdit = i ?? null;
+  document.getElementById('gTitle').textContent = gEdit === null ? 'ግቢ ጉባኤ ጨምር' : 'ግቢ ጉባኤውን አስተካክል';
+  gName.value = gEdit === null ? '' : UNIT.GG[gEdit][1]; document.getElementById('gPlace').value = '';
+  document.getElementById('gWithRow').style.display = gEdit === null ? '' : 'none';
+  document.getElementById('gNote').style.display = gEdit === null ? '' : 'none';
+  gWith.checked = false; gWith.onchange(); ['gaName', 'gaMail', 'gaPhone'].forEach(id => document.getElementById(id).value = '');
+  gCheck(); openDialog('gDlg');
+}
+gSave.onclick = () => {
+  closeDialog();
+  if (gEdit !== null) { UNIT.GG[gEdit][1] = gName.value.trim(); render(); toast('የግቢ ጉባኤው መረጃ ተቀይሯል'); return; }
+  const who = gWith.checked ? document.getElementById('gaName').value.trim() : '', mail = gWith.checked ? document.getElementById('gaMail').value.trim() : '';
+  NEWG.push({ name: gName.value.trim(), place: document.getElementById('gPlace').value.trim(), who, mail });
+  render();
+  toast(`«${gName.value.trim()}» ተጨምሯል${who ? ` · የማግበሪያ ኮድ ለ${who} ተልኳል` : ''} · ጽ/ቤቱ ማሳወቂያ ደርሶታል`);
+};
+
+// ---- add an Astebabari to a Gibi Gubae without one ----
+const asgSave = document.getElementById('asgSave');
+const asgCheck = () => { asgSave.disabled = !(document.getElementById('asgG').value !== '' && document.getElementById('asgName').value.trim().length > 2 && /\S+@\S+\.\S+/.test(document.getElementById('asgMail').value)); };
+['asgName', 'asgMail'].forEach(id => document.getElementById(id).oninput = asgCheck);
+document.getElementById('asgG').onchange = asgCheck;
+function openAssign(j) {
+  const free = NEWG.map((g, k) => [g, k]).filter(([g]) => !g.who);
+  document.getElementById('asgNone').classList.toggle('hidden', free.length > 0);
+  document.getElementById('asgForm').style.display = free.length ? '' : 'none';
+  document.getElementById('asgG').innerHTML = '<option value="">ግቢ ጉባኤ ይምረጡ…</option>' + free.map(([g, k]) => `<option value="${k}" ${k === j ? 'selected' : ''}>${g.name}</option>`).join('');
+  ['asgName', 'asgMail', 'asgPhone'].forEach(id => document.getElementById(id).value = '');
+  asgCheck(); openDialog('asgDlg');
+}
+asgSave.onclick = () => { const k = +document.getElementById('asgG').value, g = NEWG[k];
+  g.who = document.getElementById('asgName').value.trim(); g.mail = document.getElementById('asgMail').value.trim();
+  closeDialog(); render(); toast(`${g.who} ለ«${g.name}» ተመድበዋል · የማግበሪያ ኮድ ተልኳል`); };
 
 // ---- add / replace Astebabari ----
 function openAdd(gid) {

@@ -48,7 +48,7 @@ Same colours and components as the mobile app. Open `admin/index.html`.
 | A4 | Review a quarterly report: original vs sent, reason for each change | `admin/review-quarter.html` |
 | A5 | Summaries: month / quarter / year, approved reports only, per Gibi Gubae | `admin/summaries.html` |
 | A6 | One Gibi Gubae: Astebabari, on-time rate, all reports, attendance | `admin/gibi-gubae.html?g=…` |
-| A7 | Astebabari accounts: replace (6-digit activation code), edit, reset, deactivate | `admin/people.html` |
+| A7 | Gibi Gubaes and Astebabari: add a Gibi Gubae, add / replace / edit an Astebabari (6-digit code), reset, deactivate | `admin/people.html` |
 | A8 | Messages to Astebabari | `admin/messages.html` |
 | A9 | Notifications | `admin/notifications.html` |
 | A10 | My activity (audit trail) | `admin/activity.html` |
