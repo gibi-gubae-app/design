@@ -45,6 +45,8 @@ body{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,
     <div class="panel on" id="pLogin">
       <h1 class="m-0 text-[24px] font-bold">እንኳን በደህና መጡ</h1>
       <p class="m-0 mt-1.5 t2 text-[14px]">ለማስተባበሪያ ኃላፊዎች እና ለጽ/ቤት</p>
+      <div id="okNew" class="hidden mt-5 rounded-[14px] p-3.5 flex items-start gap-2.5 text-[13.5px] leading-relaxed" style="background:var(--primary-tint);color:var(--primary)">
+        <span class="ms" style="font-size:20px">verified_user</span><span><b>የይለፍ ቃልዎ ተቀምጧል።</b> አሁን በኢሜይልዎ እና በአዲሱ የይለፍ ቃል ይግቡ።</span></div>
       <form class="flex flex-col gap-4 mt-7" id="f" onsubmit="return false">
         <label><span class="label">ኢሜይል</span><span class="input-i"><span class="ms">mail</span><input type="email" value="tesfaye.a@example.com" autocomplete="username"></span></label>
         <label><span class="label">የይለፍ ቃል</span><span class="input-i"><span class="ms">lock</span><input type="password" id="pw" placeholder="••••••••" autocomplete="current-password">
@@ -131,7 +133,10 @@ n1.oninput = n2.oninput = () => { const r = { len: n1.value.length >= 8, num: /\
   newGo.disabled = !(r.len && r.num && r.same); };
 document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = document.getElementById(b.dataset.eye), s = i.type === 'password';
   i.type = s ? 'text' : 'password'; b.firstElementChild.textContent = s ? 'visibility_off' : 'visibility'; });
-newGo.onclick = () => location.href = 'index.html';
+// after setting the password: back to the login page (email filled in) and sign in once with the new password
+newGo.onclick = () => { show('pLogin'); document.getElementById('okNew').classList.remove('hidden');
+  document.querySelector('#pLogin button[onclick*="pAct"]').style.display = 'none';
+  document.querySelector('#f input[type=email]').value = document.getElementById('aMail').value; pw.value = ''; pw.focus(); };
 const st = new URLSearchParams(location.search).get('state');
 if (st === 'forgot') show('pForgot'); if (st === 'activate') show('pAct'); if (st === 'new') show('pNew');
 </script>

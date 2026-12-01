@@ -45,6 +45,8 @@
       <h1 class="m-0 mt-7 text-center text-[24px] font-bold">እንኳን በደህና ተመለሱ</h1>
       <p class="m-0 mt-1.5 text-center text-[13.5px] text-[#5B6675]">ለመቀጠል ወደ መለያዎ ይግቡ</p>
 
+      <div id="okNew" class="hidden mt-6 rounded-[14px] p-3.5 flex items-start gap-2.5 text-[13.5px] leading-relaxed" style="background:var(--primary-tint);color:var(--primary)">
+        <span class="ms" style="font-size:20px">verified_user</span><span><b>የይለፍ ቃልዎ ተቀምጧል።</b> አሁን በኢሜይልዎ እና በአዲሱ የይለፍ ቃል ይግቡ።</span></div>
       <form class="form glass mt-7 flex flex-col gap-3.5" style="padding:18px" id="loginForm" onsubmit="return false">
         <label class="field"><span class="label">ኢሜይል</span>
           <span class="input lg"><span class="ms">mail</span><input type="email" placeholder="name@example.com" value="dawit.tekle@example.com" autocomplete="username"></span></label>
@@ -126,13 +128,7 @@
       </form>
     </div>
 
-    <!-- password set -->
-    <div class="panel" id="pDone">
-      <div class="mt-10 mx-auto w-16 h-16 rounded-full flex items-center justify-center" style="background:var(--primary-tint);color:var(--primary)"><span class="ms" style="font-size:32px">verified_user</span></div>
-      <h1 class="m-0 mt-5 text-center text-[22px] font-bold">የይለፍ ቃልዎ ተቀምጧል</h1>
-      <p class="m-0 mt-2 text-center text-[13.5px] text-[#5B6675] px-2 leading-relaxed">ከአሁን ጀምሮ በኢሜይልዎ እና በአዲሱ የይለፍ ቃልዎ ይገባሉ።</p>
-      <a href="home.html" class="btn btn-primary no-underline mt-7">ወደ ዋና ገጽ</a>
-    </div>
+
 
     <p class="m-0 mt-auto pt-6 text-center text-[11.5px] text-[#8A94A3]">ማኅበረ ቅዱሳን · ግቢ ጉባኤያት አገልግሎት</p>
   </div>
@@ -178,9 +174,11 @@ function check() {
   saveNew.disabled = !(r.len && r.num && r.same);
 }
 np1.oninput = np2.oninput = check;
-saveNew.onclick = () => show('pDone');
+// after setting the password: back to the login screen (email filled in) and sign in once with the new password
+saveNew.onclick = () => { show('pLogin'); document.getElementById('okNew').classList.remove('hidden'); document.getElementById('toCode').style.display = 'none';
+  document.querySelector('#loginForm input[type=email]').value = document.querySelector('#pCode input[type=email]').value; pw.value = ''; pw.focus(); };
 const st = new URLSearchParams(location.search).get('state');
-if (st === 'first' || st === 'activate') show('pCode'); if (st === 'new') show('pNew'); if (st === 'done') show('pDone');
+if (st === 'first' || st === 'activate') show('pCode'); if (st === 'new') show('pNew'); if (st === 'done') { document.getElementById('okNew').classList.remove('hidden'); document.getElementById('toCode').style.display = 'none'; }
 if (st === 'forgot') show('pForgot'); if (st === 'sent') show('pSent');
 </script>
 </body>

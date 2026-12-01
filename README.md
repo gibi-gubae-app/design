@@ -61,9 +61,10 @@ Totals for a ማስተባበሪያ are the sum of its Gibi Gubaes' reports (e.g.
 ## Main rules
 
 - **Leader accounts:** Tsefet Bet adds the leader (name, email, phone, ማስተባበሪያ). The system emails a 6-digit activation
-  code (valid 7 days, one use). On the web login the leader chooses "የመጀመሪያ ጊዜዎ ነው?", enters email + code, and sets their own password.
+  code (valid 7 days, one use). On the web login the leader chooses "የመጀመሪያ ጊዜዎ ነው?", enters email + code, sets their own password,
+  and then signs in once with email + the new password (no automatic sign-in).
 - **Astebabari accounts:** the unit leader (or ጽ/ቤት) adds the Astebabari. The system emails the same kind of 6-digit
-  activation code as for leaders (valid 7 days, one use). In the app: "የመጀመሪያ ጊዜዎ ነው?" → email + code → own password.
+  activation code as for leaders (valid 7 days, one use). In the app: "የመጀመሪያ ጊዜዎ ነው?" → email + code → own password → sign in again with it.
 - **Offline:** the report can be filled in without internet (saved on the phone). Sending needs internet.
 - **Workflow:** Draft → Sent → Under review → Approved, or Returned → Resent. The report can be sent any time
   during the week (not blocked before Friday); the only limit is the deadline: Monday night after the week.

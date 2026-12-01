@@ -48,6 +48,7 @@ const screens = [
   ['login.html?state=forgot', '0e · የይለፍ ቃል ረሱ', 'Forgot password'],
   ['login.html?state=activate', '0f · መለያ ማግበሪያ', 'First time: email + 6-digit code, then own password'],
   ['login.html?state=new', '0g · የራስ የይለፍ ቃል', 'First time: set own password'],
+  ['login.html?state=done', '0h · እንደገና ይግቡ', 'After the new password: sign in again with it'],
   ['home.html', '1 · ዋና ገጽ', 'Home'],
   ['reports.html', '2 · ሪፖርቶች', 'Reports – report in progress'],
   ['reports.html?state=new', '2b · ሪፖርቶች', 'Reports – new week, not started'],
@@ -95,7 +96,7 @@ document.getElementById('grid').innerHTML = screens.map(([src, am, en]) =>
 // ---- administration website (unit leader) ----
 const admin = [
   ['admin/login.html', 'A0 · ግባ', 'Leader / Tsefet Bet web login, forgot password'],
-  ['admin/login.html?state=activate', 'A0b · መለያ ማግበሪያ', 'First time: email + 6-digit code from Tsefet Bet, then own password'],
+  ['admin/login.html?state=activate', 'A0b · መለያ ማግበሪያ', 'First time: email + 6-digit code from Tsefet Bet, then own password, then sign in again'],
   ['admin/index.html', 'A1 · ዳሽቦርድ', 'Unit leader – this week, waiting for decision, missing reports, trend'],
   ['admin/review.html?r=health.w05', 'A2 · ሪፖርት መገምገሚያ', 'Review a report – approve, or return with comments per section'],
   ['admin/review.html?r=aau.w21', 'A2b · እንደገና የተላከ', 'Resubmitted report – changes marked, old value shown'],
