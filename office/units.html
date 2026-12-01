@@ -58,10 +58,10 @@ const q = new URLSearchParams(location.search);
 let per = { kind: 'month', y: 2019, m: 3 };            // ኅዳር 2019
 let meas = q.get('sort') === 'wait' ? 'wait' : 'att';
 const MEAS = [
-  ['att', 'ተሳትፎ', 'የመርሐ ግብር ተሳትፎ (የጸደቀ)', 'ከጸደቁ ሪፖርቶች ብቻ። ብዙ ግቢ ጉባኤያት ያሉት ማስተባበሪያ ብዙ ሰው ይኖረዋል።', s => s.att, v => v.toLocaleString('en-US')],
+  ['att', 'ተሳትፎ', 'የመርሐ ግብር ተሳትፎ (የጸደቀ)', 'ከጸደቁ ሪፖርቶች ብቻ። ረጅሙ መስመር = ብዙ ሰው የተገኘበት ማስተባበሪያ። ብዙ ግቢ ጉባኤያት ያሉት ብዙ ሰው ይኖረዋል።', s => s.att, v => v.toLocaleString('en-US')],
   ['ok', 'የጸደቁ %', 'ከሚጠበቁ ሪፖርቶች ውስጥ የጸደቁት', 'ለማነጻጸር ፍትሐዊ ነው፤ የግቢ ጉባኤያት ብዛት አይለውጠውም።', s => s.exp ? Math.round(s.ok / s.exp * 100) : 0, v => v + '%'],
   ['time', 'በሰዓቱ %', 'በሰዓቱ የገቡ ሪፖርቶች', 'የዘገዩ እና ያልገቡ እንደ "በሰዓቱ አይደለም" ይቆጠራሉ።', s => s.onTime, v => v + '%'],
-  ['wait', 'የሚጠብቁ', 'ኃላፊው ጋ ውሳኔ የሚጠብቁ ሪፖርቶች', 'ኃላፊው ገና ያላጸደቁት ወይም ያልመለሱት። ብዙ ከሆነ ኃላፊውን ማስታወስ ይችላሉ።', s => s.wait, v => v],
+  ['wait', 'የሚጠብቁ', 'ኃላፊው ጋ ውሳኔ የሚጠብቁ ሪፖርቶች', 'ኃላፊው ገና ያላጸደቁት ወይም ያልመለሱት፣ ከማስተባበሪያው ሪፖርቶች ውስጥ። ሙሉ መስመር = ሁሉም ሪፖርቶች ይጠብቃሉ።', s => s.wait, v => v],
 ];
 const perBtn = document.getElementById('per');
 perBtn.onclick = () => periodPicker(perBtn, per, p => { per = p; render(); });
@@ -77,14 +77,17 @@ function render() {
   document.getElementById('cTitle').textContent = `${title} · ${periodLabel(per)}`;
   document.getElementById('cDesc').textContent = desc;
   const sorted = S.slice().sort((a, b) => get(b.s) - get(a.s)), max = Math.max(1, ...S.map(x => get(x.s)));
+  // how full a bar is: % → out of 100; waiting → out of that unit's own reports; attendance → compared with the biggest unit
+  const width = x => meas === 'att' ? get(x.s) / max * 100 : meas === 'wait' ? (x.s.exp ? get(x.s) / x.s.exp * 100 : 0) : get(x.s);
+  const label = x => meas === 'wait' ? `${get(x.s)} <span class="t2" style="font-weight:400">/ ${x.s.exp}</span>` : show(get(x.s));
   // "waiting" is the only measure where LESS is better: say so, and mark the ones that need attention in words, not only colour
   const lessBetter = meas === 'wait', LIMIT = { wait: '5-ን ሲያልፍ', ok: 'ከ80% በታች', time: 'ከ80% በታች' }[meas];
   const bad = x => meas === 'wait' ? get(x.s) > 5 : meas !== 'att' && get(x.s) < 80;
   document.getElementById('cDir').innerHTML = lessBetter ? '<span class="ms">south</span>ትንሽ ቢሆን ይሻላል' : '<span class="ms">north</span>ብዙ ቢሆን ይሻላል';
   document.getElementById('cLeg').innerHTML = `<span><i style="background:var(--primary)"></i>መደበኛ</span>` + (LIMIT ? `<span><i style="background:#E2A33B"></i>ትኩረት ይፈልጋል (${LIMIT})</span>` : '');
-  document.getElementById('bars').innerHTML = sorted.map(x => `<a class="hb" href="unit.html?u=${x.u.id}" title="${x.u.name}: ${show(get(x.s))}">
-    <span class="nm">${x.u.name}</span><span class="tr"><i class="${bad(x) ? 'bad' : ''}" style="width:${get(x.s) / max * 100}%"></i></span>
-    <b class="${bad(x) ? 'bad' : ''}">${bad(x) ? '<span class="ms" style="font-size:15px;vertical-align:-3px">warning</span> ' : ''}${show(get(x.s))}${bad(x) ? ' <span style="font-weight:500;font-size:12px">· ትኩረት ይፈልጋል</span>' : ''}</b></a>`).join('');
+  document.getElementById('bars').innerHTML = sorted.map(x => `<a class="hb" href="unit.html?u=${x.u.id}" title="${x.u.name}: ${meas === 'wait' ? `${get(x.s)} ከ${x.s.exp} ሪፖርቶች ይጠብቃሉ` : show(get(x.s))}">
+    <span class="nm">${x.u.name}</span><span class="tr"><i class="${bad(x) ? 'bad' : ''}" style="width:${width(x)}%"></i></span>
+    <b class="${bad(x) ? 'bad' : ''}">${bad(x) ? '<span class="ms" style="font-size:15px;vertical-align:-3px">warning</span> ' : ''}${label(x)}${bad(x) ? ' <span style="font-weight:500;font-size:12px">· ትኩረት ይፈልጋል</span>' : ''}</b></a>`).join('');
 
   const tot = S.reduce((a, { s }) => { Object.keys(s).forEach(k => a[k] = (a[k] || 0) + s[k]); return a; }, {});
   tot.onTime = tot.exp ? Math.round(S.reduce((a, { s }) => a + s.onTime * s.exp, 0) / tot.exp) : 0;
