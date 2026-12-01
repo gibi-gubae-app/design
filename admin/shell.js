@@ -121,6 +121,8 @@
     const end = start + 6, m = Math.floor((Math.min(end, 365) - 1) / 30) + 1;          // a week belongs to the month it ends in
     return p.kind === 'week' ? p.start === start : p.kind === 'month' ? p.m === m : p.kind === 'quarter' ? m >= QM[p.q - 1][0] && m <= QM[p.q - 1][1] : true; };
   const pp = document.createElement('div'); pp.className = 'pp'; document.body.append(pp);
+  // clicks inside the calendar redraw it; don't let them count as 'clicked outside' (which closes it)
+  pp.addEventListener('click', e => e.stopPropagation());
   let ppAnchor = null;
   document.addEventListener('click', e => { if (ppAnchor && !pp.contains(e.target) && !ppAnchor.contains(e.target)) { pp.classList.remove('open'); ppAnchor = null; } });
   window.periodPicker = (btn, cur, onPick) => {
