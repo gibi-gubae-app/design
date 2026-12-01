@@ -6,15 +6,18 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="../admin/admin.css">
 <style>
-.hb{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 64px;gap:10px;align-items:center;padding:7px 0;text-decoration:none;color:inherit}
+.hb{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr) 150px;gap:10px;align-items:center;padding:7px 0;text-decoration:none;color:inherit}
 .hb .nm{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hb .tr{height:14px;border-radius:5px;background:#EEF1F5;overflow:hidden}
 .hb .tr i{display:block;height:100%;border-radius:5px;background:var(--primary)}
 .hb .tr i.bad{background:#E2A33B}
-.hb b{font-size:13px;text-align:right}
+.hb b{font-size:13px;text-align:right;white-space:nowrap}
+.hb b.bad{color:#B26A00}
+.dir{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:99px;background:#F1F3F7;color:var(--text-2);font-size:12px;font-weight:500;margin-top:6px}
+.dir .ms{font-size:15px}
 a.hb:hover .nm{color:var(--primary)}
 .tot td{background:#F6F8FB;font-weight:600}
-@media (max-width: 560px){ .hb{grid-template-columns:minmax(0,1fr) 54px} .hb .nm{grid-column:1/-1} }
+@media (max-width: 560px){ .hb{grid-template-columns:minmax(0,1fr) 130px} .hb .nm{grid-column:1/-1} }
 </style>
 </head>
 <body data-role="office" data-page="units" data-title="ማስተባበሪያዎች">
@@ -30,10 +33,11 @@ a.hb:hover .nm{color:var(--primary)}
 
       <section class="card" style="padding:16px 18px">
         <div class="flex flex-wrap items-start justify-between gap-3">
-          <div><h3 class="m-0 text-[15px] font-semibold" id="cTitle"></h3><p class="m-0 mt-1 t2 text-[12.5px] leading-relaxed" id="cDesc"></p></div>
+          <div><h3 class="m-0 text-[15px] font-semibold" id="cTitle"></h3><p class="m-0 mt-1 t2 text-[12.5px] leading-relaxed" id="cDesc"></p><span class="dir" id="cDir"></span></div>
           <div class="flex flex-wrap gap-1.5" id="meas"></div>
         </div>
         <div class="mt-3" id="bars"></div>
+        <div class="legend mt-3" id="cLeg"></div>
       </section>
 
       <section class="card overflow-hidden">
@@ -73,9 +77,14 @@ function render() {
   document.getElementById('cTitle').textContent = `${title} · ${periodLabel(per)}`;
   document.getElementById('cDesc').textContent = desc;
   const sorted = S.slice().sort((a, b) => get(b.s) - get(a.s)), max = Math.max(1, ...S.map(x => get(x.s)));
+  // "waiting" is the only measure where LESS is better: say so, and mark the ones that need attention in words, not only colour
+  const lessBetter = meas === 'wait', LIMIT = { wait: '5-ን ሲያልፍ', ok: 'ከ80% በታች', time: 'ከ80% በታች' }[meas];
   const bad = x => meas === 'wait' ? get(x.s) > 5 : meas !== 'att' && get(x.s) < 80;
+  document.getElementById('cDir').innerHTML = lessBetter ? '<span class="ms">south</span>ትንሽ ቢሆን ይሻላል' : '<span class="ms">north</span>ብዙ ቢሆን ይሻላል';
+  document.getElementById('cLeg').innerHTML = `<span><i style="background:var(--primary)"></i>መደበኛ</span>` + (LIMIT ? `<span><i style="background:#E2A33B"></i>ትኩረት ይፈልጋል (${LIMIT})</span>` : '');
   document.getElementById('bars').innerHTML = sorted.map(x => `<a class="hb" href="unit.html?u=${x.u.id}" title="${x.u.name}: ${show(get(x.s))}">
-    <span class="nm">${x.u.name}</span><span class="tr"><i class="${bad(x) ? 'bad' : ''}" style="width:${get(x.s) / max * 100}%"></i></span><b>${show(get(x.s))}</b></a>`).join('');
+    <span class="nm">${x.u.name}</span><span class="tr"><i class="${bad(x) ? 'bad' : ''}" style="width:${get(x.s) / max * 100}%"></i></span>
+    <b class="${bad(x) ? 'bad' : ''}">${bad(x) ? '<span class="ms" style="font-size:15px;vertical-align:-3px">warning</span> ' : ''}${show(get(x.s))}${bad(x) ? ' <span style="font-weight:500;font-size:12px">· ትኩረት ይፈልጋል</span>' : ''}</b></a>`).join('');
 
   const tot = S.reduce((a, { s }) => { Object.keys(s).forEach(k => a[k] = (a[k] || 0) + s[k]); return a; }, {});
   tot.onTime = tot.exp ? Math.round(S.reduce((a, { s }) => a + s.onTime * s.exp, 0) / tot.exp) : 0;
