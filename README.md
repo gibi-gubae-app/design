@@ -65,7 +65,8 @@ Totals for a ማስተባበሪያ are the sum of its Gibi Gubaes' reports (e.g.
 - **Astebabari accounts:** the unit leader (or ጽ/ቤት) adds the Astebabari. The system emails the same kind of 6-digit
   activation code as for leaders (valid 7 days, one use). In the app: "የመጀመሪያ ጊዜዎ ነው?" → email + code → own password.
 - **Offline:** the report can be filled in without internet (saved on the phone). Sending needs internet.
-- **Workflow:** Draft → Sent → Under review → Approved, or Returned → Resent. Deadline: Monday night.
+- **Workflow:** Draft → Sent → Under review → Approved, or Returned → Resent. The report can be sent any time
+  during the week (not blocked before Friday); the only limit is the deadline: Monday night after the week.
 - **Editing rule (weekly and quarterly):** until a report is **approved**, the Astebabari can edit it and send it again.
   Once **approved** it is final. To correct it, they ask their leader in person to undo the approval, then edit and resend.
 - **Quarterly and yearly reports:** on the first day after each quarter (ታኅሣሥ 1, መጋቢት 1, ሰኔ 1, መስከረም 1)
